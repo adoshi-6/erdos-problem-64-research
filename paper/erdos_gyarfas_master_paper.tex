@@ -91,7 +91,7 @@ Let $G$ be a minimum-order, minimum-size counterexample with $H = \{v : d(v) \ge
   \item \emph{(Tree-component bound)} $G[L]$ contains at most $|H| - 2$ tree components (when $|H| \ge 2$).
   \item \emph{(Triangle-region elimination)} $G$ cannot satisfy $L_0 = L_2 = \emptyset$ and $G[L] = \bigsqcup C_3$.
   \item \emph{($C_5$-region contraction criterion)} If $L_0 = L_2 = \emptyset$, $G[L] = \bigsqcup C_5$, and the bipartite graph $B$ obtained by contracting each $C_5$ to a vertex is simple with $\delta(B) \ge 3$, then every simple cycle $C_{2^m}$ ($m \ge 2$) in $B$ must enter and exit every $C_5$ it visits at distance~$1$ (adjacent vertices on that $C_5$).
-  \item \emph{(Dual-parity vertex-identification certificate)} If $c$ is a cut-vertex of $G$ as in~\cite[Theorem~2.3]{DucoffeDumitru2026} separating $G - c$ into $A$ and $B$ with attachments $a_1, a_2 \in A$ satisfying $a_1 a_2 \notin E(A)$, then $S_A(a_1, a_2)$ contains both an odd length $2^r - 1$ ($r \ge 2$) and an even length $2^m$ ($m \ge 2$); in particular, $A$ cannot be bipartite. Identically, any $2$-edge-cut side $H_i$ with $\dist_{H_i}(u_i, v_i) \ge 3$ satisfies both $2^{r_i} \in A_i$ and $2^{m_i} + 1 \in A_i$ ($r_i, m_i \ge 2$) and cannot be bipartite.
+  \item \emph{(Dual-parity vertex-identification and non-bipartiteness)} If $c$ is a cut-vertex of $G$ as in~\cite[Theorem~2.3]{DucoffeDumitru2026} separating $G - c$ into $A$ and $B$ with attachments $a_1, a_2 \in A$, then $A$ is unconditionally non-bipartite: when $a_1 a_2 \notin E(A)$, $S_A(a_1, a_2)$ contains both $2^r - 1$ ($r \ge 2$) and $2^m$ ($m \ge 2$); when $a_1 a_2 \in E(A)$, the unique other neighbors $u_1, u_2$ of $a_1, a_2$ in $A$ satisfy $u_1 \ne u_2$, $u_1 u_2 \notin E(A)$, and $S_{A - \{a_1, a_2\}}(u_1, u_2)$ contains both $2^r - 1$ ($r \ge 2$) and $2^k - 2$ ($k \ge 2$). Identically, any $2$-edge-cut side $H_i$ with $u_i v_i \notin E(H_i)$ satisfies $2^{r_i} \in A_i$ ($r_i \ge 2$) and $2^{m_i} + 1 \in A_i$ ($m_i \ge 1$) and is non-bipartite; if $G$ is $2$-connected and $3$-regular, every $2$-edge-cut side $H_i$ is non-bipartite.
 \end{enumerate}
 \end{theorem}
 
@@ -209,7 +209,12 @@ Now let $\{e_1, e_2\}$ be a $2$-edge-cut with $e_1 = u_1 u_2, e_2 = v_1 v_2$ ($u
 \end{itemize}
 In both cases $G$ contains $C_{2^{m+1}}$, contradiction. Thus $b = 0$: every $C_{2^m}$ in $B$ enters every $C_5$ at distance~$1$.
 
-\emph{Part (5).} Since $a_1 a_2 \notin E(A)$, $A + a_1 a_2$ is simple on $|V(A)| < n$ vertices with $\delta \ge 3$, so minimality yields a $C_{2^r}$ ($r \ge 2$) using $a_1 a_2$, giving $2^r - 1 \in S_A(a_1, a_2)$ (odd). Because $G$ is $C_4$-free and $c$ is adjacent to both $a_1$ and $a_2$, $a_1$ and $a_2$ have no common neighbor in $A$. Identifying $a_1$ and $a_2$ into a single vertex $w$ therefore yields a simple graph $A^*$ on $|V(A)| - 1 < n$ vertices with $d_{A^*}(w) = 4$ and $\delta(A^*) \ge 3$; minimality forces a $C_{2^m}$ ($m \ge 2$) through $w$, lifting to $2^m \in S_A(a_1, a_2)$ (even). Having both an odd and an even $a_1$--$a_2$ path length forbids $A$ from being bipartite. The identical argument applies to any $2$-edge-cut side $H_i$ with $\dist_{H_i}(u_i, v_i) \ge 3$ (which guarantees both $u_i v_i \notin E(H_i)$ and no common neighbor of $u_i, v_i$ in $H_i$), giving $2^{r_i} \in A_i$ and $2^{m_i} + 1 \in A_i$.
+\emph{Part (5).} First suppose $c$ is a cut-vertex with attachments $a_1, a_2 \in A$ (so $d_G(a_1) = d_G(a_2) = 3$ because $H$ is independent, giving $d_A(a_1) = d_A(a_2) = 2$).
+\begin{itemize}
+  \item If $a_1 a_2 \notin E(A)$, then $A + a_1 a_2$ is simple on $|V(A)| < n$ vertices with $\delta \ge 3$, so minimality yields a $C_{2^r}$ ($r \ge 2$) using $a_1 a_2$, giving $2^r - 1 \in S_A(a_1, a_2)$ (odd). Since $G$ is $C_4$-free and $c$ is adjacent to $a_1, a_2$, they have no common neighbor in $A$. Identifying $a_1$ and $a_2$ into a single vertex $w$ yields a simple graph $A^*$ on $|V(A)| - 1 < n$ vertices with $d_{A^*}(w) = 4$ and $\delta(A^*) \ge 3$; minimality forces a $C_{2^m}$ ($m \ge 2$) through $w$, lifting to $2^m \in S_A(a_1, a_2)$ (even). Thus $A$ is non-bipartite.
+  \item If $a_1 a_2 \in E(A)$, let $u_1, u_2$ be the unique other neighbors of $a_1, a_2$ in $A$. Since $G$ is $C_4$-free, $u_1 \ne u_2$ (else $c$--$a_1$--$u_1$--$a_2$--$c$ is $C_4$) and $u_1 u_2 \notin E(A)$ (else $a_1$--$a_2$--$u_2$--$u_1$--$a_1$ is $C_4$). Thus $A' := (A - \{a_1, a_2\}) + u_1 u_2$ is simple on $|V(A)| - 2 < n$ vertices with $\delta \ge 3$, forcing $2^r - 1 \in S_{A - \{a_1, a_2\}}(u_1, u_2)$ ($r \ge 2$, odd). Moreover, $G' := (G - \{a_1, a_2\}) + \{c u_1, c u_2\}$ is simple on $n - 2 < n$ vertices with $\delta \ge 3$ and $c$ still a cut-vertex separating $A - \{a_1, a_2\}$ from $B$, so minimality forces a $C_{2^k}$ ($k \ge 2$) through $u_1$--$c$--$u_2$, giving $2^k - 2 \in S_{A - \{a_1, a_2\}}(u_1, u_2)$ (even). Hence $A - \{a_1, a_2\}$ (and thus $A$) is non-bipartite.
+\end{itemize}
+Now let $\{u_1 u_2, v_1 v_2\}$ be any $2$-edge-cut separating $H_1$ and $H_2$. If $u_i v_i \notin E(H_i)$, then $H_i + u_i v_i$ forces $2^{r_i} - 1 \in S_{H_i}(u_i, v_i)$ ($r_i \ge 2$, odd), giving $2^{r_i} \in A_i$. Meanwhile, either $\dist_{H_i}(u_i, v_i) = 2$ (so $2 \in S_{H_i}(u_i, v_i)$ and $3 = 2^1 + 1 \in A_i$) or $\dist_{H_i}(u_i, v_i) \ge 3$ (so identifying $u_i$ and $v_i$ gives a simple smaller graph with $\delta \ge 3$, forcing $2^{m_i} \in S_{H_i}(u_i, v_i)$ and $2^{m_i} + 1 \in A_i$ for $m_i \ge 2$). Having both odd and even $u_i$--$v_i$ path lengths forbids $H_i$ from being bipartite. Finally, if $G$ is $2$-connected and $3$-regular and $u_i v_i \in E(H_i)$, let $x_i, y_i$ be the unique other neighbors of $u_i, v_i$ in $H_i$; then $x_i \ne y_i$ (as $G$ is $2$-connected), $x_i y_i \notin E(H_i)$ (as $G$ is $C_4$-free), and $H_i' := H_i - \{u_i, v_i\}$ is connected (otherwise $u_i x_i$ would be a bridge of $G$), so the previous case applies to the $2$-edge-cut $\{u_i x_i, v_i y_i\}$ and proves $H_i' \subseteq H_i$ is non-bipartite.
 \end{proof}
 
 \begin{corollary}[Port-graph obstruction for $C_5$-hubs]\label{cor:c5port}
@@ -220,6 +225,14 @@ Under the hypotheses of Theorem~\ref{thm:mixed}(4), for each $c \in C$ let $E_{\
 By Theorem~\ref{thm:mixed}(4), every edge of $E_{\mathrm{pow2}}(c)$ joins two ports that are adjacent in the cyclic ordering of the $5$-cycle $c$; these adjacent pairs form a $5$-cycle $C_5$ on $N_B(c)$.
 \end{proof}
 
+\begin{corollary}[$3$-edge-connectivity of bipartite minimal counterexamples]\label{cor:bipartite3ec}
+Every bipartite minimum-order, minimum-size counterexample $G$ to the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture is $2$-connected and $3$-edge-connected (and if $3$-regular, $3$-connected).
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:mixed}(5), any cut-vertex component $A$ of $G - c$ is non-bipartite, so $G$ is $2$-connected. By~(DD1), $G$ is $2$-edge-connected. If $G$ had a $2$-edge-cut $\{u_1 u_2, v_1 v_2\}$ separating $H_1$ and $H_2$, then $u_1 \ne v_1, u_2 \ne v_2$ (by $2$-connectivity) and $C_4$-freeness forces $u_i v_i \notin E(H_i)$ on at least one side $H_i$, which is then non-bipartite by Theorem~\ref{thm:mixed}(5), contradiction.
+\end{proof}
+
 \section{Master Reduction and Remaining Open Regimes}\label{sec:reduction}
 
 Combining~(DD1)--(DD4) of~\cite{DucoffeDumitru2026}, \cite{LM2023}, and Theorems~\ref{thm:highgirth}--\ref{thm:mixed} yields an exact reduction of the full Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture.
@@ -228,7 +241,7 @@ Combining~(DD1)--(DD4) of~\cite{DucoffeDumitru2026}, \cite{LM2023}, and Theorems
 If the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture is false, then a minimum-order, minimum-size counterexample $G$ on $n \ge 41$ vertices must lie in one of three regimes:
 \begin{enumerate}
   \item \emph{(Mixed-degree regime, $H \ne \emptyset$)} $3 < d(G) < 4$, $H$ is independent, $|L| \ge \frac{2}{3}n + 1$, $|L_2| \le 2|H| - 3$, $G[L]$ has at most $|H| - 2$ tree components, $G[L] \ne \bigsqcup C_3$, and $G$ satisfies Theorem~\ref{thm:mixed}(1)--(5).
-  \item \emph{($2$-edge-cut cubic regime, $H = \emptyset$, $\lambda(G) = 2$)} $G$ is $2$-connected and $3$-regular on $n \ge 49$ vertices with a $2$-edge-cut whose shifted spectra $A_1, A_2$ satisfy Theorem~\ref{thm:cuts}(1) and~(3), Theorem~\ref{thm:mixed}(5) whenever $\dist_{H_i}(u_i, v_i) \ge 3$, and are not both solid intervals with $b_i \ge 2a_i$.
+  \item \emph{($2$-edge-cut cubic regime, $H = \emptyset$, $\lambda(G) = 2$)} $G$ is $2$-connected, non-bipartite, and $3$-regular on $n \ge 49$ vertices with a $2$-edge-cut whose non-bipartite sides $H_1, H_2$ have shifted spectra $A_1, A_2$ satisfying Theorem~\ref{thm:cuts}(1), Theorem~\ref{thm:cuts}(3), and Theorem~\ref{thm:mixed}(5), and not both solid intervals with $b_i \ge 2a_i$.
   \item \emph{($3$-connected cubic short-girth / finite-order regime, $H = \emptyset$, $\kappa(G) = 3$)} $G$ is $3$-connected and $3$-regular, not a $C_3$/$H_{15}$ vertex-expansion, with either $49 \le n < n_0$ or ($n \ge n_0$ and $3 \le \girth(G) \le C_0(\log_2\log_2 n)^4$).
 \end{enumerate}
 \end{theorem}
@@ -239,7 +252,7 @@ By~(DD1)--(DD3), $n \ge 41$ and $d(G) < 4$. If $H \ne \emptyset$, Theorem~\ref{t
 
 \begin{remark}[Verified falsifications ruling out naive shortcuts]
 Our computational checks (\texttt{nauty-geng} and CaDiCaL) established three sharp boundaries that any proof closing Regimes~(1)--(3) must bypass:
-(i)~\emph{Gapped $2$-edge-cut arithmetic:} $A_1 = \{4, 5, 9\}$ and $A_2 = \{6, 8, 13\}$ satisfy every condition of Theorem~\ref{thm:cuts}(1), even though $0 / 3{,}160$ pairs of real $2$-connected $C_4$-free $2$-attachment cubic gadgets ($n \le 14$) avoid a power of~$2$;
+(i)~\emph{Gapped $2$-edge-cut arithmetic:} even with Theorem~\ref{thm:mixed}(5) dual-parity ($2^{r_i}, 2^{m_i}+1 \in A_i$), Garc\'{i}a's bound ($\max A_i \ge 2\min A_i$), and maximum internal gap~$2$, the pair $A_1 = \{4, 6, 7, 9\}$ and $A_2 = \{11, 13, 15, 16, 17, 18, 19, 21, 22, 24\}$ avoids all powers of~$2$ in $A_1 + A_2$ (whereas maximum gap~$1$ is UNSAT for all $t \in \{2, 3, 4\}$); meanwhile, $0 / 3{,}160$ pairs of real $2$-connected $C_4$-free $2$-attachment cubic gadgets ($n \le 14$) avoid a power of~$2$;
 (ii)~\emph{Small-$n$ spectrum-dominated reducibility:} among all $6{,}368$ $C_4$-free $3$-attachment cubic gadgets on $n \le 15$, only four ($C_3$, \texttt{FCptO}, \texttt{FCZTO}, $H_{15}$) avoid $\{C_4, C_8\}$, with zero spectrum-dominated reductions; and
 (iii)~\emph{Pairwise-XOR cycle covers:} on the $14$-vertex $C_4$-free cubic graph \texttt{M??CBBOQcWAgM?H\_?}, a $6$-cycle detour-free $2^j + 1$ edge-cover exists whose pairwise symmetric differences decompose strictly into components of lengths in $\{6, 7, 10, 12\}$.
 \end{remark}
