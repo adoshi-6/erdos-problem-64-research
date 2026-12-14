@@ -88,8 +88,10 @@ Let $G$ be a minimum-order (and subject to that, minimum-size) counterexample to
 Let $G$ be a minimum-order, minimum-size counterexample with $H = \{v : d(v) \ge 4\} \ne \emptyset$ and $L = \{v : d(v) = 3\}$.
 \begin{enumerate}
   \item \emph{(Hub-neighbor suppression)} For every $h \in H$ and every $u \in N_G(h)$ with $N_G(u) = \{h, x, y\}$, the $2$-path $x$--$u$--$y$ lies on a simple cycle of length $2^k + 1$ ($k \ge 1$) in $G$ not using edge $hu$.
+  \item \emph{(Tree-component bound)} $G[L]$ contains at most $|H| - 2$ tree components (when $|H| \ge 2$).
   \item \emph{(Triangle-region elimination)} $G$ cannot satisfy $L_0 = L_2 = \emptyset$ and $G[L] = \bigsqcup C_3$.
   \item \emph{($C_5$-region contraction criterion)} If $L_0 = L_2 = \emptyset$, $G[L] = \bigsqcup C_5$, and the bipartite graph $B$ obtained by contracting each $C_5$ to a vertex is simple with $\delta(B) \ge 3$, then every simple cycle $C_{2^m}$ ($m \ge 2$) in $B$ must enter and exit every $C_5$ it visits at distance~$1$ (adjacent vertices on that $C_5$).
+  \item \emph{(Dual-parity vertex-identification certificate)} If $c$ is a cut-vertex of $G$ as in~\cite[Theorem~2.3]{DucoffeDumitru2026} separating $G - c$ into $A$ and $B$ with attachments $a_1, a_2 \in A$ satisfying $a_1 a_2 \notin E(A)$, then $S_A(a_1, a_2)$ contains both an odd length $2^r - 1$ ($r \ge 2$) and an even length $2^m$ ($m \ge 2$); in particular, $A$ cannot be bipartite. Identically, any $2$-edge-cut side $H_i$ with $\dist_{H_i}(u_i, v_i) \ge 3$ satisfies both $2^{r_i} \in A_i$ and $2^{m_i} + 1 \in A_i$ ($r_i, m_i \ge 2$) and cannot be bipartite.
 \end{enumerate}
 \end{theorem}
 
@@ -196,22 +198,26 @@ Now let $\{e_1, e_2\}$ be a $2$-edge-cut with $e_1 = u_1 u_2, e_2 = v_1 v_2$ ($u
 \begin{proof}[Proof of Theorem~\ref{thm:mixed}]
 \emph{Part (1).} Let $h \in H$ ($d_G(h) \ge 4$) and $u \in N_G(h) \subseteq L$ with $N_G(u) = \{h, x, y\}$. If $xy \in E(G)$, then $x$--$u$--$y$--$x$ is a $C_3$ ($2^1 + 1$) not using $hu$. Otherwise $G' := (G - u) + xy$ is simple on $n - 1$ vertices with $d_{G'}(h) = d_G(h) - 1 \ge 3$ and every other vertex retaining its degree $\ge 3$. By minimality of $G$, $G'$ contains a $C_{2^k}$ ($k \ge 2$) using $xy$, which lifts to a $C_{2^k+1}$ in $G$ containing $x$--$u$--$y$ and not using $hu$.
 
-\emph{Part (2).} Suppose $L_0 = L_2 = \emptyset$ and $G[L] = \bigsqcup_{i=1}^k T_i$ where each $T_i \cong C_3$. No hub $h \in H$ can be adjacent to two vertices $a, b$ of the same $T_i = \{a, b, c\}$, since $h$--$a$--$c$--$b$--$h$ would be a $C_4$ in $G$. Contracting each $T_i$ to a single vertex $t_i$ therefore yields a simple bipartite graph $B$ on $k + |H| = |L|/3 + |H| < n$ vertices with $d_B(t_i) = 3$ and $d_B(h) = d_G(h) \ge 4$, so $\delta(B) \ge 3$. By minimality of $G$, $B$ contains a simple cycle $C'$ of length $2^m$ ($m \ge 2$). Because $B$ is bipartite, $C'$ visits $r = 2^{m-1}$ triangles and $r$ hubs. Lifting $C'$ to $G$ by taking the $2$-edge path inside every visited triangle produces a simple cycle in $G$ of length $2r + 2r = 4r = 2^{m+1}$, a contradiction.
+\emph{Part (2).} For any connected component $C$ of $G[L]$ with cycle rank $c(C) = |E(C)| - |V(C)| + 1$, summing degrees inside $G[L]$ gives $3|L_0(C)| + 2|L_1(C)| + |L_2(C)| = 2|V(C)| - 2 + 2c(C)$, so $|L_2(C)| - |L_0(C)| = 2 - 2c(C)$. Every tree component ($c(C) = 0$) therefore satisfies $|L_2(C)| \ge 2$. By~(DD3), $|L_2| \le 2|H| - 3$ when $|H| \ge 2$, so $G[L]$ has at most $\lfloor (2|H| - 3)/2 \rfloor = |H| - 2$ tree components.
 
-\emph{Part (3).} Suppose $L_0 = L_2 = \emptyset$, $G[L] = \bigsqcup_{i=1}^k C^{(i)}$ with $C^{(i)} \cong C_5$, and the contracted bipartite graph $B$ is simple with $\delta(B) \ge 3$. Let $C'$ be any simple cycle of length $2^m$ ($m \ge 2$) in $B$, visiting $r = 2^{m-1}$ copies of $C_5$ and $r$ hubs. Each visited $C_5$ is entered and exited at two vertices at distance either $1$ (yielding path lengths $\{1, 4\}$, plus $2$ hub edges $= \{3, 6\}$) or $2$ (yielding path lengths $\{2, 3\}$, plus $2$ hub edges $= \{4, 5\}$). Suppose $b \ge 1$ of the $r$ copies are entered at distance~$2$ and $a = r - b$ at distance~$1$.
+\emph{Part (3).} Suppose $L_0 = L_2 = \emptyset$ and $G[L] = \bigsqcup_{i=1}^k T_i$ where each $T_i \cong C_3$. No hub $h \in H$ can be adjacent to two vertices $a, b$ of the same $T_i = \{a, b, c\}$, since $h$--$a$--$c$--$b$--$h$ would be a $C_4$ in $G$. Contracting each $T_i$ to a single vertex $t_i$ therefore yields a simple bipartite graph $B$ on $k + |H| = |L|/3 + |H| < n$ vertices with $d_B(t_i) = 3$ and $d_B(h) = d_G(h) \ge 4$, so $\delta(B) \ge 3$. By minimality of $G$, $B$ contains a simple cycle $C'$ of length $2^m$ ($m \ge 2$). Because $B$ is bipartite, $C'$ visits $r = 2^{m-1}$ triangles and $r$ hubs. Lifting $C'$ to $G$ by taking the $2$-edge path inside every visited triangle produces a simple cycle in $G$ of length $2r + 2r = 4r = 2^{m+1}$, a contradiction.
+
+\emph{Part (4).} Suppose $L_0 = L_2 = \emptyset$, $G[L] = \bigsqcup_{i=1}^k C^{(i)}$ with $C^{(i)} \cong C_5$, and the contracted bipartite graph $B$ is simple with $\delta(B) \ge 3$. Let $C'$ be any simple cycle of length $2^m$ ($m \ge 2$) in $B$, visiting $r = 2^{m-1}$ copies of $C_5$ and $r$ hubs. Each visited $C_5$ is entered and exited at two vertices at distance either $1$ (yielding path lengths $\{1, 4\}$, plus $2$ hub edges $= \{3, 6\}$) or $2$ (yielding path lengths $\{2, 3\}$, plus $2$ hub edges $= \{4, 5\}$). Suppose $b \ge 1$ of the $r$ copies are entered at distance~$2$ and $a = r - b$ at distance~$1$.
 \begin{itemize}
   \item If $b \ge 2$, the sumset of $a$ copies of $\{3, 6\}$ and $b$ copies of $\{4, 5\}$ is the solid integer interval $[3a + 4b,\, 6a + 5b] = [3r + b,\, 5r + a]$ (since $b \ge 2$ consecutive $+1$ steps bridge every $+3$ jump), which contains $4r = 2^{m+1}$.
   \item If $b = 1$, choosing $j \in \{0, \dots, r - 1\}$ copies of $6$ and $r - 1 - j$ copies of $3$ from the $a = r - 1$ distance-$1$ copies plus $\{4, 5\}$ from the single distance-$2$ copy yields $3r + 3j + \{1, 2\}$. Because $r = 2^{m-1} \not\equiv 0 \pmod 3$, there exists $0 \le j \le r - 1$ with $3j + 1 = r$ or $3j + 2 = r$, again realizing $4r = 2^{m+1}$.
 \end{itemize}
 In both cases $G$ contains $C_{2^{m+1}}$, contradiction. Thus $b = 0$: every $C_{2^m}$ in $B$ enters every $C_5$ at distance~$1$.
+
+\emph{Part (5).} Since $a_1 a_2 \notin E(A)$, $A + a_1 a_2$ is simple on $|V(A)| < n$ vertices with $\delta \ge 3$, so minimality yields a $C_{2^r}$ ($r \ge 2$) using $a_1 a_2$, giving $2^r - 1 \in S_A(a_1, a_2)$ (odd). Because $G$ is $C_4$-free and $c$ is adjacent to both $a_1$ and $a_2$, $a_1$ and $a_2$ have no common neighbor in $A$. Identifying $a_1$ and $a_2$ into a single vertex $w$ therefore yields a simple graph $A^*$ on $|V(A)| - 1 < n$ vertices with $d_{A^*}(w) = 4$ and $\delta(A^*) \ge 3$; minimality forces a $C_{2^m}$ ($m \ge 2$) through $w$, lifting to $2^m \in S_A(a_1, a_2)$ (even). Having both an odd and an even $a_1$--$a_2$ path length forbids $A$ from being bipartite. The identical argument applies to any $2$-edge-cut side $H_i$ with $\dist_{H_i}(u_i, v_i) \ge 3$ (which guarantees both $u_i v_i \notin E(H_i)$ and no common neighbor of $u_i, v_i$ in $H_i$), giving $2^{r_i} \in A_i$ and $2^{m_i} + 1 \in A_i$.
 \end{proof}
 
 \begin{corollary}[Port-graph obstruction for $C_5$-hubs]\label{cor:c5port}
-Under the hypotheses of Theorem~\ref{thm:mixed}(3), for each $c \in C$ let $E_{\mathrm{pow2}}(c)$ be the graph on the five neighbors $N_B(c)$ in which $h_a, h_b \in N_B(c)$ are adjacent whenever $B$ contains a simple cycle $C_{2^m}$ ($m \ge 2$) passing through $h_a$--$c$--$h_b$. Then $E_{\mathrm{pow2}}(c) \subseteq C_5$ (in particular, $|E_{\mathrm{pow2}}(c)| \le 5$ and $\Delta(E_{\mathrm{pow2}}(c)) \le 2$) for every $c \in C$.
+Under the hypotheses of Theorem~\ref{thm:mixed}(4), for each $c \in C$ let $E_{\mathrm{pow2}}(c)$ be the graph on the five neighbors $N_B(c)$ in which $h_a, h_b \in N_B(c)$ are adjacent whenever $B$ contains a simple cycle $C_{2^m}$ ($m \ge 2$) passing through $h_a$--$c$--$h_b$. Then $E_{\mathrm{pow2}}(c) \subseteq C_5$ (in particular, $|E_{\mathrm{pow2}}(c)| \le 5$ and $\Delta(E_{\mathrm{pow2}}(c)) \le 2$) for every $c \in C$.
 \end{corollary}
 
 \begin{proof}
-By Theorem~\ref{thm:mixed}(3), every edge of $E_{\mathrm{pow2}}(c)$ joins two ports that are adjacent in the cyclic ordering of the $5$-cycle $c$; these adjacent pairs form a $5$-cycle $C_5$ on $N_B(c)$.
+By Theorem~\ref{thm:mixed}(4), every edge of $E_{\mathrm{pow2}}(c)$ joins two ports that are adjacent in the cyclic ordering of the $5$-cycle $c$; these adjacent pairs form a $5$-cycle $C_5$ on $N_B(c)$.
 \end{proof}
 
 \section{Master Reduction and Remaining Open Regimes}\label{sec:reduction}
@@ -221,8 +227,8 @@ Combining~(DD1)--(DD4) of~\cite{DucoffeDumitru2026}, \cite{LM2023}, and Theorems
 \begin{theorem}[Master Reduction]\label{thm:reduction}
 If the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture is false, then a minimum-order, minimum-size counterexample $G$ on $n \ge 41$ vertices must lie in one of three regimes:
 \begin{enumerate}
-  \item \emph{(Mixed-degree regime, $H \ne \emptyset$)} $3 < d(G) < 4$, $H$ is independent, $|L| \ge \frac{2}{3}n + 1$, $|L_2| \le 2|H| - 3$, $G[L] \ne \bigsqcup C_3$, and $G$ satisfies Theorem~\ref{thm:mixed}(1) and~(3).
-  \item \emph{($2$-edge-cut cubic regime, $H = \emptyset$, $\lambda(G) = 2$)} $G$ is $2$-connected and $3$-regular on $n \ge 49$ vertices with a $2$-edge-cut whose shifted spectra $A_1, A_2$ satisfy Theorem~\ref{thm:cuts}(1) and~(3) and are not both solid intervals with $b_i \ge 2a_i$.
+  \item \emph{(Mixed-degree regime, $H \ne \emptyset$)} $3 < d(G) < 4$, $H$ is independent, $|L| \ge \frac{2}{3}n + 1$, $|L_2| \le 2|H| - 3$, $G[L]$ has at most $|H| - 2$ tree components, $G[L] \ne \bigsqcup C_3$, and $G$ satisfies Theorem~\ref{thm:mixed}(1)--(5).
+  \item \emph{($2$-edge-cut cubic regime, $H = \emptyset$, $\lambda(G) = 2$)} $G$ is $2$-connected and $3$-regular on $n \ge 49$ vertices with a $2$-edge-cut whose shifted spectra $A_1, A_2$ satisfy Theorem~\ref{thm:cuts}(1) and~(3), Theorem~\ref{thm:mixed}(5) whenever $\dist_{H_i}(u_i, v_i) \ge 3$, and are not both solid intervals with $b_i \ge 2a_i$.
   \item \emph{($3$-connected cubic short-girth / finite-order regime, $H = \emptyset$, $\kappa(G) = 3$)} $G$ is $3$-connected and $3$-regular, not a $C_3$/$H_{15}$ vertex-expansion, with either $49 \le n < n_0$ or ($n \ge n_0$ and $3 \le \girth(G) \le C_0(\log_2\log_2 n)^4$).
 \end{enumerate}
 \end{theorem}
