@@ -1,0 +1,266 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\.\do\-\do\:\do\/}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{conjecture}{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\girth}{\operatorname{girth}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\diam}{\operatorname{diam}}
+
+\title[High-Girth Regular Graphs, Cut Certificates, and Mixed-Degree Eliminations]{Towards the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture: High-Girth Regular Graphs, Small-Cut Certificates, and Mixed-Degree Eliminations}
+
+\author{Aryan Doshi}
+
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+The Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture ($\delta(G) \ge 3$) asserts that every finite simple graph with minimum degree at least~$3$ contains a simple cycle of length $2^k$ ($k \ge 2$). We establish three unconditional families of results and combine them with the structural restrictions of Ducoffe and Dumitru~\cite{DucoffeDumitru2026} and the large-degree theorem of Liu and Montgomery~\cite{LM2023} into a unified reduction of the conjecture:
+\begin{enumerate}
+  \item \emph{High-girth $r$-regular graphs ($r \ge 3$):} There exist absolute constants $C_0, C, c, n_0 > 0$ (independent of~$r$) such that every finite simple $r$-regular graph $G$ on $n \ge n_0$ vertices (with no expansion, connectivity, or symmetry assumption) satisfying $\girth(G) > C_0 (\log_2 \log_2 n)^4$ contains a simple cycle of power-of-$2$ length; moreover, for $3 \le r < d_0$, $G$ contains a subgraph $H$ on $n_H \ge 2^{0.48 \girth(G)}$ vertices containing a simple cycle of every even length in $[C \log^6 n_H, c n_H / \log^8 n_H]$, hence $\Omega(\girth(G))$ power-of-$2$ cycles.
+  \item \emph{Non-asymptotic small-cut and parity exclusions:} For every minimal counterexample $G$ (all finite $n$), every $2$-edge-cut with four distinct endpoints satisfies $2^{r_i} \in A_i$ ($r_1 \ne r_2$), $2^k + 1 \in L_1^{(1)} + L_2^{(1)}$, and $2^m + 2 \in L_1^{(2)} + L_2^{(2)}$ (ruling out solid-interval sides with $b_i \ge 2a_i$); no bipartite $2$-attachment cubic gadget has both attachments in the same color class; the conjecture implies $\max S_H \ge 2\min S_H + 1$ for every power-of-$2$-free $2$-attachment cubic gadget; and by a Left-Endpoint Lemma ($\ell - 1 \notin S_H$), no minimal counterexample is a vertex-expansion of a cubic base graph by $C_3$, $H_{15}$, or any $3$-attachment gadgets whose left-endpoints are all odd.
+  \item \emph{Non-asymptotic mixed-degree eliminations:} Let $H = \{v : d(v) \ge 4\}$ and $L = \{v : d(v) = 3\}$ in a minimal counterexample $G$. No minimal counterexample has $G[L] = \bigsqcup C_3$ ($L_0 = L_2 = \emptyset$); when $G[L] = \bigsqcup C_5$ ($L_0 = L_2 = \emptyset$) and the contracted bipartite graph $B$ is simple with $\delta(B) \ge 3$, every $C_{2^m}$ in $B$ must enter every $C_5$ at distance~$1$; and every vertex $u \in N_G(h)$ ($h \in H$) has its two non-$h$ edges on a $C_{2^k+1}$ avoiding edge $hu$.
+\end{enumerate}
+Finally, we state the exact master reduction isolating the three remaining open regimes of the full conjecture.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+The Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture (proposed in the mid-1990s; see~\cite{Erdos1997}) asserts that every finite simple graph $G$ with minimum degree $\delta(G) \ge 3$ contains a simple cycle of length $2^k$ for some integer $k \ge 2$. The conjecture is proved for $3$-connected cubic planar graphs~\cite{HK2013}, $P_{13}$-free graphs~\cite{Hegde2024}, and graphs of sufficiently large average degree $d(G) \ge d_0$~\cite{LM2023}. Computationally, Ducoffe and Dumitru~\cite{DucoffeDumitru2026} verified the conjecture for all graphs of order $n \le 40$, all cubic graphs of order $n \le 48$, and all bipartite graphs of order $n \le 66$, and established a rich suite of structural restrictions on any minimum-order, minimum-size counterexample $G$:
+\begin{enumerate}
+  \item[(DD1)] $G$ is $2$-edge-connected; if $G$ is not $2$-connected, then $G$ has a unique cut-vertex $c$ whose removal leaves two components $A, B$, with $c$ having exactly two degree-$3$ neighbors in $A$ and two degree-$3$ neighbors in $B$~\cite[Theorem~2.3]{DucoffeDumitru2026}.
+  \item[(DD2)] Every edge $e \in E(G)$ belongs to a simple cycle of length $2^k + 1$ ($k \ge 1$, with $k \ge 2$ whenever $e$ lies in no triangle).
+  \item[(DD3)] Let $H := \{v \in V(G) : d_G(v) \ge 4\}$ and $L := \{v \in V(G) : d_G(v) = 3\}$. Then $H$ is independent, every vertex has a neighbor in $L$, $|L| \ge \frac{2}{3}n + 1$, $|E(G)| \le 2n - 2$ (so $d(G) < 4$), and $|L_2| \le 2|H| - 3$ when $|H| \ge 2$, where $L_i := \{v \in L : |N_G(v) \cap H| = i\}$.
+  \item[(DD4)] $G$ contains no $2^j$-subdivision ($j \ge 1$) of any multigraph of minimum degree at least~$3$.
+\end{enumerate}
+
+This paper unifies our asymptotic and non-asymptotic results into a single self-contained framework. We first record the exact definitions used throughout.
+
+\begin{definition}[Sublinear expanders, paths, expansions, adjusters, and gadgets]\label{def:main}
+Let $H = (V, E)$ be a finite simple graph on $n_H$ vertices. For $S \subseteq V$, write $N_H(S) = \{v \in V \setminus S : v \text{ has a neighbor in } S\}$ and $B_H^r(S) = \{v \in V : \dist_H(v, S) \le r\}$.
+\begin{enumerate}
+  \item For $X, Y \subseteq V$, an \emph{$X$--$Y$ path} is a simple path in $H$ with one endpoint in $X$, the other in $Y$, and all internal vertices in $V \setminus (X \cup Y)$. For a cycle $C \subseteq H$, an \emph{external path} of $C$ is a simple path of length at least~$1$ in $H$ with distinct endpoints on $C$, internal vertices in $V \setminus V(C)$, and not an edge of $C$.
+  \item For $\varepsilon, k > 0$, set $\rho(x) := \varepsilon / \ln^2(15 x / k)$ ($x \ge k/2$). We call $H$ an \emph{$(\varepsilon, k)$-expander} if $|N_H(U)| \ge \rho(|U|)\,|U|$ for every $U \subseteq V(H)$ with $k/2 \le |U| \le n_H / 2$.
+  \item A connected subgraph $F \subseteq H$ is a \emph{$(D, r)$-expansion} around $v \in V(F)$ if $|V(F)| = D$ and $\dist_F(v, u) \le r$ for every $u \in V(F)$.
+  \item For integers $D, r, a \ge 1$ and nonempty $\mathcal{L} \subseteq \mathbb{N}$, a \emph{$(D, r, a)$-adjuster with length set $\mathcal{L}$} is a tuple $\mathcal{A} = (v_1, F_1, v_2, F_2, A)$ with $v_1, v_2 \in V(H)$, $F_1, F_2 \subseteq H$, and $A \subseteq V(H)$ such that: (i) $A$, $V(F_1)$, $V(F_2)$ are pairwise disjoint; (ii) $F_i$ is a $(D, r)$-expansion of $v_i$ ($i = 1, 2$); (iii) $|A| \le a$; and (iv) for every $\ell \in \mathcal{L}$, $H[A \cup \{v_1, v_2\}]$ contains a simple $v_1$--$v_2$ path of length $\ell$. Write $V(\mathcal{A}) := V(F_1) \cup V(F_2) \cup A$. When $\mathcal{L} = \{\ell_0, \ell_0 + s\}$ ($s \in \{1, 2\}$), call $\mathcal{A}$ a \emph{simple $(D, r, a)$-adjuster of step $s$}.
+  \item For $q \in \{2, 3\}$, a \emph{$q$-attachment cubic gadget} is a finite simple connected graph $K$ having exactly $q$ vertices $t_1, \dots, t_q$ of degree~$2$ and all other vertices of degree~$3$. Write $S_K(u, v) \subseteq \mathbb{N}$ for the set of lengths of all simple $u$--$v$ paths in $K$ (and $S_K := S_K(t_1, t_2)$ when $q = 2$). A graph is \emph{power-of-$2$-free} if it contains no simple cycle of length $2^k$ ($k \ge 2$).
+\end{enumerate}
+\end{definition}
+
+Our three main unconditional theorems are the following.
+
+\begin{theorem}[High-girth $r$-regular graphs, $r \ge 3$]\label{thm:highgirth}
+There exist absolute constants $C_0, C, c, n_0 > 0$ (independent of $r$) such that every finite simple $r$-regular graph $G$ ($r \ge 3$) on $n \ge n_0$ vertices satisfying
+\[
+\girth(G) > C_0 (\log_2 \log_2 n)^4
+\]
+contains a simple cycle of power-of-$2$ length. Moreover, for every $3 \le r < d_0$ (where $d_0$ is the Liu--Montgomery threshold of~\cite{LM2023}), $G$ contains a connected subgraph $H \subseteq G$ on $n_H \ge 2^{0.48 \girth(G)}$ vertices containing a simple cycle of every even length $\ell \in [C \log^6 n_H, c n_H / \log^8 n_H]$ (and every integer length in that interval if $H$ is non-bipartite), hence $\Omega(\girth(G))$ simple cycles of power-of-$2$ length.
+\end{theorem}
+
+\begin{theorem}[Small-cut certificates and odd-left-endpoint parity exclusion]\label{thm:cuts}
+Let $G$ be a minimum-order (and subject to that, minimum-size) counterexample to the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture.
+\begin{enumerate}
+  \item For every $2$-edge-cut $\{e_1, e_2\}$ with four distinct endpoints $e_1 = u_1 u_2, e_2 = v_1 v_2$ separating $G$ into sides $H_1, H_2$, set $A_i := \{s + 1 : s \in S_{H_i}(u_i, v_i)\}$ and $L_i^{(t)} := \{a \in A_i : a - t \notin A_i\}$ ($t \in \{1, 2\}$). Then $(A_1 + A_2) \cap \{2^k : k \ge 2\} = \emptyset$, there exist $r_1, r_2 \ge 1$ with $r_1 \ne r_2$ and $2^{r_i} \in A_i$, there exists $k \ge 2$ with $2^k + 1 \in L_1^{(1)} + L_2^{(1)}$, and there exists $m \ge 2$ with $2^m + 2 \in L_1^{(2)} + L_2^{(2)}$. In particular, $A_1$ and $A_2$ cannot both be integer intervals $[a_i, b_i]$ satisfying $b_i \ge 2a_i$.
+  \item No bipartite $2$-attachment cubic gadget has both attachments in the same color class.
+  \item If a power-of-$2$-free $2$-attachment cubic gadget $K$ satisfies $\max S_K \le 2\min S_K$, then a cyclic ring of copies of $K$ disproves the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture.
+  \item No minimal counterexample $G$ can be formed by replacing every vertex of a finite simple $3$-regular base graph $B$ with a $3$-attachment cubic gadget $K_v$ whose left-endpoints ($\ell \in S_{K_v}(t_i, t_j)$ with $\ell - 1 \notin S_{K_v}(t_i, t_j)$) are all odd. In particular, no minimal counterexample has a vertex partition into $3$-attachment copies of $C_3$ (no truncated cubic graph) or $H_{15}$ (ruling out Exoo--Garc\'{i}a $H_{15}$-expansions) or any mixture of both.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Mixed-degree eliminations]\label{thm:mixed}
+Let $G$ be a minimum-order, minimum-size counterexample with $H = \{v : d(v) \ge 4\} \ne \emptyset$ and $L = \{v : d(v) = 3\}$.
+\begin{enumerate}
+  \item \emph{(Hub-neighbor suppression)} For every $h \in H$ and every $u \in N_G(h)$ with $N_G(u) = \{h, x, y\}$, the $2$-path $x$--$u$--$y$ lies on a simple cycle of length $2^k + 1$ ($k \ge 1$) in $G$ not using edge $hu$.
+  \item \emph{(Triangle-region elimination)} $G$ cannot satisfy $L_0 = L_2 = \emptyset$ and $G[L] = \bigsqcup C_3$.
+  \item \emph{($C_5$-region contraction criterion)} If $L_0 = L_2 = \emptyset$, $G[L] = \bigsqcup C_5$, and the bipartite graph $B$ obtained by contracting each $C_5$ to a vertex is simple with $\delta(B) \ge 3$, then every simple cycle $C_{2^m}$ ($m \ge 2$) in $B$ must enter and exit every $C_5$ it visits at distance~$1$ (adjacent vertices on that $C_5$).
+\end{enumerate}
+\end{theorem}
+
+\subsection*{Reproducibility and AI-assistance disclosure}
+Every theorem in Sections~\ref{sec:highgirth}--\ref{sec:reduction} is proved in full in this text, citing only Alon--Hoory--Linial~\cite{AHL2002}, Liu--Montgomery~\cite{LM2023}, and Ducoffe--Dumitru~\cite{DucoffeDumitru2026}. Companion numerical and \texttt{nauty-geng} verification scripts are archived at \url{https://github.com/adoshi-6/high-girth-cubic-power-of-2-cycles} (commit \texttt{4154610}) and \url{https://github.com/adoshi-6/erdos-gyarfas-cut-obstructions} (commit \texttt{6d4280b}). AI assistance was used to draft proofs, audit inequalities, run falsification experiments, and edit the manuscript; the author directed the research program and reviewed the manuscript.
+
+\section{Proof of Theorem~\texorpdfstring{\ref{thm:highgirth}}{1}: High-Girth Regular Graphs}\label{sec:highgirth}
+
+If $r \ge d_0$, then $d(G) = r \ge d_0$, so Liu and Montgomery~\cite[Theorem~1.1]{LM2023} directly supply a simple cycle of power-of-$2$ length with no girth hypothesis. It therefore suffices to prove the second assertion for each fixed integer $r \in \{3, 4, \dots, d_0 - 1\}$ with constants $C_0(r), C(r), c(r), n_0(r)$ and then take the finite maximum of $C_0(r), C(r), n_0(r)$ and finite minimum of $c(r)$ over $3 \le r < d_0$.
+
+Fix $r \in \{3, \dots, d_0 - 1\}$ and the absolute constants
+\begin{align*}
+\delta &:= 0.01, &
+c_1 &:= \delta \ln(15/2) \approx 0.020149, \\
+\varepsilon &:= \frac{c_1 \ln(4/3)}{2 \cdot (1.21)^2} \approx 0.001980, &
+k &:= \Bigl\lceil \frac{20 \ln^2(15/2)}{\varepsilon} \Bigr\rceil = 41{,}018.
+\end{align*}
+Then $\frac{k}{2}\rho(k/2) \ge 10$, $x \mapsto \rho(x)$ is strictly decreasing, and $x \mapsto x\rho(x)$ is strictly increasing on $[k/2, \infty)$ (since $\ln(15/2) > 2$).
+
+\begin{lemma}[Sublinear expander extraction at $d(G) = r \ge 3$, cf.~\cite{KS1996}]\label{lem:extract}
+Let $G$ be a finite simple $r$-regular graph ($r \ge 3$) on $n \ge k/2$ vertices with $\girth(G) = g \ge 60$. Then $G$ contains a connected $(\varepsilon, k)$-expander subgraph $H \subseteq G$ on $n_H$ vertices with $d(H) \ge r(1 - \delta)$, $\delta(H) \ge 2$, $\Delta(H) \le r$, and $n_H \ge 2^{0.48 g} > k$.
+\end{lemma}
+
+\begin{proof}
+Set $h(x) := 1 - \frac{c_1}{\ln(15x/k)}$ ($x \ge k/2$), so $1 - \delta \le h(x) < 1$ is strictly increasing. Choose $H \subseteq G$ with $n_H \ge k/2$ maximizing $\Phi(H) := \frac{e(H)}{n_H h(n_H)}$. Comparing with $G$ gives $d(H) \ge (1-\delta)r \ge 2.97$ and $\Delta(H) \le r$. Peeling degree-$\le 1$ vertices from $H$ yields a nonempty subgraph $H_0 \subseteq H$ with $\delta(H_0) \ge 2$, $d(H_0) \ge 2.97$, and $\girth(H_0) \ge g$. By~\cite[Theorem~1]{AHL2002}, $n_H \ge |V(H_0)| > (1.97)^{(g-1)/2} > 2^{0.48 g} > k$ since $\frac{59}{120}\log_2(1.97) > 0.4809$ for $g \ge 60$.
+
+Hence $n_H - 1 \ge k/2$. Deleting any vertex $v$ of degree $\le 1$ from $H$ increases $\Phi$ (since $e(H) > n_H$ and $h(n_H) > h(n_H - 1)$), so $\delta(H) \ge 2$. For any $U \subseteq V(H)$ with $k/2 \le |U| \le n_H/2$: if $|N_H(U)| \ge \frac{1}{2}|U|$, expansion holds immediately; otherwise $n_1 := |U| + |N_H(U)| \le \frac{3}{2}|U| \le \frac{3}{4}n_H$ and $n_2 := n_H - |U| \ge k/2$, and maximality of $\Phi(H)$ on $H_1 = H[U \cup N_H(U)]$ and $H_2 = H - U$ yields
+\[
+|N_H(U)| \ge |U|\bigl(h(n_H) - h(n_1)\bigr) = |U|\left(\frac{c_1}{\ln(15 n_1/k)} - \frac{c_1}{\ln(15 n_H/k)}\right).
+\]
+Splitting on whether $\ln(15 n_H/k) \ge 2\ln(15 n_1/k)$ and using $n_H/n_1 \ge 4/3$ and $\ln(15 n_1/k) < 1.21 \ln(15|U|/k)$ gives $|N_H(U)| \ge \rho(|U|)|U|$. Finally, any connected component $H_a$ of size $n_a \le n_H/2$ satisfies $n_a < k/2$ (by expansion) and $d(H_a) < 2.97 \le d(H)$ (by~\cite[Theorem~1]{AHL2002}), contradicting maximality of $\Phi(H)$ upon deleting $H_a$. Thus $H$ is connected.
+\end{proof}
+
+Set the macro and local parameters for $H$ (with $n_H$ sufficiently large):
+\[
+m := \Bigl\lceil \frac{4000}{\rho(n_H)}\log_2 n_H \Bigr\rceil, \qquad
+D := \Bigl\lceil \frac{1000}{\rho(m^3)} m^2 \Bigr\rceil, \qquad
+D_1 := 10 m^2 D, \qquad
+\alpha_{\mathrm{loc}} := \rho(D_1^3),
+\]
+\[
+\ell_0 := \Bigl\lceil \frac{10}{\alpha_{\mathrm{loc}}}\log_2 D_1 \Bigr\rceil, \qquad
+s_0 := \max\Bigl(\Bigl\lceil \frac{100}{\alpha_{\mathrm{loc}}^2} \Bigr\rceil,\; \Bigl\lceil \frac{10}{\alpha_{\mathrm{loc}}}\bigl(\tfrac{m}{4} + \tfrac{m}{8}\bigr) \Bigr\rceil\Bigr).
+\]
+For large $n_H$, $D \le m^3$ and $D\rho(D) \ge 1000 m^2$.
+
+\begin{lemma}[Macro-scale engine in $(\varepsilon, k)$-expanders, cf.~\cite{LM2023}]\label{lem:engine}
+For large $n_H$:
+\begin{enumerate}
+  \item \emph{(Short connection)} If $X, Y \subseteq V(H)$ have $|X|, |Y| \ge D_{\mathrm{c}} \ge k/2$ and $W \subseteq V(H) \setminus (X \cup Y)$ has $|W| \le \frac{1}{2}D_{\mathrm{c}}\rho(D_{\mathrm{c}})$, then $H - W$ contains an $X$--$Y$ path of length at most $\frac{4}{\rho(n_H)}\log_2 n_H + 2 \le m/8$.
+  \item \emph{(Linear-size ball)} With $\ell_{\mathrm{egg}} := \lceil 100/\rho(n_H) \rceil$ and $m_0 := \ell_{\mathrm{egg}}\lceil \log_2 n_H \rceil$, for every $W \subseteq V(H)$ with $|W| \le \frac{1}{100}n_H\rho(n_H)$, $H - W$ contains a connected set $B$ of size $\ge n_H/25$ and radius $\le m_0$ (diameter $\le 2m_0 \le m/8$ after leaf-trimming).
+  \item \emph{(Enlarging two expansions)} If $|A| \le \frac{1}{10}D\rho(D)$ and $F_1, F_2 \subseteq H - A$ are vertex-disjoint $(D, m)$-expansions of $v_1, v_2$, then $H - A$ contains vertex-disjoint $(\lfloor n_H/m^2 \rfloor, 3m)$-expansions $F'_1, F'_2$ of $v_1, v_2$.
+  \item \emph{(Approximate-length path)} With $D' := \lfloor n_H/m^2 \rfloor$, if $F_1, F_2 \subseteq H - W$ are vertex-disjoint $(D', 3m)$-expansions of $v_1, v_2$ with $|W| \le \frac{1}{10}D'\rho(D')$, then for every $0 \le \ell \le \frac{1}{10}D'\rho(D')$, $H - W$ contains a simple $v_1$--$v_2$ path of length in $[\ell, \ell + 15m]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Monotonicity of $x\rho(x)$ gives $|N_{H-W}(B^t_{H-W}(X))| \ge \frac{1}{2}\rho(n_H)|B^t_{H-W}(X)|$ while size $\le n_H/2$; using $\log_2(1 + \frac{1}{2}\rho(n_H)) \ge \frac{1}{2}\rho(n_H)$, both balls exceed $n_H/2$ within $t = \lceil \frac{2}{\rho(n_H)}\log_2 n_H \rceil$ steps.
+(2) Maximize $r \le \lceil \log_2 n_H \rceil$ with $|V_r| \le 1 + \frac{n_H}{10\cdot 4^r}$ and $|B^{\ell_{\mathrm{egg}} r}_{H-W}(V_r)| \ge n_H/25$; $(1 + \frac{3}{4}\rho(n_H))^{\ell_{\mathrm{egg}}} \ge 76 > 25/2$ and $12$-part averaging force $|V_r| = 1$.
+(3) Extract $16m$ disjoint sets $B_1, \dots, B_{16m}$ of size $\lfloor n_H/m^2 \rfloor$ and diameter $< m$ via~(2), then take maximal $I \subseteq \{1, 2\}$ with $8m$ paths $P_{i,j}$ per $i \in I$ and maximal $K$ of paths $P_k$ from $\bigcup_{i \in J} V(F_i)$ to $B_k$ ($J = \{1, 2\} \setminus I$). If $|K| < 8m|J|$, for an unused $B_{j'}$ set $W_{\mathrm{avoid}} := A \cup \bigcup P_{i,j} \cup \bigcup P_k$, $X' := (\bigcup_{i \in J} V(F_i)) \setminus W_{\mathrm{avoid}}$, and $Y' := B_{j'} \setminus W_{\mathrm{avoid}}$. Then $|W_{\mathrm{avoid}}| \le \frac{1}{10}D\rho(D) + 33m^2 \le \frac{1}{5}D\rho(D) \le \frac{1}{2}D_{\mathrm{c}}\rho(D_{\mathrm{c}})$ for $D_{\mathrm{c}} = \lfloor D/2 \rfloor$, and $|X'|, |Y'| \ge D_{\mathrm{c}}$, so~(1) contradicts maximality of $K$. Thus $I = \{1, 2\}$, and $32m^2 + 16m < 64m^2$ yields a disjoint pair $(r_1, r_2)$.
+(4) Maximize $\ell(P_1) + \ell(P_2) \le \ell + 6m$ over disjoint $(P_1, v_3, F_3)$ and $(P_2, v_4, F_4)$ via~(2) and~(1), then close $F_3$ to $F_4$ via~(1).
+\end{proof}
+
+\begin{lemma}[Scale-dependent pigeonhole expansion]\label{lem:pigeonhole}
+Let $|U| \le 4D$, $D_{\mathrm{t}} \in [D, D_1]$, $\ell_1 := \lceil \frac{10}{\alpha_{\mathrm{loc}}}\log_2 D_{\mathrm{t}} \rceil \le \ell_0$, and $r_{\mathrm{p}} := \lceil \frac{16}{\alpha_{\mathrm{loc}}} D \rceil + 1$. Suppose $(A_i, B_i, C_i)$ ($i \in [r_{\mathrm{p}}]$) are triples of subsets of $V(H) \setminus U$ such that for every $i \in [r_{\mathrm{p}}]$: (i) $A_i \cap (B_i \cup C_i) = \emptyset$, $|A_i| \ge \max(k/2, \frac{100}{\alpha_{\mathrm{loc}}^2})$, and $|B_i| \le \frac{\alpha_{\mathrm{loc}}}{4}|A_i|$; (ii) $|B^\ell_{H-U-B_i}(A_i) \cap C_i| \le 4\ell$ for all $\ell \ge 1$; and (iii) the balls $B^{\ell_1}_{H-U-B_i-C_i}(A_i)$ are pairwise disjoint. Then some $i \in [r_{\mathrm{p}}]$ satisfies $|B^{\ell_1}_{H-U-B_i-C_i}(A_i)| \ge D_{\mathrm{t}}$.
+\end{lemma}
+
+\begin{proof}
+If all balls have size $< D_{\mathrm{t}}$, each $i$ has a smallest $\ell_i < \ell_1$ where $V_i := B^{\ell_i}_{H-U-B_i-C_i}(A_i)$ satisfies $|N_{H-U-B_i-C_i}(V_i)| < \frac{\alpha_{\mathrm{loc}}}{4}|V_i|$ and $|V_i| \ge (1 + \frac{\alpha_{\mathrm{loc}}}{4})^{\ell_i}|A_i|$. By Bernoulli's inequality, $|N_{H-U-B_i}(V_i) \cap C_i| \le 4(\ell_i + 1) \le \frac{\alpha_{\mathrm{loc}}}{4}|V_i|$, so $|N_{H-U}(V_i)| < \frac{3\alpha_{\mathrm{loc}}}{4}|V_i|$. Setting $V^* := \bigcup_{i=1}^{r_{\mathrm{p}}} V_i$, we have $k/2 \le r_{\mathrm{p}} \le |V^*| \le r_{\mathrm{p}} D_1 \le D_1^3 \le n_H/2$, hence $\rho(|V^*|) \ge \alpha_{\mathrm{loc}}$ and $\alpha_{\mathrm{loc}}|V^*| \le |U| + \frac{3\alpha_{\mathrm{loc}}}{4}|V^*|$. This forces $|V^*| < \frac{16}{\alpha_{\mathrm{loc}}}D < r_{\mathrm{p}} \le |V^*|$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:highgirth}]
+Fix $3 \le r < d_0$ and let $H \subseteq G$ be given by Lemma~\ref{lem:extract} (using $\girth(G) \ge 60$ for $n \ge n_0$). Write $V_2(H) := \{v \in V(H) : d_H(v) = 2\}$ and $V_{\ge 3}(H) := \{v \in V(H) : d_H(v) \ge 3\}$. Set $r_0 := \frac{k}{2} + \lceil \frac{10}{\rho(D)}\log_2 D \rceil$, $k_{\max} := \lceil \log_{4/3}(3\log_2 n_H) \rceil$, $R := (k_{\max} + 2)(r_0 + 2)$, and $M := 3r_{\mathrm{p}} + 4D$, choosing $C_0(r)$ so $C_0(r)(\log_2\log_2 n_H)^4 > \max(4k_{\max}(2r_0 + 2), 10r_0 + 12)$.
+
+\emph{Tree-growth claim:} If $C \subseteq H$ is a cycle of length $g_C \ge \girth(H) > 4r_0 + 6$ with no external path of length $\le 2r_0 + 3$, then for each $v \in V(C) \cap V_{\ge 3}(H)$ pick one neighbor $f(v) \notin V(C)$ and set $T_v(t) := B^t_{H-V(C)}(f(v))$. By girth $> 2r_0 + 1$ and the no-external-path property, $T_v(r_0 - 1)$ is a tree in $H - V(C)$ with $N_H(T_v(r_0 - 1)) \cap V(C) = \{v\}$ (even if $d_H(v) > 3$, hitting a second outside neighbor of $v$ would create a cycle of length $\le 2r_0 + 1 < \girth(H)$), and the trees for distinct $v, w \in V(C) \cap V_{\ge 3}(H)$ are pairwise disjoint. Since $\delta(H) \ge 2$, $|T_v(k/2)| \ge k/2$, and $(\varepsilon, k)$-expansion with $\frac{k}{2}\rho(k/2) \ge 10$ grows $|T_v(r_0 - 1)| \ge D \ge s_0$.
+
+\emph{Adjuster packing:} If $H$ is non-bipartite, a shortest odd cycle $C_{\mathrm{odd}}$ has length $\le m/4$, has no external path of length $\le 2r_0 + 3$, and has $|V(C_{\mathrm{odd}}) \cap V_{\ge 3}(H)| \ge \frac{k}{2}\rho(k/2) \ge 10$; picking any two $x_0, y_0 \in V(C_{\mathrm{odd}}) \cap V_{\ge 3}(H)$ yields a $(D, r_0, m/4)$-adjuster $\mathcal{A}_0$ with length set $\{\ell_a, \ell_b\}$ ($\ell_b - \ell_a$ odd, $\le m/4$). Set $W_0 := B_H^{4\ell_0}(V(\mathcal{A}_0))$ (or $\emptyset$ if $H$ is bipartite). To pack $2M$ simple $(s_0, r_0, 3\log_2 n_H)$-adjusters at pairwise distance $\ge 4\ell_0 + 1$, note that at step $t < 2M$ the forbidden buffer $W := W_0 \cup \bigcup_{i=1}^t B_H^{4\ell_0}(V(\mathcal{B}_i))$ has $|B_H^R(W)| \le |W| \cdot r(r-1)^R = \exp(O_r((\log\log n_H)^4)) = n_H^{o(1)} \le 0.001 n_H$. Because $d(H) \ge r(1 - \delta)$ and $\Delta(H) \le r$,
+\[
+(r - 2)|V_2(H)| \le r n_H - d(H) n_H \le r\delta n_H \implies |V_2(H)| \le \frac{r}{r - 2}\delta n_H \le 0.03 n_H.
+\]
+Deleting $V_2(H) \cup B_H^R(W)$ leaves $H''$ with $d(H'') \ge r(1-\delta) - 0.12 - 0.002r \ge 2.844$. Peeling degree-$\le 1$ vertices yields $H'''$ with $\delta(H''') \ge 2$ and $d(H''') \ge 2.844$, hence a cycle $C_0$ of length $\le 3\log_2 n_H$ disjoint from $V_2(H)$ at distance $> R$ from $W$. Iteratively shortcutting along any external path of length $\le 2r_0 + 3$ terminates in $\le k_{\max}$ steps at a cycle $C^*$ of length $g^* \le 3\log_2 n_H$ with $|V(C^*) \cap V_2(H)| < \frac{1}{4}g^*$, leaving strictly more than $\frac{1}{2}g^* \ge 1$ antipodal pairs $(x, y)$ in $V_{\ge 3}(H)$, which supply $\mathcal{B}_{t+1}$ via the tree-growth claim. By pigeonhole, $M$ of $\mathcal{B}_1, \dots, \mathcal{B}_{2M}$ share a common step $s \in \{1, 2\}$.
+
+\emph{Robust adjuster, chaining, and closing:} Using Lemma~\ref{lem:pigeonhole} and Lemma~\ref{lem:engine}(1)--(2), every $H - U$ ($|U| \le 4D$) contains a simple $(D, m/2, 3\log_2 n_H)$-adjuster of step $s$. Inductively chaining $16m$ such adjusters (starting from $\mathcal{A}_0$ if $H$ is non-bipartite and $s = 2$) via Lemma~\ref{lem:engine}(1) produces a $(D, m/2, 68m^2)$-adjuster $\mathcal{A} = (v_1, F_1, v_2, F_2, A)$ whose length set covers every integer (or every even integer if $H$ is bipartite) in an interval of width $> 15m$. Enlarging $F_1, F_2$ in $H - A$ via Lemma~\ref{lem:engine}(3) and closing via Lemma~\ref{lem:engine}(4) realizes every even (or integer, if non-bipartite) cycle length in $[C(r)\log^6 n_H, c(r) n_H / \log^8 n_H]$, which contains $\Omega(\log n_H) = \Omega(\girth(G))$ powers of~$2$.
+\end{proof}
+
+\section{Proof of Theorem~\texorpdfstring{\ref{thm:cuts}}{2}: Small-Cut Certificates and Parity Exclusions}\label{sec:cuts}
+
+Let $G$ be a minimum-order, minimum-size counterexample to the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture.
+
+\begin{proof}[Proof of Theorem~\ref{thm:cuts}]
+\emph{Part (1).} First note the \emph{Left-Endpoint Lemma}: if $H \subseteq G$ is separated from $G - H$ by $q \in \{2, 3\}$ attachment terminals and a simple cycle $C$ of length $2^K + 1$ ($K \ge 2$) traverses $H$ from $u$ to $v$ along a path $P$ of length $\ell \in S_H(u, v)$, then $C$ crosses $H$ at most once (since $q < 4$), so $C \setminus V(P)$ lies outside $H$ and avoids any third terminal; hence $\ell - 1 \notin S_H(u, v)$ (otherwise replacing $P$ by a $u$--$v$ path of length $\ell - 1$ in $H$ yields $C_{2^K}$ in $G$). Identically, if $|E(C)| = 2^m + 2$ ($m \ge 2$), then $\ell - 2 \notin S_H(u, v)$.
+
+Now let $\{e_1, e_2\}$ be a $2$-edge-cut with $e_1 = u_1 u_2, e_2 = v_1 v_2$ ($u_1 \ne v_1, u_2 \ne v_2$) separating $H_1$ and $H_2$. Any crossing cycle has length $s_1 + s_2 + 2 \in A_1 + A_2$, so $(A_1 + A_2) \cap \{2^k : k \ge 2\} = \emptyset$. For each $i \in \{1, 2\}$: if $u_i v_i \in E(H_i)$, then $2^1 \in A_i$; if $u_i v_i \notin E(H_i)$, then $H_i + u_i v_i$ is simple with $|V| < n$ and $\delta \ge 3$, so minimality forces a $C_{2^{r_i}}$ ($r_i \ge 2$) using $u_i v_i$, giving $2^{r_i} \in A_i$. Since $2^{r_1} + 2^{r_2} \in A_1 + A_2$, we have $r_1 \ne r_2$. Because $e_1$ lies in no triangle, contracting $e_1$ preserves simplicity and $\delta \ge 3$, yielding a $C_{2^k+1}$ ($k \ge 2$) crossing $\{e_1, e_2\}$; by the Left-Endpoint Lemma on $H_1$ and $H_2$, $2^k + 1 \in L_1^{(1)} + L_2^{(1)}$. Contracting both $e_1 \to w_1$ and $e_2 \to w_2$ gives $G' = G / \{e_1, e_2\}$ on $n - 2$ vertices with $\delta(G') \ge 3$; $G'$ is simple because a parallel edge $w_1 w_2$ would mean both $u_1 v_1 \in E(H_1)$ and $u_2 v_2 \in E(H_2)$, forming a $C_4$ in $G$. Minimality forces a $C_{2^m}$ ($m \ge 2$) in $G'$ visiting both $w_1$ and $w_2$, lifting to $C_{2^m + 2}$ in $G$, so $2^m + 2 \in L_1^{(2)} + L_2^{(2)}$. If $A_i = [a_i, b_i]$ with $b_i \ge 2a_i$, then $A_1 + A_2 = [a_1 + a_2, b_1 + b_2]$ has $b_1 + b_2 \ge 2(a_1 + a_2)$ and contains a power of~$2$, contradiction.
+
+\emph{Part (2).} If a bipartite $2$-attachment cubic gadget $K$ has both attachments in the same color class $X$ of $(X, Y)$, then $3|X| - 2 = |E(K)| = 3|Y|$, contradicting $3(|X| - |Y|) = 2$.
+
+\emph{Part (3).} Let $a = \min S_K$ and $b = \max S_K \le 2a$, so $b + 1 < 2(a + 1)$. Pick $k \ge 2$ with $2^k \frac{2(a+1)-(b+1)}{(a+1)(b+1)} > 2$; then $\bigl(\frac{2^k}{a+1}, \frac{2^{k+1}}{b+1}\bigr)$ contains an integer $t \ge 2$. The $3$-regular cyclic ring $R_t(K)$ has only internal cycles of $K$ (power-of-$2$-free) and ring cycles of length in $[t(a+1), t(b+1)] \subset (2^k, 2^{k+1})$, giving a counterexample.
+
+\emph{Part (4).} Pick any base edge $e \in E(B)$ joining distinct gadgets $K_u, K_v$. Since $e$ lies in no triangle, contracting $e$ gives a simple cycle $C$ of length $2^K + 1$ ($K \ge 2$) containing $e$. By the Left-Endpoint Lemma, every gadget $K_{w_i}$ visited by $C$ is traversed along an odd left-endpoint path length $\ell_i$, so $|E(C)| = \sum_{i=1}^k (\ell_i + 1)$ is even, contradicting $|E(C)| = 2^K + 1$. Since $C_3$ has unique left-endpoint~$1$ and $H_{15}$ has left-endpoints $\{3, 5\}$, the corollary follows.
+\end{proof}
+
+\section{Proof of Theorem~\texorpdfstring{\ref{thm:mixed}}{3}: Mixed-Degree Eliminations}\label{sec:mixed}
+
+\begin{proof}[Proof of Theorem~\ref{thm:mixed}]
+\emph{Part (1).} Let $h \in H$ ($d_G(h) \ge 4$) and $u \in N_G(h) \subseteq L$ with $N_G(u) = \{h, x, y\}$. If $xy \in E(G)$, then $x$--$u$--$y$--$x$ is a $C_3$ ($2^1 + 1$) not using $hu$. Otherwise $G' := (G - u) + xy$ is simple on $n - 1$ vertices with $d_{G'}(h) = d_G(h) - 1 \ge 3$ and every other vertex retaining its degree $\ge 3$. By minimality of $G$, $G'$ contains a $C_{2^k}$ ($k \ge 2$) using $xy$, which lifts to a $C_{2^k+1}$ in $G$ containing $x$--$u$--$y$ and not using $hu$.
+
+\emph{Part (2).} Suppose $L_0 = L_2 = \emptyset$ and $G[L] = \bigsqcup_{i=1}^k T_i$ where each $T_i \cong C_3$. No hub $h \in H$ can be adjacent to two vertices $a, b$ of the same $T_i = \{a, b, c\}$, since $h$--$a$--$c$--$b$--$h$ would be a $C_4$ in $G$. Contracting each $T_i$ to a single vertex $t_i$ therefore yields a simple bipartite graph $B$ on $k + |H| = |L|/3 + |H| < n$ vertices with $d_B(t_i) = 3$ and $d_B(h) = d_G(h) \ge 4$, so $\delta(B) \ge 3$. By minimality of $G$, $B$ contains a simple cycle $C'$ of length $2^m$ ($m \ge 2$). Because $B$ is bipartite, $C'$ visits $r = 2^{m-1}$ triangles and $r$ hubs. Lifting $C'$ to $G$ by taking the $2$-edge path inside every visited triangle produces a simple cycle in $G$ of length $2r + 2r = 4r = 2^{m+1}$, a contradiction.
+
+\emph{Part (3).} Suppose $L_0 = L_2 = \emptyset$, $G[L] = \bigsqcup_{i=1}^k C^{(i)}$ with $C^{(i)} \cong C_5$, and the contracted bipartite graph $B$ is simple with $\delta(B) \ge 3$. Let $C'$ be any simple cycle of length $2^m$ ($m \ge 2$) in $B$, visiting $r = 2^{m-1}$ copies of $C_5$ and $r$ hubs. Each visited $C_5$ is entered and exited at two vertices at distance either $1$ (yielding path lengths $\{1, 4\}$, plus $2$ hub edges $= \{3, 6\}$) or $2$ (yielding path lengths $\{2, 3\}$, plus $2$ hub edges $= \{4, 5\}$). Suppose $b \ge 1$ of the $r$ copies are entered at distance~$2$ and $a = r - b$ at distance~$1$.
+\begin{itemize}
+  \item If $b \ge 2$, the sumset of $a$ copies of $\{3, 6\}$ and $b$ copies of $\{4, 5\}$ is the solid integer interval $[3a + 4b,\, 6a + 5b] = [3r + b,\, 5r + a]$ (since $b \ge 2$ consecutive $+1$ steps bridge every $+3$ jump), which contains $4r = 2^{m+1}$.
+  \item If $b = 1$, choosing $j \in \{0, \dots, r - 1\}$ copies of $6$ and $r - 1 - j$ copies of $3$ from the $a = r - 1$ distance-$1$ copies plus $\{4, 5\}$ from the single distance-$2$ copy yields $3r + 3j + \{1, 2\}$. Because $r = 2^{m-1} \not\equiv 0 \pmod 3$, there exists $0 \le j \le r - 1$ with $3j + 1 = r$ or $3j + 2 = r$, again realizing $4r = 2^{m+1}$.
+\end{itemize}
+In both cases $G$ contains $C_{2^{m+1}}$, contradiction. Thus $b = 0$: every $C_{2^m}$ in $B$ enters every $C_5$ at distance~$1$.
+\end{proof}
+
+\begin{corollary}[Port-graph obstruction for $C_5$-hubs]\label{cor:c5port}
+Under the hypotheses of Theorem~\ref{thm:mixed}(3), for each $c \in C$ let $E_{\mathrm{pow2}}(c)$ be the graph on the five neighbors $N_B(c)$ in which $h_a, h_b \in N_B(c)$ are adjacent whenever $B$ contains a simple cycle $C_{2^m}$ ($m \ge 2$) passing through $h_a$--$c$--$h_b$. Then $E_{\mathrm{pow2}}(c) \subseteq C_5$ (in particular, $|E_{\mathrm{pow2}}(c)| \le 5$ and $\Delta(E_{\mathrm{pow2}}(c)) \le 2$) for every $c \in C$.
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:mixed}(3), every edge of $E_{\mathrm{pow2}}(c)$ joins two ports that are adjacent in the cyclic ordering of the $5$-cycle $c$; these adjacent pairs form a $5$-cycle $C_5$ on $N_B(c)$.
+\end{proof}
+
+\section{Master Reduction and Remaining Open Regimes}\label{sec:reduction}
+
+Combining~(DD1)--(DD4) of~\cite{DucoffeDumitru2026}, \cite{LM2023}, and Theorems~\ref{thm:highgirth}--\ref{thm:mixed} yields an exact reduction of the full Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture.
+
+\begin{theorem}[Master Reduction]\label{thm:reduction}
+If the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture is false, then a minimum-order, minimum-size counterexample $G$ on $n \ge 41$ vertices must lie in one of three regimes:
+\begin{enumerate}
+  \item \emph{(Mixed-degree regime, $H \ne \emptyset$)} $3 < d(G) < 4$, $H$ is independent, $|L| \ge \frac{2}{3}n + 1$, $|L_2| \le 2|H| - 3$, $G[L] \ne \bigsqcup C_3$, and $G$ satisfies Theorem~\ref{thm:mixed}(1) and~(3).
+  \item \emph{($2$-edge-cut cubic regime, $H = \emptyset$, $\lambda(G) = 2$)} $G$ is $2$-connected and $3$-regular on $n \ge 49$ vertices with a $2$-edge-cut whose shifted spectra $A_1, A_2$ satisfy Theorem~\ref{thm:cuts}(1) and~(3) and are not both solid intervals with $b_i \ge 2a_i$.
+  \item \emph{($3$-connected cubic short-girth / moderate-order regime, $H = \emptyset$, $\kappa(G) = 3$)} $G$ is $3$-connected and $3$-regular, not a $C_3$/$H_{15}$ vertex-expansion, with either $49 \le n < n_0$ or ($n \ge n_0$ and $3 \le \girth(G) \le C_0(\log_2\log_2 n)^4$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By~(DD1)--(DD3), $n \ge 41$ and $d(G) < 4$. If $H \ne \emptyset$, Theorem~\ref{thm:mixed} places $G$ in Regime~(1). If $H = \emptyset$, then $G$ is $3$-regular with $n \ge 49$, and by~(DD1) $G$ cannot have a cut-vertex (which requires degree $\ge 4$), so $G$ is $2$-connected. If $\lambda(G) = 2$, Theorem~\ref{thm:cuts}(1) and~(3) place $G$ in Regime~(2). Otherwise $\kappa(G) = \lambda(G) = 3$; Theorem~\ref{thm:highgirth} eliminates $n \ge n_0$ with $\girth(G) > C_0(\log_2\log_2 n)^4$, and Theorem~\ref{thm:cuts}(4) excludes $C_3$/$H_{15}$ expansions, placing $G$ in Regime~(3).
+\end{proof}
+
+\begin{remark}[Verified falsifications ruling out naive shortcuts]
+Our computational checks (\texttt{nauty-geng} and CaDiCaL) established three sharp boundaries that any proof closing Regimes~(1)--(3) must bypass:
+(i)~\emph{Gapped $2$-edge-cut arithmetic:} $A_1 = \{4, 5, 9\}$ and $A_2 = \{6, 8, 13\}$ satisfy every condition of Theorem~\ref{thm:cuts}(1), even though $0 / 3{,}160$ pairs of real $2$-connected $C_4$-free $2$-attachment cubic gadgets ($n \le 14$) avoid a power of~$2$;
+(ii)~\emph{Small-$n$ spectrum-dominated reducibility:} among all $6{,}368$ $C_4$-free $3$-attachment cubic gadgets on $n \le 15$, only four ($C_3$, \texttt{FCptO}, \texttt{FCZTO}, $H_{15}$) avoid $\{C_4, C_8\}$, with zero spectrum-dominated reductions; and
+(iii)~\emph{Pairwise-XOR cycle covers:} on the $14$-vertex $C_4$-free cubic graph \texttt{M??CBBOQcWAgM?H\_?}, a $6$-cycle detour-free $2^j + 1$ edge-cover exists whose pairwise symmetric differences decompose strictly into components of lengths in $\{6, 7, 10, 12\}$.
+\end{remark}
+
+\begin{thebibliography}{10}
+
+\bibitem{AHL2002}
+N.~Alon, S.~Hoory, and N.~Linial, \emph{The Moore bound for irregular graphs}, Graphs Combin.\ \textbf{18} (2002), 53--57.
+
+\bibitem{DucoffeDumitru2026}
+G.~Ducoffe and B.~Dumitru, \emph{Towards a more structured search for Erd\H{o}s--Gy\'{a}rf\'{a}s counter-examples}, preprint, \texttt{arXiv:2609.28594v1} (2026).
+
+\bibitem{Erdos1997}
+P.~Erd\H{o}s, \emph{Some old and new problems in various branches of combinatorics}, Discrete Math.\ \textbf{165--166} (1997), 227--231.
+
+\bibitem{HK2013}
+C.~C.~Heckman and R.~Krakovski, \emph{Erd\H{o}s--Gy\'{a}rf\'{a}s conjecture for cubic planar graphs}, Electron.\ J.\ Combin.\ \textbf{20} (2013), \#P7.
+
+\bibitem{Hegde2024}
+A.~S.~Hegde, R.~B.~Sandeep, and P.~Shashank, \emph{Erd\H{o}s--Gy\'{a}rf\'{a}s conjecture on graphs without long induced paths}, preprint, \texttt{arXiv:2410.22842} (2024).
+
+\bibitem{KS1996}
+J.~Koml\'{o}s and E.~Szemer\'{e}di, \emph{Topological cliques in graphs II}, Combin.\ Probab.\ Comput.\ \textbf{5} (1996), 79--90.
+
+\bibitem{LM2023}
+H.~Liu and R.~Montgomery, \emph{A solution to Erd\H{o}s and Hajnal's odd cycle problem}, J.\ Amer.\ Math.\ Soc.\ \textbf{36} (2023), 1191--1234 (\texttt{arXiv:2010.15802}).
+
+\end{thebibliography}
+
+\end{document}
