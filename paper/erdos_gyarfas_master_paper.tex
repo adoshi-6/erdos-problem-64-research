@@ -87,7 +87,7 @@ Let $G$ be a minimum-order (and subject to that, minimum-size) counterexample to
 \begin{theorem}[Mixed-degree eliminations]\label{thm:mixed}
 Let $G$ be a minimum-order, minimum-size counterexample with $H = \{v : d(v) \ge 4\} \ne \emptyset$ and $L = \{v : d(v) = 3\}$.
 \begin{enumerate}
-  \item \emph{(Hub-neighbor suppression)} For every $h \in H$ and every $u \in N_G(h)$ with $N_G(u) = \{h, x, y\}$, the $2$-path $x$--$u$--$y$ lies on a simple cycle of length $2^k + 1$ ($k \ge 1$) in $G$ not using edge $hu$.
+  \item \emph{(Hub-neighbor suppression and even-hub matching)} $L_3 = \emptyset$; for every $h \in H$ and every $u \in N_G(h)$ with $N_G(u) = \{h, x, y\}$, the $2$-path $x$--$u$--$y$ lies on a simple cycle of length $2^k + 1$ ($k \ge 1$) in $G$ not using edge $hu$; and for every hub $h \in H$ of even degree $d \ge 4$, $G[N_G(h)]$ is a matching, so for every perfect matching $M$ of non-edges on $N_G(h)$, $(G - h) + M$ contains a $C_{2^k}$ ($k \ge 2$) using at least one edge of $M$.
   \item \emph{(Tree-component bound)} $G[L]$ contains at most $|H| - 2$ tree components (when $|H| \ge 2$).
   \item \emph{(Triangle-region elimination)} $G$ cannot satisfy $L_0 = L_2 = \emptyset$ and $G[L] = \bigsqcup C_3$.
   \item \emph{($C_5$-region contraction criterion)} If $L_0 = L_2 = \emptyset$, $G[L] = \bigsqcup C_5$, and the bipartite graph $B$ obtained by contracting each $C_5$ to a vertex is simple with $\delta(B) \ge 3$, then every simple cycle $C_{2^m}$ ($m \ge 2$) in $B$ must enter and exit every $C_5$ it visits at distance~$1$ (adjacent vertices on that $C_5$).
@@ -196,7 +196,7 @@ Now let $\{e_1, e_2\}$ be a $2$-edge-cut with $e_1 = u_1 u_2, e_2 = v_1 v_2$ ($u
 \section{Proof of Theorem~\texorpdfstring{\ref{thm:mixed}}{3}: Mixed-Degree Eliminations}\label{sec:mixed}
 
 \begin{proof}[Proof of Theorem~\ref{thm:mixed}]
-\emph{Part (1).} Let $h \in H$ ($d_G(h) \ge 4$) and $u \in N_G(h) \subseteq L$ with $N_G(u) = \{h, x, y\}$. If $xy \in E(G)$, then $x$--$u$--$y$--$x$ is a $C_3$ ($2^1 + 1$) not using $hu$. Otherwise $G' := (G - u) + xy$ is simple on $n - 1$ vertices with $d_{G'}(h) = d_G(h) - 1 \ge 3$ and every other vertex retaining its degree $\ge 3$. By minimality of $G$, $G'$ contains a $C_{2^k}$ ($k \ge 2$) using $xy$, which lifts to a $C_{2^k+1}$ in $G$ containing $x$--$u$--$y$ and not using $hu$.
+\emph{Part (1).} If $u \in L_3$ had all three neighbors in $H$, then $G - u$ would be a proper subgraph with $\delta(G - u) \ge 3$, contradicting minimality; hence $L_3 = \emptyset$. Next, let $h \in H$ ($d_G(h) \ge 4$) and $u \in N_G(h) \subseteq L$ with $N_G(u) = \{h, x, y\}$. If $xy \in E(G)$, then $x$--$u$--$y$--$x$ is a $C_3$ ($2^1 + 1$) not using $hu$. Otherwise $G' := (G - u) + xy$ is simple on $n - 1$ vertices with $d_{G'}(h) = d_G(h) - 1 \ge 3$ and every other vertex retaining its degree $\ge 3$. By minimality of $G$, $G'$ contains a $C_{2^k}$ ($k \ge 2$) using $xy$, which lifts to a $C_{2^k+1}$ in $G$ containing $x$--$u$--$y$ and not using $hu$. Finally, if $d_G(h) = d \ge 4$ is even, then $\Delta(G[N_G(h)]) \le 1$ (two edges incident to the same $u \in N_G(h)$ inside $N_G(h)$ would form a $C_4$ with $h$), so the complement $\overline{G[N_G(h)]}$ has minimum degree $\ge d - 2 \ge d/2$ and admits a perfect matching $M$ of non-edges; $(G - h) + M$ is simple on $n - 1$ vertices with $\delta \ge 3$, forcing a $C_{2^k}$ ($k \ge 2$) using at least one edge of $M$.
 
 \emph{Part (2).} For any connected component $C$ of $G[L]$ with cycle rank $c(C) = |E(C)| - |V(C)| + 1$, summing degrees inside $G[L]$ gives $3|L_0(C)| + 2|L_1(C)| + |L_2(C)| = 2|V(C)| - 2 + 2c(C)$, so $|L_2(C)| - |L_0(C)| = 2 - 2c(C)$. Every tree component ($c(C) = 0$) therefore satisfies $|L_2(C)| \ge 2$. By~(DD3), $|L_2| \le 2|H| - 3$ when $|H| \ge 2$, so $G[L]$ has at most $\lfloor (2|H| - 3)/2 \rfloor = |H| - 2$ tree components.
 
@@ -225,12 +225,16 @@ Under the hypotheses of Theorem~\ref{thm:mixed}(4), for each $c \in C$ let $E_{\
 By Theorem~\ref{thm:mixed}(4), every edge of $E_{\mathrm{pow2}}(c)$ joins two ports that are adjacent in the cyclic ordering of the $5$-cycle $c$; these adjacent pairs form a $5$-cycle $C_5$ on $N_B(c)$.
 \end{proof}
 
-\begin{corollary}[$3$-edge-connectivity of bipartite minimal counterexamples]\label{cor:bipartite3ec}
-Every bipartite minimum-order, minimum-size counterexample $G$ to the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture is $2$-connected and $3$-edge-connected (and if $3$-regular, $3$-connected).
+\begin{corollary}[Non-bipartiteness of minimal counterexamples and all small-cut pieces]\label{cor:bipartite3ec}
+Let $G$ be a minimum-order, minimum-size counterexample to the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture. Then:
+\begin{enumerate}
+  \item $G$ itself is non-bipartite (immediate from~(DD2), since every edge lies on an odd cycle $C_{2^k+1}$).
+  \item Every cut-vertex component $A$ of $G - c$ is non-bipartite, and every $2$-edge-cut side $H_i$ with $u_i v_i \notin E(H_i)$ (and every $2$-edge-cut side $H_i$ when $G$ is $3$-regular) is non-bipartite.
+\end{enumerate}
 \end{corollary}
 
 \begin{proof}
-By Theorem~\ref{thm:mixed}(5), any cut-vertex component $A$ of $G - c$ is non-bipartite, so $G$ is $2$-connected. By~(DD1), $G$ is $2$-edge-connected. If $G$ had a $2$-edge-cut $\{u_1 u_2, v_1 v_2\}$ separating $H_1$ and $H_2$, then $u_1 \ne v_1, u_2 \ne v_2$ (by $2$-connectivity) and $C_4$-freeness forces $u_i v_i \notin E(H_i)$ on at least one side $H_i$, which is then non-bipartite by Theorem~\ref{thm:mixed}(5), contradiction.
+Part~(1) follows directly from~(DD2). Part~(2) follows directly from Theorem~\ref{thm:mixed}(5).
 \end{proof}
 
 \section{Master Reduction and Remaining Open Regimes}\label{sec:reduction}
@@ -238,7 +242,7 @@ By Theorem~\ref{thm:mixed}(5), any cut-vertex component $A$ of $G - c$ is non-bi
 Combining~(DD1)--(DD4) of~\cite{DucoffeDumitru2026}, \cite{LM2023}, and Theorems~\ref{thm:highgirth}--\ref{thm:mixed} yields an exact reduction of the full Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture.
 
 \begin{theorem}[Master Reduction]\label{thm:reduction}
-If the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture is false, then a minimum-order, minimum-size counterexample $G$ on $n \ge 41$ vertices must lie in one of three regimes:
+If the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture is false, then a minimum-order, minimum-size counterexample $G$ on $n \ge 41$ vertices is non-bipartite and must lie in one of three regimes:
 \begin{enumerate}
   \item \emph{(Mixed-degree regime, $H \ne \emptyset$)} $3 < d(G) < 4$, $H$ is independent, $|L| \ge \frac{2}{3}n + 1$, $|L_2| \le 2|H| - 3$, $G[L]$ has at most $|H| - 2$ tree components, $G[L] \ne \bigsqcup C_3$, and $G$ satisfies Theorem~\ref{thm:mixed}(1)--(5).
   \item \emph{($2$-edge-cut cubic regime, $H = \emptyset$, $\lambda(G) = 2$)} $G$ is $2$-connected, non-bipartite, and $3$-regular on $n \ge 49$ vertices with a $2$-edge-cut whose non-bipartite sides $H_1, H_2$ have shifted spectra $A_1, A_2$ satisfying Theorem~\ref{thm:cuts}(1), Theorem~\ref{thm:cuts}(3), and Theorem~\ref{thm:mixed}(5), and not both solid intervals with $b_i \ge 2a_i$.
