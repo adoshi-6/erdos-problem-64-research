@@ -1,0 +1,60 @@
+# Erdos Problem #64 Research Status: Exact Problem Left & Complete Audit of Tried Approaches
+
+**Conjecture (Erdos-Gyarfas, 1995):** Every finite simple graph $G$ with $\delta(G) \ge 3$ contains a simple cycle of length $2^k$ ($k \ge 2$).
+
+This file summarizes our verified unconditional results (proved in full in `paper/erdos_gyarfas_master_paper.pdf`), the exact mathematical problem that remains open, and every approach we have tested and falsified.
+
+---
+
+## 1. Unconditionally Proved Results in the Master Paper
+
+1. **Theorem 1 (High-girth $r$-regular graphs, $r \ge 3$):** For $n \ge n_0$ ($n_0 > 2^{10^{17}}$), every $r$-regular graph with $\operatorname{girth}(G) > C_0(\log_2\log_2 n)^3$ (or $C_0(\log_2\log_2 n)(\log_2\log_2\log_2 n)^3$ if bipartite) contains $\Omega(\operatorname{girth}(G))$ power-of-$2$ cycles.
+2. **Proposition 1 ($C_3, C_5, C_6, C_7$ three-escape theorem):** For every $3$-connected $3$-regular graph $G$, every cycle $C$ of length $g_0 \in \{3, 5, 6, 7\}$, and every $Y \subseteq V(G) \setminus V(C)$ with $|Y| \ge 3$, there exist three vertex-disjoint escapes from $C$ to $Y$ whose start set contains a pair of step $1$ ($C_3, C_5, C_7$) or step $2$ ($C_6$).
+3. **Theorem 2 (Small-cut, parity, peripheral, and treewidth-$3$ exclusions):**
+   - $2$-edge-cut certificates ($2^{r_i} \in A_i$, $r_1 \ne r_2$, $2^k + 1 \in L_1^{(1)} + L_2^{(1)}$, $2^m + 2 \in L_1^{(2)} + L_2^{(2)}$; solid intervals with $b_i \ge 2a_i$ impossible; copy-substitution ratio bounds).
+   - No bipartite $2$-attachment cubic gadget has both terminals in the same color class; Erdos #64 implies $\max S_K \ge 2\min S_K + 1$ for power-free $2$-attachment pieces.
+   - Odd-left-endpoint parity exclusion (rules out all $C_3$, $H_{15}$, and mixed vertex-expansions).
+   - Peripheral neighbor-cycle forbidden-distance lemma ($a + d_{i,j} + 2 \notin \{2^k\}$).
+   - Treewidth-$3$ leaf-triangle theorem ($\operatorname{tw}(G) \ge 4$ for every $3$-connected cubic graph of girth $\ge 5$) and $n \ge 2a + 2$ for $C_4$-free $2$-attachment cubic graphs.
+4. **Theorem 3 & Corollaries 1--2 (Mixed-degree eliminations):**
+   - $L_3 = \emptyset$, hub-neighbor suppression, even-hub matching, tree-component bound $\le |H| - 2$, $G[L] \ne \bigsqcup C_3$.
+   - **Hub-Overload Theorem:** Every component $C$ of $G[L]$ has an overloaded hub $h \in H$ with $|N_G(h) \cap V(C)| \ge d_G(h) - 2 \ge 2$, forcing $c(G[L]) \le 2|H_4| + |H_{\ge 5}| \le 2|H|$ and ruling out any simple contracted bipartite graph.
+   - **Small-component bound & Double-triangle hub exclusion:** Every component with $|V(C)| \le 4$ (or $C \cong C_5$) has every overloaded hub of degree $4$; a double-triangle hub $h \in H_4$ forbids disjoint path pairs of total length $2^k - 2$ in $G - h$.
+   - **$C_5$-Skeleton & Acyclic Type-2 Theorem:** For $G[L] = \bigsqcup C_5$ ($L_0 = L_2 = \emptyset$), the Type-$2$ subgraph $S[C]$ is a forest of paths ($|H^{(2)}| \le c - 1$), and $S$ is simple with $\delta(S) \ge 3$ obeying exact lifting bounds.
+   - Dual-parity non-bipartiteness of $G$, every cut-vertex lobe, and every $2$-edge-cut side.
+5. **Theorem 4 (Master Reduction):** Reduces the full conjecture to three non-bipartite regimes.
+
+---
+
+## 2. The Exact Problem Left Open
+
+Any minimal counterexample $G$ ($n \ge 41$, non-bipartite, $2$-edge-connected, $3 \le d(G) < 4$) lies in one of three open regimes:
+1. **Regime 1 (Mixed-degree, $H \ne \emptyset$):** General components of $G[L]$ with overloaded hubs ($c(G[L]) \le 2|H_4| + |H_{\ge 5}|$).
+2. **Regime 2 ($2$-edge-cut cubic, $\lambda(G) = 2$, $n \ge 49$):** Non-bipartite $2$-attachment cubic sides $H_1, H_2$ of order $\ge 20$ ($\ge 22$ for girth $\ge 5$) with sparse gapped spectra.
+3. **Regime 3 ($3$-connected cubic, $\kappa(G) = 3$, $n \ge 49$):** Non-bipartite $3$-connected cubic graphs with either $49 \le n < n_0$ or ($n \ge n_0$ and $\operatorname{girth}(G) \le C_0(\log_2\log_2 n)^3$).
+
+**Core mathematical bottleneck:** We have no non-asymptotic mechanism that forces an exact multiplicative length $2^k$ at $\delta = 3$ without $+1 / +2$ shift loss, high girth, or large average degree. Stripped to its smallest atomic form, the central open lemma is:
+
+> **Atomic Core Lemma (Open):** Let $H$ be a finite simple $2$-connected, power-of-$2$-free, $2$-attachment cubic graph with terminals $u, v$ ($uv \notin E(H)$). Then $S_H(u, v)$ contains a solid integer sub-interval $[c, d]$ with $d \ge 2c - 1$.
+
+Our hostile checks proved that **full power-of-$2$-freeness beyond $C_4$ is mandatory** (the statement fails for $C_4$-free graphs at $n = 10$ on `Petersen - e` and on `2 / 171` girth-$\ge 5$ gadgets at $n = 18$), and that any proof must control both chords and single-vertex/multi-vertex bridges of a longest path $P^*$.
+
+---
+
+## 3. Complete Record of Everything Tried and Why Each Stopped
+
+| Approach | Scripts / Tools Used | Exact Outcome & Why It Stopped |
+| :--- | :--- | :--- |
+| **High-girth expander adjusters** | Note 6 / Theorem 1 | Proved unconditionally for $\operatorname{girth} > C_0(\log_2\log_2 n)^3$ and $n \ge n_0 > 2^{10^{17}}$; cannot reach $49 \le n < n_0$. |
+| **Short-cycle $\alpha$-expander upgrade** | Proposition 1 + Lemma 6 | Radius-vs-size / shell-trapping wall: in constant-girth cubic expanders, $F_2$ traps $F_1$ before $\operatorname{rad}(F_1) \le \frac{\alpha}{4}|V(F_2)|$. |
+| **Sublinear $2$-connected / Block-Cut-Torso extraction** | `test_exp1_exp2_final.py` | Blocked by large pockets; `54/153` (`35.3%`) of virtual-edge paths intersect inside deleted region $A$ with unbounded lengths. |
+| **Direct mixed-degree reduction to cubic (Path 1B)** | Theorem 3(1), Corollary 1(2) | Edge deletion drops $L$-vertices to degree $2$; suppression and $(G-h)+M$ shift $C_{2^k} \to C_{2^k+1}$; vertex splitting shifts cycle lengths. |
+| **Abstract necklace resonance & copy-substitution (Path 2B)** | `test_path2b_copysub.py` (Z3) | `SAT` for $t \in \{3, 4\}$ (equal and asymmetric) via sparse gapped spectra even with dual-parity, Garcia, and copy-substitution. |
+| **Local cubic bridges (Bridges 1--5, Tracks A & B)** | SAT, `nauty-geng`, v4 lifts | All explicitly falsified (BFS 2-edge killed on $n = 330$; $3$-edge-coloring killed on $n \le 28$; DFS $1/2$-back-edges killed by CaDiCaL at $n = 10..36$; hexagonal wall killed by $w_e = 3$). |
+| **BG near-Mersenne window & edge-incidence (Approach 2)** | `test_approach2_pigeonhole.py` | `99.81%` on girth-$\ge 5$ ($n = 18$), yet fails `1/1` on triangle-rich $n = 14$, window $\{2^r-2, 2^r-1, 2^r\}$ jumps over $2^r$, and `has_1use` is circular with $C_{2^r}$ existence. |
+| **Adjacent-edge spectrum shifts (Approach 3)** | `test_approach2_3.py` | Exact identity $S_i = (T_{i,j}+1) \cup (T_{i,k}+1)$ forces $\ge 2$ of $T_{i,j}$ to hit $2^r - 1$, yet odd ($2^r-1$) and even ($2^r-2$) avoid each other arithmetically. |
+| **$C_{2^r+1}$ edge-cover pairwise/triple unions + `(DD4)`** | `test_odd_cycle_cover_union.py`, `test_triple_union_dd4.py` | Pairwise-union-P2-free covers exist on `78%` (`32/41`) of 3-conn $C_4$-free cubic graphs at $n = 16$ (`58%..89%` already `DD4(j=1)`-free); triple-union `UNSAT` at $n \le 20$ is a small-$n$ edge-density artifact ($3 \times 9 \ge m$). |
+| **2-Factors & Hamiltonian chord-depth ($k \le 3$)** | `test_posa_chords.py`, `test_ham_3chords.py` | Quotient graph $Q$ is empty on Hamiltonian graphs; CaDiCaL SAT gives explicit Hamiltonian cubic graphs at $n = 20, 24$ avoiding all $1, 2, 3$-chord $C_{2^r}$. |
+| **Algebraic / $\mathbb{F}_2$ / Ihara zeta / 2-lifts** | Exact algebraic proofs | $\mathbb{R}$-traces mix simple cycles with figure-eights; $\mathbb{F}_2$ traces and Bass-Ihara determinants cancel all cycles identically; $\mathbb{F}_2$ cycle space allows disconnected unions; $2$-lifts project to non-simple walks. |
+| **Fan (2002) / Bondy-Vince / Ear-decomposition / Forbidden-gap** | `discover_nonasymp_mechanism.py`, `test_nonham_solidity.cpp`, `inspect_coxeter_pstar.py` | Single-vertex bridges $B = \{w\}$ are girth-$\infty$ and cap Fan's bridge bound at $k = 2$; linear $|S_H| = \Omega(n)$ fails under shortness exponent $< 1$; $C_4$-free forbidden-gap fails at $n = 10$ and $n = 18$. |
+| **GPU Voltage-Lift Disproof Search (RTX 3060)** | `gpu_voltage_daemon.py` (v4), `gpu_voltage_daemon_v5.py` (v5.1) | `4.55B` $\mathbb{Z}_k/D_k$ lifts (`0` hits); `467M` v4 Frobenius lifts (`3,951` $\{C_4,C_8,C_{16}\}$-free); `115M+` v5.1 Frobenius lifts ($q \in \{5,7,11\}$, $n \le 4{,}816$, `46,216+` $\{C_4,C_8,C_{16}\}$-free); **`0` $\{C_4, C_8, C_{16}, C_{32}\}$-free hits** so far. |
