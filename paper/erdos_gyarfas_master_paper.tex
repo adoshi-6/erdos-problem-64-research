@@ -303,6 +303,37 @@ Let $G$ be a minimum-order, minimum-size counterexample to the Erd\H{o}s--Gy\'{a
 Part~(1) follows directly from~(DD2). Part~(2) follows directly from Theorem~\ref{thm:mixed}(5).
 \end{proof}
 
+\begin{proposition}[Even-order cubic Cayley graphs: Abelian-by-$C_2$ and metabelian families]\label{prop:cayley}
+Complementing Burkhart's theorem for odd-order and nilpotent Cayley graphs~\cite{Burkhart2026}, let $G = \operatorname{Cay}(\Gamma, S)$ be any finite simple cubic Cayley graph ($|S| = 3$, $S = S^{-1}$, $1 \notin S$, so $|\Gamma|$ is even).
+\begin{enumerate}
+  \item \emph{(Type~I commuting-conjugate / Abelian-by-$C_2$)} Suppose $S = \{a, b, b^{-1}\}$ with $a^2 = 1$, $b^2 \ne 1$. If $b$ commutes with $aba$ (in particular, if $\Gamma$ has any abelian subgroup of index~$2$ containing $b$), then $G$ contains $C_4$ or $C_8$.
+  \item \emph{(Type~II Abelian-by-$C_2$, all generalized dihedral groups)} Suppose $S = \{a, b, c\}$ with $a^2 = b^2 = c^2 = 1$ ($a, b, c$ distinct) and $A := \langle ab, ac \rangle$ is abelian (covering every generalized dihedral group $\operatorname{Dih}(A) = A \rtimes \mathbb{Z}_2$). Then $G$ contains $C_4$, $C_8$, or $C_{16}$.
+  \item \emph{(High-girth Type~I metabelian cubic Cayley graphs)} Suppose $S = \{a, b, b^{-1}\}$ ($a^2 = 1$, $b^2 \ne 1$), $\Gamma$ is metabelian ($[\Gamma, \Gamma]$ abelian), and $\girth(G) \ge 17$. Then $G$ contains a simple $C_{32}$ (for all $|\Gamma|$, with no upper bound on order).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(1): Since $[b, aba] = 1$, the length-$8$ word $W_8 := b a b a b^{-1} a b^{-1} a = b(aba)b^{-1}(aba)^{-1} = 1$ defines a closed walk of length~$8$ in $G$ with consecutive prefixes $1, b, ba, bab, baba, babab^{-1}, babab^{-1}a, babab^{-1}ab^{-1}$. If $ab = ba$ or $(ab)^2 = 1$, then $1$--$a$--$ab$--$b$--$1$ (or $1$--$a$--$ab$--$aba$--$1$) is a simple $C_4$. Otherwise, direct inspection shows that every coincidence among the $8$ prefixes reduces to $ab = ba$, $(ab)^2 = 1$, or $a = b^{-2}$ (which implies $ab = ba$, hence $C_4$). Thus either $C_4 \subseteq G$ or $W_8$ is a simple $C_8$.
+
+Part~(2): Set $u := ab$, $v := ac$, so $A = \langle u, v \rangle$. If $a \in A$, then $a$ commutes with $u = ab$, giving $ab = ba$ and a simple $C_4$. Thus $a \notin A$, $[\Gamma : A] = 2$, and $G$ is the bipartite honeycomb-lattice quotient $\mathbb{Z}^2 / \Lambda$ ($\Lambda := \ker(\mathbb{Z}^2 \to A)$), where color-$0$ vertex $(0, x, y)$ is adjacent to color-$1$ vertices $(1, x, y)$, $(1, x+1, y)$, and $(1, x, y+1) \pmod{\Lambda}$. Equip $\mathbb{Z}^2$ with the hexagonal norm $\|(x, y)\|_{\mathrm{hex}} := \max(|x|, |y|, |x + y|)$. Simplicity ($a, b, c$ distinct) excludes nonzero vectors of hex-norm~$1$ from $\Lambda$, and $C_4$-freeness excludes hex-norm~$2$ (any shortest length-$4$ path from $(0, 0, 0)$ to $(0, x, y)$ projects to a simple $C_4$). Suppose $G$ is $\{C_4, C_8\}$-free. By $S_3$-symmetry of $\{a, b, c\}$ and sign symmetry, every hex-norm-$3$ vector in $\mathbb{Z}^2$ is equivalent to $(3, 0)$ or $(2, 1)$. For $w = (3, 0)$, the length-$8$ honeycomb path
+\begin{align*}
+&(0,0,0)\text{--}(1,1,0)\text{--}(0,1,-1)\text{--}(1,2,-1)\text{--}(0,2,-1)\\
+&\qquad\text{--}(1,2,0)\text{--}(0,2,0)\text{--}(1,3,0)\text{--}(0,3,0)
+\end{align*}
+has all pairwise differences among its $4$ color-$0$ vertices and $4$ color-$1$ vertices strictly inside $1 \le \|\cdot\|_{\mathrm{hex}} \le 2$, so $(3, 0) \in \Lambda$ would project to a simple $C_8$. Likewise, for $w = (2, 1)$, the length-$8$ path
+\begin{align*}
+&(0,0,0)\text{--}(1,0,1)\text{--}(0,0,1)\text{--}(1,0,2)\text{--}(0,0,2)\\
+&\qquad\text{--}(1,1,2)\text{--}(0,1,1)\text{--}(1,2,1)\text{--}(0,2,1)
+\end{align*}
+has all pairwise differences inside $1 \le \|\cdot\|_{\mathrm{hex}} \le 2$, forcing $C_8$. Hence $\Lambda$ contains no nonzero vector of hex-norm $\le 3$. Finally, the explicit length-$16$ honeycomb cycle (word \texttt{cbcbcbacbcacbaba}) visiting color-$0$ vertices $(0,0), (-1,1), (-2,2), (-3,3), (-3,2), (-2,1), (-2,0), (-1,0)$ and color-$1$ vertices $(0,1), (-1,2), (-2,3), (-3,3), (-2,2), (-2,1), (-1,0), (0,0)$ has all pairwise differences inside $1 \le \|\cdot\|_{\mathrm{hex}} \le 3$, and therefore projects with zero collisions to a simple $C_{16}$ in $G$.
+
+Part~(3): Since $[\Gamma, \Gamma]$ is abelian, $u := a b a b^{-1} \in [\Gamma, \Gamma]$ and $v := b^5 u b^{-5} \in [\Gamma, \Gamma]$ commute. Expanding $[u, v] = u v u^{-1} v^{-1} = 1$ with $a^2 = 1$ yields the cyclically reduced, non-backtracking word of exact length~$32$:
+\[
+W_{32} := a b a b^4 a b a b^{-5} a b^{-1} a b^6 a b^{-1} a b^{-5} = 1.
+\]
+Any coincidence among the $32$ prefixes of $W_{32}$ would produce a non-backtracking closed walk of length $\le 16$, hence a simple cycle of length $\le 16 < \girth(G)$, a contradiction. Thus $W_{32}$ is a simple $C_{32}$ in $G$.
+\end{proof}
+
 \begin{proposition}[Small-component elimination, $K_2$-triangle contraction, and zero-shift certificates]\label{prop:k2contraction}
 Let $G$ be a minimum-order, minimum-size counterexample with $H \ne \emptyset$.
 \begin{enumerate}
@@ -358,6 +389,9 @@ N.~Alon, S.~Hoory, and N.~Linial, \emph{The Moore bound for irregular graphs}, G
 
 \bibitem{Bass1992}
 H.~Bass, \emph{The Ihara--Selberg zeta function of a tree lattice}, Internat.\ J.\ Math.\ \textbf{3} (1992), 717--797.
+
+\bibitem{Burkhart2026}
+M.~C.~Burkhart, \emph{Odd-ordered Cayley graphs satisfy Erd\H{o}s--Gy\'{a}rf\'{a}s}, preprint, \texttt{arXiv:2611.05060} (2026).
 
 \bibitem{DucoffeDumitru2026}
 G.~Ducoffe and B.~Dumitru, \emph{Towards a more structured search for Erd\H{o}s--Gy\'{a}rf\'{a}s counter-examples}, preprint, \texttt{arXiv:2609.28594v1} (2026).

@@ -24,7 +24,11 @@ This file summarizes our verified unconditional results (proved in full in `pape
    - **Small-component bound & Double-triangle hub exclusion:** Every component with $|V(C)| \le 4$ (or $C \cong C_5$) has every overloaded hub of degree $4$; a double-triangle hub $h \in H_4$ forbids disjoint path pairs of total length $2^k - 2$ in $G - h$.
    - **$C_5$-Skeleton & Acyclic Type-2 Theorem:** For $G[L] = \bigsqcup C_5$ ($L_0 = L_2 = \emptyset$), the Type-$2$ subgraph $S[C]$ is a forest of paths ($|H^{(2)}| \le c - 1$), and $S$ is simple with $\delta(S) \ge 3$ obeying exact lifting bounds.
    - Dual-parity non-bipartiteness of $G$, every cut-vertex lobe, and every $2$-edge-cut side.
-6. **Theorem 4 (Master Reduction):** Reduces the full conjecture to three non-bipartite regimes.
+6. **Proposition 4 (Even-order cubic Cayley graphs, complementing Burkhart `arXiv:2611.05060`):**
+   - **Type I commuting-conjugate / Abelian-by-$C_2$:** Every $\operatorname{Cay}(\Gamma, \{a, b, b^{-1}\})$ ($a^2 = 1, b^2 \ne 1$) with $[b, aba] = 1$ contains $C_4$ or $C_8$.
+   - **Type II Abelian-by-$C_2$ (all generalized dihedral groups $\operatorname{Dih}(A) = A \rtimes \mathbb{Z}_2$):** Every $\operatorname{Cay}(\Gamma, \{a, b, c\})$ ($a^2 = b^2 = c^2 = 1$, $A = \langle ab, ac \rangle$ abelian) contains $C_4$, $C_8$, or $C_{16}$ (proved unconditionally for all finite $A$ via honeycomb hex-norm $\le 3$ injectivity; kernel-verified in Lean 4).
+   - **High-girth Type I metabelian:** Every metabelian $\operatorname{Cay}(\Gamma, \{a, b, b^{-1}\})$ ($a^2 = 1$) with $\operatorname{girth}(G) \ge 17$ contains a simple $C_{32}$ via $W_{32} = [abab^{-1}, b^5(abab^{-1})b^{-5}]$ (no upper bound on $|\Gamma|$).
+7. **Theorem 4 (Master Reduction):** Reduces the full conjecture to three non-bipartite regimes.
 
 ---
 

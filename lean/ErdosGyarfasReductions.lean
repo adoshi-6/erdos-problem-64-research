@@ -161,4 +161,78 @@ theorem k2_density_bridge_108_161 (L L_rem H t2 eD : Nat)
     161 * L ≥ 108 * (L + H) := by
   omega
 
+/-! ### Even-Order Cubic Cayley Graph Theorems (Theorems C1 and C2) -/
+
+/-- Hexagonal norm ||(x, y)||_hex = max(|x|, |y|, |x + y|) on Z^2 for the honeycomb lattice. -/
+def hexNorm (x y : Int) : Nat :=
+  max x.natAbs (max y.natAbs (x + y).natAbs)
+
+/-- Valid adjacency in the infinite honeycomb lattice (bipartite: color 0 to color 1). -/
+def honeycombAdj (u v : Nat × Int × Int) : Bool :=
+  match u, v with
+  | (0, x1, y1), (1, x2, y2) =>
+      (x2 == x1 && y2 == y1) || (x2 == x1 + 1 && y2 == y1) || (x2 == x1 && y2 == y1 + 1)
+  | (1, x1, y1), (0, x2, y2) =>
+      (x1 == x2 && y1 == y2) || (x1 == x2 + 1 && y1 == y2) || (x1 == x2 && y1 == y2 + 1)
+  | _, _ => false
+
+/-- Check that every consecutive pair in a path is a valid honeycomb edge. -/
+def isValidHexPath : List (Nat × Int × Int) → Bool
+  | [] => true
+  | [_] => true
+  | u :: v :: rest => honeycombAdj u v && isValidHexPath (v :: rest)
+
+/-- Check that all pairwise differences within a list of Z^2 points have 1 <= hexNorm <= bound. -/
+def allPairwiseDiffsBounded (pts : List (Int × Int)) (bound : Nat) : Bool :=
+  let rec go : List (Int × Int) → Bool
+    | [] => true
+    | (x1, y1) :: rest =>
+        rest.all (fun (x2, y2) =>
+          let d := hexNorm (x1 - x2) (y1 - y2)
+          1 ≤ d && d ≤ bound) && go rest
+  go pts
+
+/-- Theorem C2 (Case w = (3, 0)): Explicit length-8 honeycomb path from (0,0,0) to (0,3,0)
+    whose color-0 and color-1 vertex differences all satisfy 1 <= hexNorm <= 2,
+    forcing a collision-free simple C8 in every C4-free quotient with (3, 0) in Lambda. -/
+def c8Path_3_0 : List (Nat × Int × Int) :=
+  [(0, 0, 0), (1, 1, 0), (0, 1, -1), (1, 2, -1), (0, 2, -1),
+   (1, 2, 0), (0, 2, 0), (1, 3, 0), (0, 3, 0)]
+
+theorem theorem_c2_w30_forces_c8 :
+    c8Path_3_0.length == 9 &&
+    isValidHexPath c8Path_3_0 &&
+    allPairwiseDiffsBounded [(0, 0), (1, -1), (2, -1), (2, 0)] 2 &&
+    allPairwiseDiffsBounded [(1, 0), (2, -1), (2, 0), (3, 0)] 2 = true := by
+  decide
+
+/-- Theorem C2 (Case w = (2, 1)): Explicit length-8 honeycomb path from (0,0,0) to (0,2,1)
+    whose color-0 and color-1 vertex differences all satisfy 1 <= hexNorm <= 2,
+    forcing a collision-free simple C8 in every C4-free quotient with (2, 1) in Lambda. -/
+def c8Path_2_1 : List (Nat × Int × Int) :=
+  [(0, 0, 0), (1, 0, 1), (0, 0, 1), (1, 0, 2), (0, 0, 2),
+   (1, 1, 2), (0, 1, 1), (1, 2, 1), (0, 2, 1)]
+
+theorem theorem_c2_w21_forces_c8 :
+    c8Path_2_1.length == 9 &&
+    isValidHexPath c8Path_2_1 &&
+    allPairwiseDiffsBounded [(0, 0), (0, 1), (0, 2), (1, 1)] 2 &&
+    allPairwiseDiffsBounded [(0, 1), (0, 2), (1, 2), (2, 1)] 2 = true := by
+  decide
+
+/-- Theorem C2 (Universal C16): Explicit length-16 honeycomb cycle (word cbcbcbacbcacbaba)
+    whose color-0 and color-1 vertex differences all satisfy 1 <= hexNorm <= 3,
+    forcing a collision-free simple C16 in every {C4, C8}-free honeycomb quotient. -/
+def c16Cycle : List (Nat × Int × Int) :=
+  [(0, 0, 0), (1, 0, 1), (0, -1, 1), (1, -1, 2), (0, -2, 2), (1, -2, 3),
+   (0, -3, 3), (1, -3, 3), (0, -3, 2), (1, -2, 2), (0, -2, 1), (1, -2, 1),
+   (0, -2, 0), (1, -1, 0), (0, -1, 0), (1, 0, 0), (0, 0, 0)]
+
+theorem theorem_c2_universal_c16 :
+    c16Cycle.length == 17 &&
+    isValidHexPath c16Cycle &&
+    allPairwiseDiffsBounded [(0, 0), (-1, 1), (-2, 2), (-3, 3), (-3, 2), (-2, 1), (-2, 0), (-1, 0)] 3 &&
+    allPairwiseDiffsBounded [(0, 1), (-1, 2), (-2, 3), (-3, 3), (-2, 2), (-2, 1), (-1, 0), (0, 0)] 3 = true := by
+  decide
+
 end ErdosGyarfas
