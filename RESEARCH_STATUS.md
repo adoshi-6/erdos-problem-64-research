@@ -24,10 +24,11 @@ This file summarizes our verified unconditional results (proved in full in `pape
    - **Small-component bound & Double-triangle hub exclusion:** Every component with $|V(C)| \le 4$ (or $C \cong C_5$) has every overloaded hub of degree $4$; a double-triangle hub $h \in H_4$ forbids disjoint path pairs of total length $2^k - 2$ in $G - h$.
    - **$C_5$-Skeleton & Acyclic Type-2 Theorem:** For $G[L] = \bigsqcup C_5$ ($L_0 = L_2 = \emptyset$), the Type-$2$ subgraph $S[C]$ is a forest of paths ($|H^{(2)}| \le c - 1$), and $S$ is simple with $\delta(S) \ge 3$ obeying exact lifting bounds.
    - Dual-parity non-bipartiteness of $G$, every cut-vertex lobe, and every $2$-edge-cut side.
-6. **Proposition 4 (Even-order cubic Cayley graphs, complementing Burkhart `arXiv:2611.05060`):**
-   - **Type I commuting-conjugate / Abelian-by-$C_2$:** Every $\operatorname{Cay}(\Gamma, \{a, b, b^{-1}\})$ ($a^2 = 1, b^2 \ne 1$) with $[b, aba] = 1$ contains $C_4$ or $C_8$.
-   - **Type II Abelian-by-$C_2$ (all generalized dihedral groups $\operatorname{Dih}(A) = A \rtimes \mathbb{Z}_2$):** Every $\operatorname{Cay}(\Gamma, \{a, b, c\})$ ($a^2 = b^2 = c^2 = 1$, $A = \langle ab, ac \rangle$ abelian) contains $C_4$, $C_8$, or $C_{16}$ (proved unconditionally for all finite $A$ via honeycomb hex-norm $\le 3$ injectivity; kernel-verified in Lean 4).
-   - **High-girth Type I metabelian:** Every metabelian $\operatorname{Cay}(\Gamma, \{a, b, b^{-1}\})$ ($a^2 = 1$) with $\operatorname{girth}(G) \ge 17$ contains a simple $C_{32}$ via $W_{32} = [abab^{-1}, b^5(abab^{-1})b^{-5}]$ (no upper bound on $|\Gamma|$).
+6. **Proposition 4 (Even-order cubic Cayley graphs and all-hexagonal toroidal cubic graphs, complementing Burkhart `arXiv:2611.05060`):**
+   - **All Abelian-by-$C_2$ cubic Cayley graphs (both Type I and Type II, all 6 subcases):** Every finite cubic Cayley graph on any group $\Gamma$ having an abelian subgroup $A$ of index $2$ contains $C_4$, $C_8$, or $C_{16}$ (zero girth condition; honeycomb proof kernel-verified in Lean 4).
+   - **All-hexagonal toroidal cubic graphs:** Every $3$-regular graph embedded on the torus with all faces of length $\ge 6$ is a honeycomb quotient $\mathbb{Z}^2 / \Lambda$ (by Euler's formula) and contains $C_4$, $C_8$, or $C_{16}$.
+   - **Metabelian Type I cubic Cayley graphs:** If $a \in [\Gamma, \Gamma]$, then $G$ contains $C_4$ or $C_8$ (zero girth condition); if $\operatorname{girth}(G) \ge 17$, then $W_{32} = [abab^{-1}, b^5(abab^{-1})b^{-5}]$ gives a simple $C_{32}$ (no upper bound on $|\Gamma|$).
+   - **Relativization Barrier (Remark 1(vi)):** Every doubling-closed reduction holds verbatim for $P_{\ge 8} = \{8, 16, 32, \dots\}$ (avoided by $K_{3, m}$ for all $m \ge 3$ and $K_4, K_{3,3}$) and $P_{\ge 16}$ (avoided by Petersen and Heawood), proving $C_4$- and $C_8$-freeness are essential.
 7. **Theorem 4 (Master Reduction):** Reduces the full conjecture to three non-bipartite regimes.
 
 ---
