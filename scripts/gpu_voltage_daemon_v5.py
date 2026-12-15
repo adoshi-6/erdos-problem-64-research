@@ -179,10 +179,10 @@ void eval_frob_voltage_batch_v5(
     }
 
     auto has_cycle_L = [&](int L) -> bool {
-        int path_u[17];
-        int path_s[17];
-        int path_f[17];
-        int edge_i[17];
+        int path_u[33];
+        int path_s[33];
+        int path_f[33];
+        int edge_i[33];
 
         for (int s0 = 0; s0 < b; ++s0) {
             path_u[0] = s0;
@@ -192,7 +192,7 @@ void eval_frob_voltage_batch_v5(
 
             int depth = 0;
             int visits = 0;
-            int max_visits = (L == 4) ? 500 : ((L == 8) ? 8000 : 250000);
+            int max_visits = (L == 4) ? 500 : ((L == 8) ? 8000 : ((L == 16) ? 250000 : 300000));
             while (depth >= 0 && visits < max_visits) {
                 int u = path_u[depth];
                 int sh = path_s[depth];
@@ -239,7 +239,8 @@ void eval_frob_voltage_batch_v5(
     if (has_cycle_L(4)) { out_flag[tid] = 0; return; }
     if (has_cycle_L(8)) { out_flag[tid] = 1; return; }
     if (has_cycle_L(16)) { out_flag[tid] = 2; return; }
-    out_flag[tid] = 3;
+    if (has_cycle_L(32)) { out_flag[tid] = 3; return; }
+    out_flag[tid] = 4;
 }
 """
 
@@ -265,6 +266,40 @@ def build_frob_lift_adj(b, edges, vs, vf, p, q, r):
                 adj[a].add(c)
                 adj[c].add(a)
     return adj
+
+
+def has_c32_mitm_cpu(adj, b, fiber):
+    """Exact Meet-in-the-Middle (16 + 16) verification for C32 (zero false negatives/timeouts)."""
+    n = b * fiber
+    if 32 > n:
+        return False
+    for s0 in range(b):
+        root = s0 * fiber
+        by_end = {}
+        root_bit = 1 << root
+        stack = [(root, 0, root_bit, 0)]
+        while stack:
+            u, d, m_all, m_int = stack.pop()
+            if d == 16:
+                lst = by_end.get(u)
+                if lst is None:
+                    by_end[u] = [m_int]
+                else:
+                    for prev_m in lst:
+                        if (prev_m & m_int) == 0:
+                            return True
+                    lst.append(m_int)
+                continue
+            nd = d + 1
+            for y in adj[u]:
+                if (y // fiber) < s0:
+                    continue
+                yb = 1 << y
+                if m_all & yb:
+                    continue
+                nm_int = m_int if nd == 16 else (m_int | yb)
+                stack.append((y, nd, m_all | yb, nm_int))
+    return False
 
 
 def has_cycle_frob_cpu(adj, b, fiber, target, max_steps=600000):
@@ -308,7 +343,7 @@ def main():
 
     manifest = {
         "ts": time.time(),
-        "version": "v5_frobenius_high_diam",
+        "version": "v5.1_frobenius_gpu_c32_cpu_c4096",
         "seed": seed,
         "n_batch": n_batch,
         "groups": FROBENIUS_GROUPS,
@@ -316,7 +351,7 @@ def main():
     }
     with MANIFEST_PATH.open("a") as mf:
         mf.write(json.dumps(manifest) + "\n")
-    print(f"NONSTOP RTX 3060 FROBENIUS v5 DAEMON STARTED: {cp.cuda.runtime.getDeviceProperties(0)['name'].decode()} | seed={seed}", flush=True)
+    print(f"NONSTOP RTX 3060 FROBENIUS v5.1 DAEMON STARTED (GPU C4-C32 + Exact CPU MitM C32 + C64..C4096): {cp.cuda.runtime.getDeviceProperties(0)['name'].decode()} | seed={seed}", flush=True)
 
     round_num = 0
     total_tested = 0
@@ -330,7 +365,6 @@ def main():
             d_eu = cp.asarray([e[0] for e in edges], dtype=cp.int32)
             d_ev = cp.asarray([e[1] for e in edges], dtype=cp.int32)
             for p, q, r in FROBENIUS_GROUPS:
-                # Skip prism on F(11,5,3) since v4 already logged 3,799 hits there
                 if name == "cubic_b6_prism" and (p, q) == (11, 5):
                     continue
                 fiber = p * q
@@ -339,7 +373,6 @@ def main():
 
                 vs_np = rng.integers(0, p, size=(n_batch, m), dtype=np.int32)
                 vf_np = rng.integers(0, q, size=(n_batch, m), dtype=np.int32)
-                # Full spanning-tree gauge fixing
                 vs_np[:, t_idx] = 0
                 vf_np[:, t_idx] = 0
 
@@ -355,10 +388,12 @@ def main():
                 c4 = int(np.sum(flags == 0))
                 c8 = int(np.sum(flags == 1))
                 c16 = int(np.sum(flags == 2))
-                c4816_idx = np.where(flags == 3)[0]
+                c32_gpu = int(np.sum(flags == 3))
+                c32_free_idx = np.where(flags == 4)[0]
+                total_c4816_free += c32_gpu + len(c32_free_idx)
 
-                if len(c4816_idx) > 0:
-                    for idx in c4816_idx[:10]:
+                if len(c32_free_idx) > 0:
+                    for idx in c32_free_idx[:20]:
                         vs_arr = [int(x) for x in vs_np[idx]]
                         vf_arr = [int(x) for x in vf_np[idx]]
                         adj = build_frob_lift_adj(b, edges, vs_arr, vf_arr, p, q, r)
@@ -366,16 +401,14 @@ def main():
                             continue
                         if has_cycle_frob_cpu(adj, b, fiber, 4, 200000) or has_cycle_frob_cpu(adj, b, fiber, 8, 400000) or has_cycle_frob_cpu(adj, b, fiber, 16, 1500000):
                             continue
-                        total_c4816_free += 1
-                        p2_hits = {}
-                        c32 = has_cycle_frob_cpu(adj, b, fiber, 32, 1500000)
-                        p2_hits[32] = c32
+                        c32 = has_c32_mitm_cpu(adj, b, fiber)
+                        p2_hits = {32: c32}
                         if c32 is False:
                             total_c32_free += 1
-                            print(f"!!! BREAKTHROUGH C4=C8=C16=C32=0: {name} F({p},{q},{r}) (n={b*fiber}) !!!", flush=True)
-                        for p2 in (64, 128, 256, 512, 1024):
+                            print(f"!!! EXACT BREAKTHROUGH C4=C8=C16=C32=0: {name} F({p},{q},{r}) (n={b*fiber}) !!!", flush=True)
+                        for p2 in (64, 128, 256, 512, 1024, 2048, 4096):
                             if p2 <= b * fiber:
-                                p2_hits[p2] = has_cycle_frob_cpu(adj, b, fiber, p2, 500000)
+                                p2_hits[p2] = has_cycle_frob_cpu(adj, b, fiber, p2, 600000)
                         rec = {
                             "ts": time.time(),
                             "seed": seed,
@@ -390,13 +423,13 @@ def main():
                         }
                         with LOG_PATH.open("a") as f:
                             f.write(json.dumps(rec) + "\n")
-                        print(f"*** HIT C4=C8=C16=0: {name} F({p},{q},{r}) (n={b*fiber}) p2_hits={p2_hits} ***", flush=True)
+                        print(f"*** HIT C32-CANDIDATE: {name} F({p},{q},{r}) (n={b*fiber}) p2_hits={p2_hits} ***", flush=True)
                         if all(v is False for v in p2_hits.values()):
                             print("!!! FULL COUNTEREXAMPLE TO ERDOS PROBLEM #64 FOUND !!!", flush=True)
                             return
                 if round_num == 1:
-                    print(f"[R1] {name:20s} F({p:2d},{q:2d},{r:2d}) n={b*fiber:4d}: C4={c4:5d} C8={c8:5d} C16={c16:5d} FREE={len(c4816_idx):4d}", flush=True)
-        print(f"=== Completed Round {round_num}: total_tested={total_tested:,}, verified_C4816_free={total_c4816_free}, C32_free={total_c32_free} ===", flush=True)
+                    print(f"[R1] {name:20s} F({p:2d},{q:2d},{r:2d}) n={b*fiber:4d}: C4={c4:5d} C8={c8:5d} C16={c16:5d} C32={c32_gpu:4d} C32FREE={len(c32_free_idx):3d}", flush=True)
+        print(f"=== Completed Round {round_num}: total_tested={total_tested:,}, C4816_free={total_c4816_free}, exact_C32_free={total_c32_free} ===", flush=True)
 
 
 if __name__ == "__main__":
