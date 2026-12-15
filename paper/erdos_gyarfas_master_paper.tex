@@ -32,7 +32,7 @@
 \begin{abstract}
 The Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture ($\delta(G) \ge 3$) asserts that every finite simple graph with minimum degree at least~$3$ contains a simple cycle of length $2^k$ ($k \ge 2$). We establish three unconditional families of results and combine them with the structural restrictions of Ducoffe and Dumitru~\cite{DucoffeDumitru2026} and the large-degree theorem of Liu and Montgomery~\cite{LM2023} into a unified reduction of the conjecture:
 \begin{enumerate}
-  \item \emph{High-girth $r$-regular graphs ($r \ge 3$):} There exist absolute (asymptotic, astronomically large) constants $C_0, C, c, n_0 > 0$ (independent of~$r$, with $n_0 > 2^{10^{17}}$ in our explicit check) such that every finite simple $r$-regular graph $G$ on $n \ge n_0$ vertices (with no expansion, connectivity, or symmetry assumption) satisfying $\girth(G) > C_0 (\log_2 \log_2 n)^3$ (or $\girth(G) > C_0 (\log_2\log_2 n)(\log_2\log_2\log_2 n)^3$ when $G$ is bipartite) contains a simple cycle of power-of-$2$ length; moreover, for $3 \le r < d_0$, $G$ contains a subgraph $H$ on $n_H \ge 2^{0.48 \girth(G)}$ vertices containing a simple cycle of every even length in $[C \log^6 n_H, c n_H / \log^8 n_H]$, hence $\Omega(\girth(G))$ power-of-$2$ cycles.
+  \item \emph{High-girth $r$-regular graphs ($r \ge 3$):} There exist absolute (asymptotic, astronomically large) constants $C_0, C, c, n_0 > 0$ (independent of~$r$, with $n_0 > 2^{10^{17}}$ in our explicit check) such that every finite simple $r$-regular graph $G$ on $n \ge n_0$ vertices (with no expansion, connectivity, or symmetry assumption) satisfying $\girth(G) > C_0 (\log_2 \log_2 n)^3$ (or $\girth(G) > C_0 (\log_2\log_2 n)(\log_2\log_2\log_2 n)^3$ when $G$ is bipartite) contains a simple cycle of power-of-$2$ length; moreover, for $3 \le r < d_0$, $G$ contains a subgraph $H$ on $n_H \ge 2^{0.48 \girth(G)}$ vertices containing a simple cycle of every even length in $[C \log^6 n_H, c n_H / \log^8 n_H]$, hence $\Omega(\girth(G))$ power-of-$2$ cycles. Complementing this asymptotic bound, a zero-constant Hashimoto--Ihara trace identity proves that every finite simple $r$-regular graph ($r \ge 3$) on $n$ vertices with $\girth(G) > 2^{k-1}$ ($k \ge 3$) and $n \le \frac{1}{2}(r - 1)^{2^{k-1}} + 1$ (or $n \le (r - 1)^{2^{k-1}} + 2$ if bipartite) contains $C_{2^k}$.
   \item \emph{Non-asymptotic small-cut and parity exclusions:} For every minimal counterexample $G$ (all finite $n$), every $2$-edge-cut with four distinct endpoints satisfies $2^{r_i} \in A_i$ ($r_1 \ne r_2$), $2^k + 1 \in L_1^{(1)} + L_2^{(1)}$, and $2^m + 2 \in L_1^{(2)} + L_2^{(2)}$ (ruling out solid-interval sides with $b_i \ge 2a_i$); no bipartite $2$-attachment cubic gadget has both attachments in the same color class; the conjecture implies $\max S_H \ge 2\min S_H + 1$ for every power-of-$2$-free $2$-attachment cubic gadget; and by a Left-Endpoint Lemma ($\ell - 1 \notin S_H$), no minimal counterexample is a vertex-expansion of a cubic base graph by $C_3$, $H_{15}$, or any $3$-attachment gadgets whose left-endpoints are all odd.
   \item \emph{Non-asymptotic mixed-degree eliminations:} Let $H = \{v : d(v) \ge 4\}$ and $L = \{v : d(v) = 3\}$ in a minimal counterexample $G$. Every connected component $C$ of $G[L]$ has an overloaded hub $h \in H$ with $|N_G(h) \cap V(C)| \ge d_G(h) - 2 \ge 2$ (forcing $c(G[L]) \le 2|H_4| + |H_{\ge 5}| \le 2|H|$ and ruling out any simple contracted bipartite graph); no minimal counterexample has $G[L] = \bigsqcup C_3$ ($L_0 = L_2 = \emptyset$); when $G[L] = \bigsqcup C_5$ ($L_0 = L_2 = \emptyset$), every $C_5$ has an overloaded degree-$4$ hub forming a triangle $T = \{h, u_0, u_1\}$, no two $C_5$'s sharing an overloaded hub share any other hub, and every $C_5$-cycle traversing via non-antipodal ports realizes $[3r, 6r]$; and every vertex $u \in N_G(h)$ ($h \in H$) has its two non-$h$ edges on a $C_{2^k+1}$ avoiding edge $hu$.
 \end{enumerate}
@@ -206,6 +206,33 @@ By symmetry ($v_0 \leftrightarrow v_2$, $v_3 \leftrightarrow v_6$, $v_4 \leftrig
 In every case a non-consecutive triple of escapes is obtained.
 \end{proof}
 
+\begin{proposition}[Zero-constant Hashimoto--Ihara power-of-$2$ cycle theorem]\label{prop:ihara}
+Let $G$ be any finite simple $r$-regular graph ($r \ge 3$) on $n$ vertices with $\girth(G) > 2^{k-1}$ for some integer $k \ge 3$. If
+\[
+n \le \frac{1}{2}(r - 1)^{2^{k-1}} + 1
+\qquad\bigl(\text{or } n \le (r - 1)^{2^{k-1}} + 2 \text{ if } G \text{ is bipartite}\bigr),
+\]
+then $G$ contains a simple cycle of length $2^k$. In particular, for $3$-regular graphs: $\girth(G) \ge 9$ and $n \le 128$ (bipartite: $n \le 256$) implies $C_{16} \subseteq G$; $\girth(G) \ge 17$ and $n \le 32{,}768$ (bipartite: $n \le 65{,}536$) implies $C_{32} \subseteq G$; and $\girth(G) \ge 33$ and $n \le 2^{31}$ implies $C_{64} \subseteq G$.
+\end{proposition}
+
+\begin{proof}
+Set $L := 2^{k-1}$ and let $B$ be the $rn \times rn$ Hashimoto non-backtracking matrix of $G$ (indexed by directed edges $(u, v)$ with $B_{(u,v),(v,w)} = 1$ iff $w \ne u$). Then $\operatorname{tr}(B^{2L})$ counts all tailless non-backtracking closed walks $W = (v_0, v_1, \dots, v_{2L} = v_0)$ of length $2L$ (satisfying $v_{i+1} \ne v_{i-1}$ for all $i \bmod 2L$). Suppose $W$ is not a simple cycle, and choose $0 \le a < b < 2L$ with $v_a = v_b$ minimizing the cyclic distance $d := \min(b - a, 2L - (b - a)) \le L$. Since $G$ is simple and $W$ is non-backtracking, $d \ge 3$; by minimality of $d$, the shorter arc of $W$ between $a$ and $b$ is a simple cycle of length $d \le L < \girth(G)$, a contradiction. Hence every such walk is a simple cycle of length $2L$, giving the exact identity $\operatorname{tr}(B^{2L}) = 4L \cdot \#\{C_{2L} \subseteq G\}$.
+
+By the Ihara--Bass determinant formula for $r$-regular graphs ($m = rn/2$)~\cite{Bass1992},
+\[
+\det(I - uB) = (1 - u^2)^{m - n} \det\!\bigl(I - uA + (r - 1)u^2 I\bigr),
+\]
+so the $rn$ eigenvalues of $B$ consist of $+1$ and $-1$ each with multiplicity $m - n = \frac{r - 2}{2}n$, together with the two roots $\mu_i^+, \mu_i^-$ of $\mu^2 - \lambda_i \mu + (r - 1) = 0$ for each adjacency eigenvalue $\lambda_1 = r, \lambda_2, \dots, \lambda_n$ of $G$. Since $2L$ is even,
+\[
+\operatorname{tr}(B^{2L}) = (r - 2)n + \sum_{i=1}^n \Bigl((\mu_i^+)^{2L} + (\mu_i^-)^{2L}\Bigr).
+\]
+For $\lambda_1 = r$, $\{\mu_1^+, \mu_1^-\} = \{r - 1, 1\}$ contributes $(r - 1)^{2L} + 1$. For each $i \ge 2$: if $|\lambda_i| > 2\sqrt{r - 1}$, then $\mu_i^+, \mu_i^- \in \mathbb{R}$, so $(\mu_i^+)^{2L} + (\mu_i^-)^{2L} > 0$; if $|\lambda_i| \le 2\sqrt{r - 1}$, then $|\mu_i^+| = |\mu_i^-| = \sqrt{r - 1}$, so $(\mu_i^+)^{2L} + (\mu_i^-)^{2L} \ge -2(r - 1)^L$. Summing gives
+\[
+\operatorname{tr}(B^{2L}) \ge (r - 2)n + (r - 1)^{2L} + 1 - 2(n - 1)(r - 1)^L \ge (r - 2)n + 1 > 0
+\]
+whenever $n \le \frac{1}{2}(r - 1)^L + 1$. When $G$ is bipartite, $\lambda_n = -r$ contributes a second $(r - 1)^{2L} + 1$, giving $\operatorname{tr}(B^{2L}) \ge (r - 2)n + 2(r - 1)^{2L} + 2 - 2(n - 2)(r - 1)^L \ge (r - 2)n + 2 > 0$ whenever $n \le (r - 1)^L + 2$. In both cases $\#\{C_{2L} \subseteq G\} = \operatorname{tr}(B^{2L})/(4L) \ge 1$.
+\end{proof}
+
 \section{Proof of Theorem~\texorpdfstring{\ref{thm:cuts}}{2}: Small-Cut Certificates and Parity Exclusions}\label{sec:cuts}
 
 Let $G$ be a minimum-order, minimum-size counterexample to the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture.
@@ -276,6 +303,28 @@ Let $G$ be a minimum-order, minimum-size counterexample to the Erd\H{o}s--Gy\'{a
 Part~(1) follows directly from~(DD2). Part~(2) follows directly from Theorem~\ref{thm:mixed}(5).
 \end{proof}
 
+\begin{proposition}[Small-component elimination, $K_2$-triangle contraction, and zero-shift certificates]\label{prop:k2contraction}
+Let $G$ be a minimum-order, minimum-size counterexample with $H \ne \emptyset$.
+\begin{enumerate}
+  \item \emph{(Small-component elimination)} No connected component of $G[L]$ is isomorphic to $C_3$, $K_{1,3}$, or the paw graph ($C_3$ with a pendant edge). Consequently, the only components of $G[L]$ on at most~$4$ vertices are $K_2$, $P_3$, and $P_4$, and every non-tree component of $G[L]$ has at least~$5$ vertices.
+  \item \emph{($K_2$-triangle contraction theorem)} Let $\mathcal{T} = \{T_1, \dots, T_{t_2}\}$ be the $t_2$ vertex-disjoint triangles formed by all $K_2$ components $C_i = \{a_i, b_i\}$ of $G[L]$ and their unique overloaded degree-$4$ hubs $h_i \in H_4$. The quotient graph $D$ on $\mathcal{T}$ (joining $T_i$ and $T_j$ whenever $G$ has an edge between them) is simple, power-of-$2$-cycle-free, and $2$-degenerate (with $|E(D)| \le 2 t_2 - 3$ for $t_2 \ge 2$, and $|E(D)| \le 2 t_2 - 5$ for $t_2 \ge 6$). Moreover, simultaneously contracting all $T_1, \dots, T_{t_2}$ in $G$ yields a simple graph $G^*$ on $n - 2 t_2 < n$ vertices with $\delta(G^*) \ge 3$ in which every $C_{2^m}$ ($m \ge 2$) traverses $k$ contracted vertices in non-(Out-Out) mode with $1 \le k < 2^{m-1}$.
+  \item \emph{(Partition-$1$ zero-shift certificates for $K_2$, $P_3$, and middle-hub $P_4$)}
+  \begin{itemize}
+    \item For any $K_2$ component $\{a, b\}$ with overloaded $h \in H_4$, $N_G(h) = \{a, b, x, y\}$, $N_G(a) = \{b, h, h_a\}$, $N_G(b) = \{a, h, h_b\}$, replacing $\{a, b, h\}$ by $\{v_1, v_2\}$ with $N(v_1) = \{x, y, v_2\}$ and $N(v_2) = \{h_a, h_b, v_1\}$ yields a simple graph $G'$ on $n - 1$ vertices with $\delta(G') \ge 3$ in which every $C_{2^k}$ ($k \ge 2$) uses $h_a$--$v_2$--$h_b$ (all other five port pairs lift with zero shift), forcing in $G - \{a, b, h\}$ either a simple $h_a$--$h_b$ path of length $2^k - 2$ or two vertex-disjoint paths between $\{h_a, h_b\}$ and $\{x, y\}$ of total length $2^k - 4$.
+    \item For any $P_3$ component $(a, b, c)$ with $N_G(h) = \{a, b, x, y\}$, $N_G(a) = \{b, h, h_a\}$, $N_G(c) = \{b, h_{c1}, h_{c2}\}$, replacing $\{a, b, c, h\}$ by $\{v_1, v_2, v_3\}$ with $N(v_1) = \{x, y, v_2\}$, $N(v_2) = \{v_1, v_3, h_a\}$, $N(v_3) = \{v_2, h_{c1}, h_{c2}\}$ yields a simple graph on $n - 1$ vertices with $\delta \ge 3$ where $8$ of $10$ port pairs lift with zero shift, forcing every $C_{2^k}$ to traverse $h_a$--$v_2$--$v_3$--$\{h_{c1}, h_{c2}\}$.
+    \item For any $P_4$ component $(a, b, c, d)$ with $N_G(h) = \{b, c, x, y\}$, $N_G(a) = \{b, h_{a1}, h_{a2}\}$, $N_G(d) = \{c, h_{d1}, h_{d2}\}$, replacing $\{a, b, c, d, h\}$ by $\{v_1, v_2, v_3, v_4\}$ with $N(v_2) = \{v_1, v_3, v_4\}$, $N(v_1) = \{v_2, x, y\}$, $N(v_3) = \{v_2, h_{a1}, h_{a2}\}$, $N(v_4) = \{v_2, h_{d1}, h_{d2}\}$ yields a simple graph on $n - 1$ vertices with $\delta \ge 3$ where $11$ of $15$ port pairs lift with zero shift, forcing every $C_{2^k}$ to traverse $\{h_{a1}, h_{a2}\}$--$v_3$--$v_2$--$v_4$--$\{h_{d1}, h_{d2}\}$.
+  \end{itemize}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(1): By Theorem~\ref{thm:mixed}(4), any component $C$ of $G[L]$ has a hub $h \in H$ with $|N_G(h) \cap V(C)| \ge 2$. If $C = \{a, b, c\} \cong C_3$ and $a, b \in N_G(h)$, then $h$--$a$--$c$--$b$--$h$ is a $C_4$. If $C \cong K_{1,3}$ with center $c$, then $c \in L_0$ has no edges to $H$, so $h$ joins two leaves $a_1, a_2$, giving $C_4$ $h$--$a_1$--$c$--$a_2$--$h$. If $C$ is a paw (triangle $\{a, b, c\}$ with pendant $d$ at $c$), then $c \in L_0$ and any two vertices of $\{a, b, d\}$ share $c$ as a common neighbor, forming $C_4$ with $h$. Since $L_3 = \emptyset$ rules out $K_1$ and $G$ is $C_4$-free, the only connected $C_4$-free subcubic graphs on $\le 4$ vertices that remain are $K_2$, $P_3$, and $P_4$.
+
+Part~(2): For $i \ne j$, $h_i h_j \notin E(G)$ ($H$ is independent), no edges join $C_i$ to $C_j$, $h_i$ cannot send two edges to $C_j$ (Theorem~\ref{thm:mixed}(2)), and opposing edges $h_i u_j, h_j u_i$ ($u_i \in C_i, u_j \in C_j$) form the $C_4$ $h_i$--$u_i$--$h_j$--$u_j$--$h_i$; hence $D$ is simple. Orient each edge of $D$ from $h_i$ to $C_j$. Along any simple cycle $Z$ of length $2^m$ ($m \ge 2$) in $D$, let $s$ be the number of Out-then-Out vertices (traversing $h_i$ with internal length~$0$); on any oriented cycle the number of sources equals the number of sinks, so $0 \le s \le 2^{m-1}$. Each of the remaining $2^m - s$ vertices of $Z$ is In-then-Out or In-then-In, enters and exits $T_i$ at distinct vertices (since $a_i$ and $b_i$ each have only one external edge), and realizes internal path lengths $\{1, 2\}$ inside $T_i$. Hence the lifted simple cycles in $G$ cover the solid interval $[2^m + (2^m - s),\, 2^m + 2(2^m - s)] = [2^{m+1} - s,\, 3 \cdot 2^m - 2s] \ni 2^{m+1}$, a contradiction. Thus $D$ is power-of-$2$-cycle-free on $t_2 < n$ vertices; by minimality of $G$, $D$ has no nonempty subgraph of minimum degree $\ge 3$ ($2$-degenerate), so $|E(D)| \le 2 t_2 - 3$ for $t_2 \ge 2$ (and since $D$ is $C_4$-free, the first $6$ vertices in a reverse $2$-degeneracy ordering span at most $7$ edges, giving $|E(D)| \le 2 t_2 - 5$ for $t_2 \ge 6$). In the full simultaneous contraction $G^*$, each external hub $h' \notin \{h_1, \dots, h_{t_2}\}$ has at most one edge to $T_i$ (else $C_4$ with $h_i$) and each external $L$-vertex $x$ has at most one edge to $T_i$ (via $h_i$), so $G^*$ is simple on $n - 2 t_2$ vertices with $\delta(G^*) \ge 3$. Any $C_{2^m}$ in $G^*$ traversing $k$ contracted vertices in non-(Out-Out) mode lifts to $[2^m + k, 2^m + 2k]$, forcing $1 \le k < 2^{m-1}$.
+
+Part~(3): In each case, $C_4$-freeness and independence of $H$ ensure that the port sets attached to each replacement vertex are pairwise distinct, so the replacement graph $G'$ is simple on $n - 1$ vertices with $\delta(G') \ge 3$ (every port retains its exact degree in $G$), forcing a $C_{2^k}$ ($k \ge 2$) in $G'$. Direct inspection of the port-to-port path lengths verifies exact length preservation (zero shift) on every single-path and disjoint-pair routing except $h_a$--$v_2$--$h_b$ (length~$2$ vs $\{3, 4\}$) for $K_2$, $h_a$--$v_2$--$v_3$--$\{h_{c1}, h_{c2}\}$ (length~$3$ vs $\{4, 5\}$) for $P_3$, and $\{h_{a1}, h_{a2}\}$--$v_3$--$v_2$--$v_4$--$\{h_{d1}, h_{d2}\}$ (length~$4$ vs $\{5, 6\}$) for $P_4$; hence any $C_{2^k}$ in $G'$ must use the unique shifting routing.
+\end{proof}
+
 \section{Master Reduction and Remaining Open Regimes}\label{sec:reduction}
 
 Combining~(DD1)--(DD4) of~\cite{DucoffeDumitru2026}, \cite{LM2023}, and Theorems~\ref{thm:highgirth}--\ref{thm:mixed} yields an exact reduction of the full Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture.
@@ -283,9 +332,9 @@ Combining~(DD1)--(DD4) of~\cite{DucoffeDumitru2026}, \cite{LM2023}, and Theorems
 \begin{theorem}[Master Reduction]\label{thm:reduction}
 If the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture is false, then a minimum-order, minimum-size counterexample $G$ on $n \ge 41$ vertices is non-bipartite and must lie in one of three regimes:
 \begin{enumerate}
-  \item \emph{(Mixed-degree regime, $H \ne \emptyset$)} $3 < d(G) < 4$, $H$ is independent, $|L| \ge \frac{2}{3}n + 1$, $|L_2| \le 2|H| - 3$, $G[L]$ has at most $|H| - 2$ tree components, $G[L] \ne \bigsqcup C_3$, and $G$ satisfies Theorem~\ref{thm:mixed}(1)--(5).
+  \item \emph{(Mixed-degree regime, $H \ne \emptyset$)} $3 < d(G) < 4$, $H$ is independent, $|L| \ge \frac{2}{3}n + 1$, $|L_2| \le 2|H| - 3$, $G[L]$ has at most $|H| - 2$ tree components, no component of $G[L]$ is $K_1, C_3, K_{1,3},$ or a paw graph, and $G$ satisfies Theorem~\ref{thm:mixed}(1)--(5) and Proposition~\ref{prop:k2contraction}.
   \item \emph{($2$-edge-cut cubic regime, $H = \emptyset$, $\lambda(G) = 2$)} $G$ is $2$-connected, non-bipartite, and $3$-regular on $n \ge 49$ vertices with a $2$-edge-cut whose non-bipartite sides $H_1, H_2$ have shifted spectra $A_1, A_2$ satisfying Theorem~\ref{thm:cuts}(1), Theorem~\ref{thm:cuts}(3), and Theorem~\ref{thm:mixed}(5), and not both solid intervals with $b_i \ge 2a_i$.
-  \item \emph{($3$-connected cubic short-girth / finite-order regime, $H = \emptyset$, $\kappa(G) = 3$)} $G$ is $3$-connected, non-bipartite, and $3$-regular, not a $C_3$/$H_{15}$ vertex-expansion, with either $49 \le n < n_0$ or ($n \ge n_0$ and $3 \le \girth(G) \le C_0(\log_2\log_2 n)^3$).
+  \item \emph{($3$-connected cubic short-girth / finite-order regime, $H = \emptyset$, $\kappa(G) = 3$)} $G$ is $3$-connected, non-bipartite, and $3$-regular, not a $C_3$/$H_{15}$ vertex-expansion, outside the zero-constant Hashimoto--Ihara range of Proposition~\ref{prop:ihara}, with either $49 \le n < n_0$ or ($n \ge n_0$ and $3 \le \girth(G) \le C_0(\log_2\log_2 n)^3$).
 \end{enumerate}
 \end{theorem}
 
@@ -306,6 +355,9 @@ Our computational checks (\texttt{nauty-geng} and CaDiCaL) established five shar
 
 \bibitem{AHL2002}
 N.~Alon, S.~Hoory, and N.~Linial, \emph{The Moore bound for irregular graphs}, Graphs Combin.\ \textbf{18} (2002), 53--57.
+
+\bibitem{Bass1992}
+H.~Bass, \emph{The Ihara--Selberg zeta function of a tree lattice}, Internat.\ J.\ Math.\ \textbf{3} (1992), 717--797.
 
 \bibitem{DucoffeDumitru2026}
 G.~Ducoffe and B.~Dumitru, \emph{Towards a more structured search for Erd\H{o}s--Gy\'{a}rf\'{a}s counter-examples}, preprint, \texttt{arXiv:2609.28594v1} (2026).
