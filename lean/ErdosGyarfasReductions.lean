@@ -235,4 +235,60 @@ theorem theorem_c2_universal_c16 :
     allPairwiseDiffsBounded [(0, 1), (-1, 2), (-2, 3), (-3, 3), (-2, 2), (-2, 1), (-1, 0), (0, 0)] 3 = true := by
   decide
 
+/-! ### Proposition 4(3): All Type II Metabelian Cubic Cayley Graphs (Zero Girth Condition) -/
+
+/-- Free involution reduction (cancel adjacent equal letters). -/
+def reduceInv : List Nat → List Nat
+  | [] => []
+  | x :: xs =>
+      match reduceInv xs with
+      | [] => [x]
+      | y :: ys => if x == y then ys else x :: y :: ys
+
+/-- Cyclic reduction of a word in 3 involutions {0=a, 1=b, 2=c}. -/
+def cycReduceFuel : Nat → List Nat → List Nat
+  | 0, w => w
+  | fuel + 1, w =>
+      let r := reduceInv w
+      match r with
+      | [] => []
+      | [_] => r
+      | x :: rest =>
+          if x == rest.getLast! then
+            cycReduceFuel fuel (rest.dropLast)
+          else r
+
+/-- W_16 = acbcbabcabcbcacb encoded with a=0, b=1, c=2. -/
+def w16TypeII : List Nat := [0, 2, 1, 2, 1, 0, 1, 2, 0, 1, 2, 1, 2, 0, 2, 1]
+
+/-- Check that a cyclic subword u of W_16 of length L in {3, 5, 6, 7} falls into one of the
+    proved Proposition 4(3) elimination cases:
+    (1) cyc-reduced length <= 4 (forces C4 or trivial),
+    (2) Z_2^3 parity weight == 1 (places a generator in [G,G], forcing C4 or C8),
+    (3) contains generator a=0 exactly once (so a in <b,c>, dihedral, Prop 4(1)),
+    (4) length 6 alternating 3-cycle square (abc)^2 or (acb)^2 (forces <ab,ac> abelian, Prop 4(1)),
+    (5) cbabca or bcacba (i.e. a(bc)=(bc)a; if W_16^(b) also collides via b(ac)=(ac)b, then (ab)^4=1 => C4/C8). -/
+def isEliminatedSubword (u : List Nat) : Bool :=
+  let r := cycReduceFuel 16 u
+  let ca := (u.filter (· == 0)).length
+  let cb := (u.filter (· == 1)).length
+  let cc := (u.filter (· == 2)).length
+  let parWt := (ca % 2) + (cb % 2) + (cc % 2)
+  let isSquare3 :=
+    r == [0, 1, 2, 0, 1, 2] || r == [1, 2, 0, 1, 2, 0] || r == [2, 0, 1, 2, 0, 1] ||
+    r == [0, 2, 1, 0, 2, 1] || r == [2, 1, 0, 2, 1, 0] || r == [1, 0, 2, 1, 0, 2]
+  let isCommBC :=
+    r == [2, 1, 0, 1, 2, 0] || r == [1, 2, 0, 2, 1, 0]
+  r.length ≤ 4 || parWt == 1 || (r.filter (· == 0)).length == 1 || isSquare3 || isCommBC
+
+def cyclicSubword (w : List Nat) (start len : Nat) : List Nat :=
+  ((w ++ w).drop start).take len
+
+/-- Kernel-verified exhaustive check of all 64 cyclic subwords of W_16 of lengths 3, 5, 6, 7. -/
+theorem theorem_w16_type2_metabelian_subwords :
+    ([3, 5, 6, 7].all fun L =>
+      (List.range 16).all fun i =>
+        isEliminatedSubword (cyclicSubword w16TypeII i L)) = true := by
+  decide
+
 end ErdosGyarfas
