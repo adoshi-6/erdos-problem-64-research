@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Reproducible verification script for Note 8:
+Reproducible verification script for Note 7:
 "Small-Cut Certificates, Parity Impossibility, and Exhaustive 3-Edge-Cut
 Classification for Minimal Erdős-Gyárfás Counterexamples".
 
@@ -186,7 +186,7 @@ def verify_n4(geng: str):
                     break
     assert dom_hits == 0, f"Expected 0 reducible hits, got {dom_hits}"
     print("N4_REDUCIBILITY_HITS=0")
-    print("ALL_NOTE8_CHECKS_PASSED")
+    print("ALL_NOTE7_CHECKS_PASSED")
 
 
 if __name__ == "__main__":

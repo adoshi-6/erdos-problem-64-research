@@ -1,6 +1,6 @@
 # Erdos Problem #64 (Erdos-Gyarfas Conjecture) Research Repository
 
-This repository consolidates the unified manuscript, Lean 4 formalizations, companion research notes (Notes 1-6 and 8), public problem statements, and computational verification scripts for **Erdos Problem #64 (Erdos-Gyarfas Conjecture, 1995)**:
+This repository consolidates the unified manuscript, Lean 4 formalizations, companion research notes (Notes 1-7), public problem statements, and computational verification scripts for **Erdos Problem #64 (Erdos-Gyarfas Conjecture, 1995)**:
 
 > Every finite simple graph $G$ with minimum degree $\delta(G) \ge 3$ contains a simple cycle of length $2^k$ for some integer $k \ge 2$.
 
@@ -25,7 +25,7 @@ erdos-problem-64-research/
 │   ├── note4-cubic-expanders-pow2/        # Note 4: Cubic expanders and power-of-2 cycles
 │   ├── note5-cubic-expanders-even/        # Note 5: Cubic expanders and even cycles
 │   ├── note6-high-girth-cubic/            # Note 6: High-girth r-regular graphs (Theorem 1 constants)
-│   └── note8-cut-obstructions/            # Note 8: Cut certificates, traps, and n <= 15 classification
+│   └── note7-cut-obstructions/            # Note 7: Cut certificates, traps, and n <= 15 classification
 └── scripts/                               # Computational experiments and proofs, grouped by track
     ├── treewidth/                         # tw <= 3 closure proofs, tw = 4 tubes, rung/series closure
     ├── cayley/                            # Normal-Sylow-2, metabelian, dihedral, Frobenius, honeycomb

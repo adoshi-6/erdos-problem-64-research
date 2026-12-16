@@ -46,7 +46,7 @@ For $q \in \{2, 3\}$, a \emph{$q$-attachment cubic gadget} is a finite simple co
 \end{definition}
 
 \subsection*{Reproducibility and AI-assistance disclosure}
-Every theorem in Section~\ref{sec:theorems} is proved directly in the text. The exhaustive \texttt{nauty-geng} computations in Section~\ref{sec:comp} are reproduced by \texttt{scripts/verify\_note8\_cuts.py} in the companion repository \url{https://github.com/adoshi-6/erdos-gyarfas-cut-obstructions}. AI assistance was used to draft the manuscript, write the \texttt{nauty-geng} verification script, and check the enumerations; the author directed the research and reviewed the results.
+Every theorem in Section~\ref{sec:theorems} is proved directly in the text. The exhaustive \texttt{nauty-geng} computations in Section~\ref{sec:comp} are reproduced by \texttt{scripts/verify\_note7\_cuts.py} in the companion repository \url{https://github.com/adoshi-6/erdos-gyarfas-cut-obstructions}. AI assistance was used to draft the manuscript, write the \texttt{nauty-geng} verification script, and check the enumerations; the author directed the research and reviewed the results.
 
 \section{Small-Cut Certificates, Parity Impossibility, and the Ring Lemma}\label{sec:theorems}
 
@@ -140,7 +140,7 @@ No minimal counterexample $G$ has a vertex partition into $3$-attachment subgrap
 
 \section{Computational Census: Residue-Window Traps and \texorpdfstring{$3$}{3}-Edge-Cut Classification}\label{sec:comp}
 
-All enumerations below were executed via \texttt{nauty-geng}~\cite{McKayPiperno2014} and are reproduced by \texttt{scripts/verify\_note8\_cuts.py}.
+All enumerations below were executed via \texttt{nauty-geng}~\cite{McKayPiperno2014} and are reproduced by \texttt{scripts/verify\_note7\_cuts.py}.
 
 \subsection{Edge-rooted residue-window traps (\texorpdfstring{$q = 2$}{q = 2})}
 By Gao, Huo, Liu, and Ma~\cite[Theorem~1.2]{GHLM2022}, every $2$-connected $2$-attachment cubic gadget $H$ contains two simple $u$--$v$ paths whose lengths differ by $1$ or~$2$, ruling out single-residue obstructions modulo any $m \ge 3$. To test whether \emph{residue-window} traps exist, we checked for every $2$-connected $2$-attachment cubic gadget $H$ and every modulus $q \in \{3, \dots, 30\}$ whether $(S_H + 1) \bmod q$ is disjoint from $P_q := \{2^k \bmod q : k \ge 2\}$. Table~\ref{tab:n3} summarizes the results.
