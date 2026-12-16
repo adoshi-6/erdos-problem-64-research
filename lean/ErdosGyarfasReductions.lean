@@ -448,4 +448,38 @@ theorem theorem_tw3_bases_and_q3mv :
     (k4KillsAll && k33KillsAll && q3MinusVKillsAll) = true := by
   decide
 
+/-- K4 - e: all 4-tuples in tw3Gadgets hit {4, 8, 16, 32} on cycles avoiding edge (0,1). -/
+def k4MinusEKillsAll : Bool :=
+  tw3Gadgets.all fun g0 =>
+  tw3Gadgets.all fun g1 =>
+  tw3Gadgets.all fun g2 =>
+  tw3Gadgets.all fun g3 =>
+    ((g0.2.2.add g2.2.1 |>.add g3.2.1).shift 3).hitsPow2 ||
+    ((g1.2.2.add g2.2.2 |>.add g3.2.2).shift 3).hitsPow2 ||
+    ((g0.2.2.add g2.1 |>.add g1.2.2 |>.add g3.1).shift 4).hitsPow2
+
+/-- K_{3,3} - e: all 6-tuples in tw3Gadgets hit {4, 8, 16, 32} on cycles avoiding edge (L0, R0). -/
+def k33MinusEKillsAll : Bool :=
+  tw3Gadgets.all fun l0 =>
+  tw3Gadgets.all fun l1 =>
+  tw3Gadgets.all fun l2 =>
+  let okR12 := tw3Gadgets.foldl (fun acc r1 =>
+    tw3Gadgets.foldl (fun acc2 r2 =>
+      if ((l0.2.2.add l1.2.2 |>.add r1.1 |>.add r2.1).shift 4).hitsPow2 ||
+         ((l0.2.2.add l2.2.2 |>.add r1.2.1 |>.add r2.2.1).shift 4).hitsPow2 ||
+         ((l1.2.2.add l2.2.2 |>.add r1.2.2 |>.add r2.2.2).shift 4).hitsPow2
+      then acc2 else (r1, r2) :: acc2) acc) []
+  okR12.all fun (r1, r2) =>
+    tw3Gadgets.all fun r0 =>
+      ((l1.1.add l2.1 |>.add r0.2.2 |>.add r1.2.2).shift 4).hitsPow2 ||
+      ((l1.2.1.add l2.2.1 |>.add r0.2.2 |>.add r2.2.2).shift 4).hitsPow2 ||
+      ((l0.2.2.add r1.1 |>.add l1.1 |>.add r0.2.2 |>.add l2.2.1 |>.add r2.2.1).shift 6).hitsPow2 ||
+      ((l0.2.2.add r2.1 |>.add l1.2.1 |>.add r0.2.2 |>.add l2.1 |>.add r1.2.1).shift 6).hitsPow2
+
+/-- Theorem 23: K4 - e and K_{3,3} - e (and Q3 - e via Q3 - v) all contain C4, C8, C16, or C32,
+    extending Proposition 5 to ALL 2-connected cubic graphs of treewidth <= 3 (all 2-edge-cuts). -/
+theorem theorem_tw3_2connected_cubic :
+    (k4MinusEKillsAll && k33MinusEKillsAll) = true := by
+  decide
+
 end ErdosGyarfas
