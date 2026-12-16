@@ -373,6 +373,31 @@ Part~(2): For $i \ne j$, $h_i h_j \notin E(G)$ ($H$ is independent), no edges jo
 Part~(3): In each case, $C_4$-freeness and independence of $H$ ensure that the port sets attached to each replacement vertex are pairwise distinct, so the replacement graph $G'$ is simple on $n - 1$ vertices with $\delta(G') \ge 3$ (every port retains its exact degree in $G$), forcing a $C_{2^k}$ ($k \ge 2$) in $G'$. Direct inspection of the port-to-port path lengths verifies exact length preservation (zero shift) on every single-path and disjoint-pair routing except $h_a$--$v_2$--$h_b$ (length~$2$ vs $\{3, 4\}$) for $K_2$, $h_a$--$v_2$--$v_3$--$\{h_{c1}, h_{c2}\}$ (length~$3$ vs $\{4, 5\}$) for $P_3$, and $\{h_{a1}, h_{a2}\}$--$v_3$--$v_2$--$v_4$--$\{h_{d1}, h_{d2}\}$ (length~$4$ vs $\{5, 6\}$) for $P_4$; hence any $C_{2^k}$ in $G'$ must use the unique shifting routing.
 \end{proof}
 
+\begin{proposition}[Erd\H{o}s--Gy\'{a}rf\'{a}s for all $3$-connected cubic graphs of treewidth at most~$3$]\label{prop:tw3}
+Every finite simple $3$-connected $3$-regular graph $G$ with $\operatorname{tw}(G) \le 3$ (with no planarity, genus, or girth assumption) contains a simple cycle of length $4$, $8$, $16$, or $32$. Consequently, every minimal counterexample in Regime~(3) satisfies $\operatorname{tw}(G) \ge 4$ unconditionally.
+\end{proposition}
+
+\begin{proof}
+We first establish a complete structural classification of $3$-connected $3$-regular graphs of treewidth at most~$3$: every such graph $G$ on $n \ge 4$ vertices is obtained from $K_4$, $K_{3,3}$, or the cube $Q_3$ by a finite sequence of three $3$-attachment vertex-expansions ($v \mapsto C_3$, $v \mapsto K_{2,3}$, and $v \mapsto Q_3 - u$). Indeed, if $n = 4$, then $G = K_4$. For $n \ge 6$, let $\mathcal{T}$ be a reduced tree decomposition of $G$ of width~$3$ (every bag has size~$4$, adjacent bags share~$3$ vertices, no bag contains another). If $\mathcal{T}$ is a star with unique non-leaf bag $B' = \{s_1, s_2, s_3, x\}$, then any two leaf children sharing the same $3$-subset of $B'$ form an induced $K_{2,3}$ (giving $K_{3,3}$ if $n = 6$), while $k$ leaf children on distinct $3$-subsets of $B'$ force $k \in \{2, 4\}$ (by parity of $n$), yielding the triangular prism $C_3 \square K_2$ (which contains two triangles) for $k = 2$ and $Q_3$ for $k = 4$. Otherwise $\mathcal{T}$ has at least two non-leaf bags; pick a deepest non-leaf bag $B' = \{s_1, s_2, s_3, x\}$ along a longest path in $\mathcal{T}$, with parent $B''$, forgotten vertex $y \in B' \setminus B''$, and $k \ge 1$ leaf children $B_1, \dots, B_k$. If two leaf children share the same $3$-subset of $B'$, they form $K_{2,3}$. Otherwise their $3$-subsets are distinct ($1 \le k \le 4$):
+\begin{itemize}
+  \item $k = 4$: all four vertices of $B'$ have degree~$3$ into the leaves, so $G = Q_3$.
+  \item $k = 3$: say $B_1 = \{v_1, s_1, s_2, s_3\}$, $B_2 = \{v_2, s_1, s_2, x\}$, $B_3 = \{v_3, s_1, s_3, x\}$. Then $s_1$ has degree~$3$ inside $\{v_1, v_2, v_3, s_1, s_2, s_3, x\}$; any edge inside $\{s_2, s_3, x\}$ would make the remaining vertex of $\{s_2, s_3, x\}$ a cut-vertex of $G$, so $\{v_1, v_2, v_3, s_1, s_2, s_3, x\}$ is an induced $3$-attachment copy of $Q_3 - u$.
+  \item $k = 2$: say $B_1 = \{v, s_1, s_2, s_3\}$ and $B_2 = \{w, s_1, s_2, x\}$. If $y = s_1$ (or symmetrically $s_2$), then $s_1 s_2 \notin E(G)$ (else $\{v, w, s_1, s_2\}$ has a $2$-edge-cut), so $s_1 s_3 \in E(G)$ or $s_1 x \in E(G)$, forming a triangle $\{v, s_1, s_3\}$ or $\{w, s_1, x\}$. If $y = s_3$ (or symmetrically $x$), then $N_G(s_3) \subseteq \{v, s_1, s_2, x\}$ with $v \in N_G(s_3)$, so $s_3$ is adjacent to $s_1$ or $s_2$, forming a triangle.
+  \item $k = 1$: $B_1 = \{v, s_1, s_2, s_3\}$. If $y = x$, then $N_G(x) = \{s_1, s_2, s_3\} = N_G(v)$, giving $K_{2,3}$. If $y = s_1$, then $N_G(s_1) \subseteq \{v, s_2, s_3, x\}$ with $v \in N_G(s_1)$; $N_G(s_1) = \{v, s_2, s_3\}$ would make $\{s_2, s_3\}$ a $2$-vertex cut of $G$ (impossible for $n \ge 6$), so $s_1$ is adjacent to $x$ and one of $s_2, s_3$, forming a triangle.
+\end{itemize}
+In each reducible case ($T \cong C_3$, $K_{2,3}$, or $Q_3 - u$), $3$-connectivity of $G$ ensures the three external neighbors of the subgraph are pairwise distinct (except for $G \in \{K_4, K_{3,3}, Q_3\}$), so contracting it to a single vertex produces a smaller simple $3$-connected $3$-regular graph of treewidth at most~$3$.
+
+Now track the exact $3$-pair internal path-length spectra $(S_{ab}, S_{ac}, S_{bc})$ of all $\{C_4, C_8, C_{16}, C_{32}\}$-free $3$-attachment gadgets generated from $K_1 = (\{0\}, \{0\}, \{0\})$ under the three expansions $C_3$, $K_{2,3}$, and $Q_3 - u$. Starting from $K_1$, iterative closure reaches an exact fixed point $\mathcal{F}$ of only five canonical spectra (nine oriented spectra), each consisting of solid integer intervals:
+\begin{align*}
+  K_1 &: ([0,0], [0,0], [0,0]), &
+  C_3 &: ([1,2], [1,2], [1,2]), \\
+  G_7^{\mathrm{sym}} &: ([2,6], [2,6], [2,6]), &
+  G_7^{\mathrm{tri}} &: ([3,6], [2,6], [2,6]), \\
+  G_{15} &: ([5,14], [3,14], [3,14]).
+\end{align*}
+Every $C_3$-combination and every $K_{2,3}$-combination of oriented gadgets in $\mathcal{F}$ either realizes a cycle in $\{4, 8, 16, 32\}$ or belongs to $\mathcal{F}$; every $(Q_3 - u)$-combination of gadgets in $\mathcal{F}$ realizes a cycle in $\{4, 8, 16, 32\}$ (hence no $Q_3$ expansion survives); and every $K_4$- and $K_{3,3}$-combination of gadgets in $\mathcal{F}$ realizes a cycle in $\{4, 8, 16, 32\}$. This finite closure and base elimination is independently verified in both Python (\texttt{scripts/prove\_tw3\_complete.py}) and the Lean~4 kernel (\texttt{lean/ErdosGyarfasReductions.lean}, Theorems~20--22). Thus every $3$-connected $3$-regular graph of treewidth at most~$3$ contains $C_4$, $C_8$, $C_{16}$, or $C_{32}$.
+\end{proof}
+
 \section{Master Reduction and Remaining Open Regimes}\label{sec:reduction}
 
 Combining~(DD1)--(DD4) of~\cite{DucoffeDumitru2026}, \cite{LM2023}, and Theorems~\ref{thm:highgirth}--\ref{thm:mixed} yields an exact reduction of the full Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture.
@@ -382,7 +407,7 @@ If the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture is false, then a minimum-order, min
 \begin{enumerate}
   \item \emph{(Mixed-degree regime, $H \ne \emptyset$)} $3 < d(G) < 4$, $H$ is independent, $|L| \ge \frac{2}{3}n + 1$, $|L_2| \le 2|H| - 3$, $G[L]$ has at most $|H| - 2$ tree components, no component of $G[L]$ is $K_1, C_3, K_{1,3},$ or a paw graph, and $G$ satisfies Theorem~\ref{thm:mixed}(1)--(5) and Proposition~\ref{prop:k2contraction}.
   \item \emph{($2$-edge-cut cubic regime, $H = \emptyset$, $\lambda(G) = 2$)} $G$ is $2$-connected, non-bipartite, and $3$-regular on $n \ge 49$ vertices with a $2$-edge-cut whose non-bipartite sides $H_1, H_2$ have shifted spectra $A_1, A_2$ satisfying Theorem~\ref{thm:cuts}(1), Theorem~\ref{thm:cuts}(3), and Theorem~\ref{thm:mixed}(5), and not both solid intervals with $b_i \ge 2a_i$.
-  \item \emph{($3$-connected cubic short-girth / finite-order regime, $H = \emptyset$, $\kappa(G) = 3$)} $G$ is $3$-connected, non-bipartite, and $3$-regular, not a $C_3$/$H_{15}$ vertex-expansion, outside the zero-constant Hashimoto--Ihara range of Proposition~\ref{prop:ihara}, with either $49 \le n < n_0$ or ($n \ge n_0$ and $3 \le \girth(G) \le C_0(\log_2\log_2 n)^3$).
+  \item \emph{($3$-connected cubic short-girth / finite-order regime, $H = \emptyset$, $\kappa(G) = 3$)} $G$ is $3$-connected, non-bipartite, and $3$-regular with $\operatorname{tw}(G) \ge 4$ (Proposition~\ref{prop:tw3}), not a $C_3$/$H_{15}$ vertex-expansion, outside the zero-constant Hashimoto--Ihara range of Proposition~\ref{prop:ihara}, with either $49 \le n < n_0$ or ($n \ge n_0$ and $3 \le \girth(G) \le C_0(\log_2\log_2 n)^3$).
 \end{enumerate}
 \end{theorem}
 

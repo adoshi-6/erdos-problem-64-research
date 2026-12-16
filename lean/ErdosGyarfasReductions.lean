@@ -291,4 +291,161 @@ theorem theorem_w16_type2_metabelian_subwords :
         isEliminatedSubword (cyclicSubword w16TypeII i L)) = true := by
   decide
 
+/-! ## Treewidth <= 3 Cubic Erdős-Gyárfás Exact Finite Closure (Proposition 5) -/
+
+/-- Solid integer interval [lo, hi]. -/
+structure Iv where
+  lo : Nat
+  hi : Nat
+  deriving DecidableEq
+
+def Iv.add (a b : Iv) : Iv := ⟨a.lo + b.lo, a.hi + b.hi⟩
+def Iv.shift (a : Iv) (c : Nat) : Iv := ⟨a.lo + c, a.hi + c⟩
+
+/-- Interval [lo, hi] contains a power of 2 in {4, 8, 16, 32}. -/
+def Iv.hitsPow2 (a : Iv) : Bool :=
+  (a.lo ≤ 4 && 4 ≤ a.hi) ||
+  (a.lo ≤ 8 && 8 ≤ a.hi) ||
+  (a.lo ≤ 16 && 16 ≤ a.hi) ||
+  (a.lo ≤ 32 && 32 ≤ a.hi)
+
+/-- Union of two overlapping or adjacent intervals; returns none if gapped. -/
+def Iv.unionSolid (a b : Iv) : Option Iv :=
+  if a.hi + 1 < b.lo || b.hi + 1 < a.lo then none
+  else some ⟨Nat.min a.lo b.lo, Nat.max a.hi b.hi⟩
+
+/-- Oriented 3-attachment gadget spectrum (S_ab, S_ac, S_bc). -/
+abbrev G3 := Iv × Iv × Iv
+
+/-- The 9 oriented spectra of the 5 canonical {C4,C8,C16,C32}-free tw<=3 gadgets:
+    K1, C3, G7_sym, G7_tri (3 orientations), G15 (3 orientations). -/
+def tw3Gadgets : List G3 :=
+  [ (⟨0,0⟩, ⟨0,0⟩, ⟨0,0⟩)
+  , (⟨1,2⟩, ⟨1,2⟩, ⟨1,2⟩)
+  , (⟨2,6⟩, ⟨2,6⟩, ⟨2,6⟩)
+  , (⟨3,6⟩, ⟨2,6⟩, ⟨2,6⟩)
+  , (⟨2,6⟩, ⟨3,6⟩, ⟨2,6⟩)
+  , (⟨2,6⟩, ⟨2,6⟩, ⟨3,6⟩)
+  , (⟨5,14⟩, ⟨3,14⟩, ⟨3,14⟩)
+  , (⟨3,14⟩, ⟨5,14⟩, ⟨3,14⟩)
+  , (⟨3,14⟩, ⟨3,14⟩, ⟨5,14⟩)
+  ]
+
+def c3ClosedOk (g0 g1 g2 : G3) : Bool :=
+  let cyc := (g0.2.2.add g1.2.2 |>.add g2.2.2).shift 3
+  if cyc.hitsPow2 then true
+  else
+    let s01 := Iv.unionSolid ((g0.1.add g1.2.1).shift 1) ((g0.2.1.add g2.2.2 |>.add g1.1).shift 2)
+    let s02 := Iv.unionSolid ((g0.2.1.add g2.1).shift 1) ((g0.1.add g1.2.2 |>.add g2.2.1).shift 2)
+    let s12 := Iv.unionSolid ((g1.1.add g2.2.1).shift 1) ((g1.2.1.add g0.2.2 |>.add g2.1).shift 2)
+    match s01, s02, s12 with
+    | some a, some b, some c => tw3Gadgets.contains (a, b, c)
+    | _, _, _ => false
+
+def k23PairSolid (gsA gsB gsC gv gw : G3) (idxAB idxAC idxBC : Nat) : Option Iv :=
+  let getIdx (g : G3) (i : Nat) : Iv :=
+    if i == 0 then g.1 else if i == 1 then g.2.1 else g.2.2
+  let p1 := (gsA.1.add (getIdx gv idxAB) |>.add gsB.1).shift 2
+  let p2 := (gsA.2.1.add (getIdx gw idxAB) |>.add gsB.2.1).shift 2
+  let p3 := (gsA.1.add (getIdx gv idxAC) |>.add gsC.2.2 |>.add (getIdx gw idxBC) |>.add gsB.2.1).shift 4
+  let p4 := (gsA.2.1.add (getIdx gw idxAC) |>.add gsC.2.2 |>.add (getIdx gv idxBC) |>.add gsB.1).shift 4
+  -- Since p1..p4 are intervals, merge them via a simple sorted fold
+  let u12 := Iv.unionSolid p1 p2
+  let u34 := Iv.unionSolid p3 p4
+  match u12, u34 with
+  | some a, some b => Iv.unionSolid a b
+  | _, _ => none
+
+def k23ClosedOk (gv gw gs0 gs1 gs2 : G3) : Bool :=
+  let c01 := (gv.1.add gw.1 |>.add gs0.2.2 |>.add gs1.2.2).shift 4
+  if c01.hitsPow2 then true
+  else
+    let c02 := (gv.2.1.add gw.2.1 |>.add gs0.2.2 |>.add gs2.2.2).shift 4
+    if c02.hitsPow2 then true
+    else
+      let c12 := (gv.2.2.add gw.2.2 |>.add gs1.2.2 |>.add gs2.2.2).shift 4
+      if c12.hitsPow2 then true
+      else
+        match k23PairSolid gs0 gs1 gs2 gv gw 0 1 2,
+              k23PairSolid gs0 gs2 gs1 gv gw 1 0 2,
+              k23PairSolid gs1 gs2 gs0 gv gw 2 0 1 with
+        | some a, some b, some c => tw3Gadgets.contains (a, b, c)
+        | _, _, _ => false
+
+def k4KillsAll : Bool :=
+  tw3Gadgets.all fun g0 =>
+  tw3Gadgets.all fun g1 =>
+  tw3Gadgets.all fun g2 =>
+  tw3Gadgets.all fun g3 =>
+    ((g0.1.add g1.1 |>.add g2.1).shift 3).hitsPow2 ||
+    ((g0.2.1.add g1.2.1 |>.add g3.1).shift 3).hitsPow2 ||
+    ((g0.2.2.add g2.2.1 |>.add g3.2.1).shift 3).hitsPow2 ||
+    ((g1.2.2.add g2.2.2 |>.add g3.2.2).shift 3).hitsPow2 ||
+    ((g0.2.1.add g1.1 |>.add g2.2.2 |>.add g3.2.1).shift 4).hitsPow2 ||
+    ((g0.1.add g1.2.1 |>.add g3.2.2 |>.add g2.2.1).shift 4).hitsPow2 ||
+    ((g0.2.2.add g2.1 |>.add g1.2.2 |>.add g3.1).shift 4).hitsPow2
+
+def k33KillsAll : Bool :=
+  tw3Gadgets.all fun l0 =>
+  tw3Gadgets.all fun l1 =>
+  tw3Gadgets.all fun l2 =>
+  let okR01 := tw3Gadgets.foldl (fun acc r0 =>
+    tw3Gadgets.foldl (fun acc2 r1 =>
+      if ((l0.1.add l1.1 |>.add r0.1 |>.add r1.1).shift 4).hitsPow2 ||
+         ((l0.1.add l2.1 |>.add r0.2.1 |>.add r1.2.1).shift 4).hitsPow2 ||
+         ((l1.1.add l2.1 |>.add r0.2.2 |>.add r1.2.2).shift 4).hitsPow2
+      then acc2 else (r0, r1) :: acc2) acc) []
+  okR01.all fun (r0, r1) =>
+    tw3Gadgets.all fun r2 =>
+      ((l0.2.1.add l1.2.1 |>.add r0.1 |>.add r2.1).shift 4).hitsPow2 ||
+      ((l0.2.1.add l2.2.1 |>.add r0.2.1 |>.add r2.2.1).shift 4).hitsPow2 ||
+      ((l1.2.1.add l2.2.1 |>.add r0.2.2 |>.add r2.2.2).shift 4).hitsPow2 ||
+      ((l0.2.2.add l1.2.2 |>.add r1.1 |>.add r2.1).shift 4).hitsPow2 ||
+      ((l0.2.2.add l2.2.2 |>.add r1.2.1 |>.add r2.2.1).shift 4).hitsPow2 ||
+      ((l1.2.2.add l2.2.2 |>.add r1.2.2 |>.add r2.2.2).shift 4).hitsPow2 ||
+      ((l0.2.1.add r0.1 |>.add l1.1 |>.add r1.2.2 |>.add l2.2.2 |>.add r2.2.1).shift 6).hitsPow2
+
+def q3MinusVKillsAll : Bool :=
+  tw3Gadgets.all fun gs1 =>
+  tw3Gadgets.all fun gv1 =>
+  tw3Gadgets.all fun gv2 =>
+  let okS2 := tw3Gadgets.filter fun gs2 =>
+    !((gs1.1.add gv1.1 |>.add gv2.1 |>.add gs2.2.2).shift 4).hitsPow2
+  if okS2.isEmpty then true
+  else
+    tw3Gadgets.all fun gv3 =>
+    let okS3 := tw3Gadgets.filter fun gs3 =>
+      !((gs1.2.1.add gv1.2.1 |>.add gv3.1 |>.add gs3.2.2).shift 4).hitsPow2
+    if okS3.isEmpty then true
+    else
+      let okX := tw3Gadgets.filter fun gx =>
+        !((gs1.2.2.add gv2.2.1 |>.add gv3.2.1 |>.add gx.2.2).shift 4).hitsPow2
+      if okX.isEmpty then true
+      else
+        okS2.all fun gs2 =>
+        okS3.all fun gs3 =>
+        okX.all fun gx =>
+          ((gv1.2.2.add gv2.2.2 |>.add gv3.2.2 |>.add gs2.2.2 |>.add gs3.2.2 |>.add gx.2.2).shift 6).hitsPow2 ||
+          ((gs1.2.1.add gv1.1 |>.add gs2.2.2 |>.add gv2.2.2 |>.add gx.2.2 |>.add gv3.2.1).shift 6).hitsPow2 ||
+          ((gs1.1.add gv1.2.1 |>.add gs3.2.2 |>.add gv3.2.2 |>.add gx.2.2 |>.add gv2.2.1).shift 6).hitsPow2 ||
+          ((gs1.2.2.add gv2.1 |>.add gs2.2.2 |>.add gv1.2.2 |>.add gs3.2.2 |>.add gv3.1).shift 6).hitsPow2
+
+/-- Theorem 20: C3-expansion closure on the 9 oriented tw<=3 gadgets. -/
+theorem theorem_tw3_c3_closure :
+    (tw3Gadgets.all fun g0 => tw3Gadgets.all fun g1 => tw3Gadgets.all fun g2 =>
+      c3ClosedOk g0 g1 g2) = true := by
+  decide
+
+/-- Theorem 21: K_{2,3}-expansion closure on the 9 oriented tw<=3 gadgets. -/
+theorem theorem_tw3_k23_closure :
+    (tw3Gadgets.all fun gv => tw3Gadgets.all fun gw =>
+      tw3Gadgets.all fun gs0 => tw3Gadgets.all fun gs1 => tw3Gadgets.all fun gs2 =>
+        k23ClosedOk gv gw gs0 gs1 gs2) = true := by
+  decide
+
+/-- Theorem 22: All K4, K_{3,3}, and (Q3 - v) / Q3 expansions contain C4, C8, C16, or C32. -/
+theorem theorem_tw3_bases_and_q3mv :
+    (k4KillsAll && k33KillsAll && q3MinusVKillsAll) = true := by
+  decide
+
 end ErdosGyarfas
