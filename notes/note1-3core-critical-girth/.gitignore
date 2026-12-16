@@ -1,0 +1,30 @@
+# Lean 4 / Lake
+.lake/
+build/
+*.olean
+*.ilean
+*.trace
+
+# Generated verifier output (not part of SHA256SUMS.txt)
+ancillary/witness_verification_report.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

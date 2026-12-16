@@ -1,0 +1,3 @@
+9ee20bcbf06476248733233d13918c8c2806823ad23f7539e4c5edf0c8382f34  README.md
+61964baeba830ba2cd9ad2b840a0940f003f0d99d4d3e40876d873c61820c90b  .github/workflows/verify.yml
+49f6b87c5f6068763bad624769844f87de7497a5abe30e5914d911dfa44ac700  scripts/verify_note5_constants_and_examples.py

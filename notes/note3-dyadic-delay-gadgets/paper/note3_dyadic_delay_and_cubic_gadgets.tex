@@ -1,0 +1,286 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\.\do\-\do\:\do\/}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\girth}{\operatorname{girth}}
+
+\title[Dyadic Delay and Cubic-Interior Gadgets]{Dyadic Delay and Minimum Orders of $\{C_4, C_8, C_{16}\}$-Free Cubic-Interior Gadgets}
+
+\author{Aryan Doshi}
+
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+How many vertices must a cubic-interior building block (degree-$2$ attachments, degree-$3$ internal vertices) have to avoid short power-of-$2$ cycles, and how many powers of~$2$ can a graph skip past its girth? We extend Garcia's gadget census (\texttt{arXiv:2609.04686v1}) with LRAT-verified SAT proofs and organize near-counterexamples to the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture under the dyadic delay $d(G) := j^* - \lceil \log_2 \girth(G) \rceil$, where $2^{j^*}$ is the smallest power-of-$2$ cycle length in $G$.
+
+Four results are established: (1) for $2$-attachment gadgets across all attachment distances (odd $n$ excluded by handshaking), $n \le 18$ is LRAT-verified UNSAT for $\{C_4, C_8\}$ (and independently confirmed by \texttt{nauty-geng} across all $109{,}949$ $C_4$-free gadgets), the exact minimum $\{C_4, C_8\}$-free order is $n = 20$ (explicit witness with $S = \{5, \dots, 19\}$, ratio $3.8$), and $n \in \{20, 22, 24\}$ are LRAT-verified UNSAT for $\{C_4, C_8, C_{16}\}$ (largest proof $1.73$\,GB at $n = 24$), bracketing the minimum $\{C_4, C_8, C_{16}\}$-free order in $[26, 78]$; (2) for $3$-attachment gadgets across all distances, $n \in \{5, 9, 11, 13\}$ are LRAT-verified UNSAT for $\{C_4, C_8\}$, proving $H_{15}$ is the exact minimum above $n = 7$; (3) conditionally on Garcia's Conjecture ($\max S \ge 2 \min S$), a $2$-copy bridge chain implies $\max S_H \ge 2 \min S_H + 1$ for every connected power-of-$2$-free $2$-attachment gadget $H$ (no such gadget is exhibited, so both may be vacuous); and (4) an exact $1$-subdivision equivalence for $3$-layer cylinders $M_3(Q)$ paired with a dyadic delay table and an explicit upper bound $d(G) \le \log_2 \log_2 n + \log_2 6 \approx \log_2 \log_2 n + 2.59$ for $H_{15}$-expansions. Code and hashes: \url{https://github.com/adoshi-6/dyadic-delay-cubic-gadgets} (tag \texttt{v0.2}).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction, \texorpdfstring{$D^*$}{D*}, and Dyadic Delay}
+
+How many vertices must a small cubic-interior building block have if it avoids short power-of-$2$ cycles, and how many powers of~$2$ can a graph skip past its shortest cycle? The Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture (c.\ 1994--95;~\cite{Erdos1993,Erdos1997}, Erd\H{o}s Problem \#64) asserts that every finite simple graph $G$ with minimum degree $\delta(G) \ge 3$ contains a simple cycle whose length is a power of~$2$ ($4, 8, 16, 32, \dots$). The conjecture is proved for 3-connected cubic planar graphs~\cite{HK2013} and $P_{13}$-free graphs~\cite{Hegde2024}, and verified for all graphs on $n \le 40$ vertices, all cubic graphs on $n \le 48$, and all bipartite graphs on $n \le 66$~\cite{DucoffeDumitru2026}, where Ducoffe and Dumitru also show that any minimal counterexample is $2$-edge-connected and has more than $2n/3$ vertices of degree~$3$ (improving Carr's $4n/7$~\cite{Carr2026}).
+
+Two quantitative lenses organize the current boundary of the conjecture:
+\begin{enumerate}
+  \item \emph{Extremal average degree $D^*$.} Define
+  \[
+  D^* := \limsup_{n \to \infty} \max\left\{\frac{2|E(G)|}{n} : G \text{ on } n \text{ vertices has no } C_{2^k}\ (k \ge 2)\right\}.
+  \]
+  Liu and Montgomery~\cite{LiuMontgomery2023} proved that an absolute (uncomputed) constant average degree forces a cycle of length $2^k$ (as a consequence of their main theorem on sparse cycle-length sequences), giving $D^* < \infty$ and improving the $e^{O(\log^* n)}$ bound of Sudakov and Verstra\"{e}te~\cite{SudakovVerstraete2008}. Gluing $q$ copies of the planar $18$-vertex, $27$-edge $2$-degenerate block $B_{18}$ sequentially at cut vertices yields $17q + 1$ vertices and $27q$ edges, hence average degree $54q/(17q + 1) \to 54/17 \approx 3.1765$, so $D^* \ge 54/17$. Because a finite graph is $2$-degenerate if and only if it has no nonempty subgraph of minimum degree at least~$3$, the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture is equivalent to every power-of-$2$-cycle-free graph being $2$-degenerate (hence $|E| \le 2n - 3$ and $D^* \le 4$).
+  \item \emph{The Doubling Lemma and dyadic delay.} If a graph's cycle lengths contain every integer in $[A, 2A - 1]$ ($A \ge 3$) or every even integer in $[A, 2A - 2]$ ($A \ge 4$ even), then one of them is a power of~$2$. Writing $g = \girth(G)$ and $2^{j^*}$ for the smallest power-of-$2$ cycle length in $G$, define the \emph{dyadic delay}
+  \[
+  d(G) := j^* - \lceil \log_2 g \rceil \in \mathbb{Z}_{\ge 0} \cup \{\infty\},
+  \]
+  which counts how many powers of~$2$ the graph skips above its girth. Delay $0$ is the trivial hit at the first power of~$2$ at least $g$; a counterexample has $d(G) = \infty$.
+\end{enumerate}
+
+In September 2026, Garcia~\cite{Garcia2026} (data archived at \texttt{doi:10.5281/zenodo.22180583}) proved via DRAT-certified SAT that every graph with $\delta(G) \ge 3$ on $n \le 23$ vertices contains $C_4$ or $C_8$, repaired Exoo's~\cite{Exoo2014} $450$-vertex cubic graph $G'_{450}$ avoiding $\{C_4, C_8, C_{16}, C_{32}\}$, introduced an exact window calculus for cubic vertex-replacement gadgets (proving $f(k) \le 15\,n_3(2^{k-2} + 1)$ and $f(6) \le 32{,}640$), and began a census of small $2$- and $3$-attachment cubic-interior gadgets (\cite[Proposition~6.2]{Garcia2026}). In Section~6 (immediately following Proposition~6.2), Garcia conjectured that every $2$-attachment gadget $H$ without internal power-of-$2$ cycles satisfies $\max S_H(u, v) \ge 2 \min S_H(u, v)$, where $S_H(u, v)$ is the set of simple $u$--$v$ path lengths in $H$. (No gadget avoiding \emph{all} powers of~$2$ is currently known, so Garcia's Conjecture and Proposition~\ref{prop:series} below may be vacuous.)
+
+This note extends Garcia's gadget census with LRAT-certified UNSAT proofs, derives a conditional corollary of Garcia's Conjecture via a series-chain construction, and tabulates dyadic delay across $15$ verified graphs.
+
+\section{Minimum Orders of \texorpdfstring{$2$}{2}- and \texorpdfstring{$3$}{3}-Attachment Cubic-Interior Gadgets}
+
+\begin{definition}[$k$-attachment cubic-interior gadget]
+For $k \in \{2, 3\}$, a \emph{$k$-attachment cubic-interior gadget} (referred to briefly as a \emph{$k$-attachment gadget}) is a finite connected simple graph $H$ on $n$ vertices with $k$ distinguished attachment vertices of degree~$2$ and $n - k$ internal vertices of degree~$3$. By handshaking, $n$ is even for $k = 2$ and odd for $k = 3$. For attachments $u, v$, let $S_H(u, v)$ denote the set of lengths of simple $u$--$v$ paths in $H$, and let $\mathcal{C}(H)$ denote the set of simple cycle lengths in $H$.
+\end{definition}
+
+Garcia~\cite[Proposition~6.2]{Garcia2026} showed that no $\{C_4, C_8\}$-free $2$-attachment gadget exists on $n \in \{4, 6, 8\}$ vertices, nor on $n = 10$ with $\operatorname{dist}(u, v) \ge 3$, and no $\{C_4, C_8\}$-free $3$-attachment gadget exists on $n \in \{5, 9\}$, nor on $n = 11$ with pairwise attachment distance at least~$3$. Using incremental SAT with lex-leader symmetry breaking on internal vertices followed by standalone static-CNF LRAT certification, we extend both parts across all attachment distances ($D \ge 1$).
+
+\begin{theorem}[$2$-attachment cubic gadgets]\label{thm:2att}
+Every connected $2$-attachment cubic gadget $H$ on $n$ vertices satisfies:
+\begin{enumerate}
+  \item If $n \le 18$, then $H$ contains $C_4$ or $C_8$ (for every attachment distance $D \ge 1$).
+  \item The exact minimum order of a $\{C_4, C_8\}$-free $2$-attachment cubic gadget is $n = 20$; an explicit $20$-vertex, $29$-edge witness (Appendix) has $S_H(u, v) = \{5, 6, \dots, 19\}$ ($\max S / \min S = 19/5 = 3.8$) and $\mathcal{C}(H) = \{3, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20\}$ (missing only $4$ and $8$ in $\{3, \dots, 20\}$, and containing $16$).
+  \item If $n \le 24$, then $H$ contains $C_4$, $C_8$, or $C_{16}$. Conversely, deleting edge $(0, 1)$ from Exoo's $78$-vertex cubic graph $G_{78}$ yields a $\{C_4, C_8, C_{16}\}$-free $2$-attachment cubic gadget on $78$ vertices with $\min S = 16$ and a verified simple path of length $47$ ($\max S / \min S \ge 47/16 = 2.9375$). Thus the minimum order of a $\{C_4, C_8, C_{16}\}$-free $2$-attachment cubic gadget lies in $[26, 78]$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[$3$-attachment cubic gadgets]\label{thm:3att}
+Every connected $3$-attachment cubic gadget $H$ on $n \in \{5, 9, 11, 13\}$ vertices contains $C_4$ or $C_8$ (for every pairwise attachment distance $D \ge 1$). Consequently, after the $7$-vertex gadgets $H_7$ and $H_7'$, Exoo's $15$-vertex gadget $H_{15}$ ($\mathcal{C}(H_{15}) = \{3, 5, 6, 7, 9, \dots, 15\}$) is the exact minimum-order $\{C_4, C_8\}$-free (and $\{C_4, C_8, C_{16}\}$-free) $3$-attachment cubic gadget above $n = 7$.
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\begin{tabular}{@{}clcccccc@{}}
+\toprule
+\textbf{Type} & $n$ & \textbf{Forbidden} & \textbf{Vars} & \textbf{Clauses} & \textbf{Blocked $C_8$ / $C_{16}$} & \textbf{LRAT Size} & \textbf{\texttt{lrat-check}} \\
+\midrule
+$2$-att & $4$ & $C_4, C_8$ & $50$ & $139$ & $0$ / $0$ & $1.5$\,KB & \texttt{c VERIFIED} \\
+$2$-att & $6$ & $C_4, C_8$ & $137$ & $449$ & $0$ / $0$ & $4.2$\,KB & \texttt{c VERIFIED} \\
+$2$-att & $8$ & $C_4, C_8$ & $268$ & $1{,}028$ & $2$ / $0$ & $9.7$\,KB & \texttt{c VERIFIED} \\
+$2$-att & $10$ & $C_4, C_8$ & $443$ & $2{,}096$ & $94$ / $0$ & $36.4$\,KB & \texttt{c VERIFIED} \\
+$2$-att & $12$ & $C_4, C_8$ & $662$ & $3{,}981$ & $424$ / $0$ & $179.4$\,KB & \texttt{c VERIFIED} \\
+$2$-att & $14$ & $C_4, C_8$ & $925$ & $8{,}021$ & $2{,}102$ / $0$ & $586.1$\,KB & \texttt{c VERIFIED} \\
+$2$-att & $16$ & $C_4, C_8$ & $1{,}232$ & $16{,}264$ & $6{,}900$ / $0$ & $3.30$\,MB & \texttt{c VERIFIED} \\
+$2$-att & $18$ & $C_4, C_8$ & $1{,}583$ & $36{,}382$ & $22{,}166$ / $0$ & $10.52$\,MB & \texttt{c VERIFIED} \\
+$2$-att & $20$ & $C_4, C_8, C_{16}$ & $1{,}978$ & $89{,}239$ & $66{,}918$ / $1{,}474$ & $45.82$\,MB & \texttt{c VERIFIED} \\
+$2$-att & $22$ & $C_4, C_8, C_{16}$ & $2{,}417$ & $262{,}835$ & $195{,}724$ / $37{,}434$ & $246.56$\,MB & \texttt{c VERIFIED} \\
+$2$-att & $24$ & $C_4, C_8, C_{16}$ & $2{,}900$ & $1{,}156{,}969$ & $597{,}434$ / $518{,}360$ & $1.73$\,GB & \texttt{c VERIFIED} \\
+\midrule
+$3$-att & $5$ & $C_4, C_8$ & $81$ & $245$ & $0$ / $0$ & $2.3$\,KB & \texttt{c VERIFIED} \\
+$3$-att & $9$ & $C_4, C_8$ & $335$ & $1{,}478$ & $74$ / $0$ & $33.1$\,KB & \texttt{c VERIFIED} \\
+$3$-att & $11$ & $C_4, C_8$ & $528$ & $3{,}194$ & $564$ / $0$ & $186.3$\,KB & \texttt{c VERIFIED} \\
+$3$-att & $13$ & $C_4, C_8$ & $765$ & $8{,}044$ & $3{,}500$ / $0$ & $900.1$\,KB & \texttt{c VERIFIED} \\
+\bottomrule
+\end{tabular}
+\caption{All $15$ LRAT-verified static-CNF UNSAT proofs (all attachment distances $D \ge 1$; odd $n$ for $2$-att and even $n$ for $3$-att are excluded by handshaking; UNSAT for $\{C_4, C_8\}$ at $n \le 18$ implies UNSAT for $\{C_4, C_8, C_{16}\}$). At $2$-att $n = 24$, CEGAR CNF generation took $1{,}010$\,s (with $1$ proper vertex-cut clause), CaDiCaL~1.7.3 solved the static CNF in $573$\,s ($1.73$\,GB LRAT), and \texttt{lrat-check} verified it in $26.33$\,s.}
+\label{tab:lrat}
+\end{table}
+
+\begin{proposition}[Conditional corollary of Garcia's Conjecture]\label{prop:series}
+If there existed a connected $2$-attachment cubic gadget $H$ without internal power-of-$2$ cycles satisfying $\max S_H = 2 \min S_H$, then joining two disjoint copies of $H$ in series by a single bridge edge $v_1 u_2$ would produce a connected $2$-attachment cubic gadget $H^{(2)}$ with $\mathcal{C}(H^{(2)}) = \mathcal{C}(H)$ (no internal power-of-$2$ cycles) and
+\[
+\max S_{H^{(2)}} = 2 \max S_H + 1 = 4 \min S_H + 1 < 4 \min S_H + 2 = 2 \min S_{H^{(2)}}.
+\]
+No such equality gadget $H$ is exhibited; conditionally, Garcia's Conjecture ($\max S \ge 2 \min S$ for all connected $2$-attachment power-of-$2$-free gadgets,~\cite[Section~6]{Garcia2026}) implies the strict bound $\max S_H \ge 2 \min S_H + 1$ for every connected $2$-attachment power-of-$2$-free gadget $H$.
+\end{proposition}
+
+\begin{proof}
+In each copy of $H$, the two attachments have degree~$2$ and all internal vertices have degree~$3$. Joining $v_1$ to $u_2$ by the single edge $v_1 u_2$ raises $\deg(v_1)$ and $\deg(u_2)$ from $2$ to $3$, while $u_1$ and $v_2$ retain degree~$2$ and all other internal vertices retain degree~$3$. Because $v_1 u_2$ is a bridge separating the two copies, no simple cycle crosses $v_1 u_2$ (so $\mathcal{C}(H^{(2)}) = \mathcal{C}(H)$), and every simple $u_1$--$v_2$ path decomposes uniquely into a simple $u_1$--$v_1$ path in the first copy, the single bridge edge $v_1 u_2$, and a simple $u_2$--$v_2$ path in the second copy. Hence $\min S_{H^{(2)}} = 2 \min S_H + 1$ and $\max S_{H^{(2)}} = 2 \max S_H + 1$.
+\end{proof}
+
+\subsection*{Reproducibility and encoding details}
+Each pair $\{i, j\}$ ($0 \le i < j < n$) has a Boolean edge variable $e_{ij}$. Exact sequential counters enforce degree~$2$ on attachments ($0, 1$ for $2$-att; $0, 1, 2$ for $3$-att) and degree~$3$ on all internal vertices. All $3\binom{n}{4}$ four-cycles are excluded directly. Following Garcia~\cite[Section~2.1]{Garcia2026}, lex-leader symmetry breaking enforces $\operatorname{row}(i) \ge_{\mathrm{lex}} \operatorname{row}(i+1)$ on columns $\neq \{i, i+1\}$ for consecutive interchangeable internal vertices ($2 \le i < n - 1$ for $2$-att; $3 \le i < n - 1$ for $3$-att); every isomorphism class retains its lex-maximal internal labeling. Cycles of length $8$ and $16$ are blocked lazily in batches of up to $400$ per CEGAR round, and any disconnected model adds a sound cut clause $\bigvee_{a \in C_0, b \notin C_0} e_{ab}$ (none was needed for $2$-att $n \le 22$, and one was added at $3$-att $n = 13$).
+
+\paragraph{How to reproduce and audit a certificate.}
+The bulk LRAT proofs ($45.82$\,MB at $n = 20$, $246.56$\,MB at $n = 22$, and $1.73$\,GB at $n = 24$: CNF SHA-256 \texttt{20330ba8\dots 021faa7}, LRAT SHA-256 \texttt{1ed2078f\dots 6f9484e}) are too large to print in this paper and are regenerated as follows:
+\begin{enumerate}
+  \item Run the CEGAR encoder with \texttt{--dump-cnf} to emit the static DIMACS CNF containing all base clauses and all blocked cycle clauses.
+  \item Audit every all-negative $4$-, $8$-, and $16$-literal clause on edge variables and every all-positive edge clause independently in Python to confirm each encodes a genuine simple $C_4$, $C_8$, $C_{16}$, or proper vertex cut $E(S, V \setminus S)$ (all $15$ static CNFs in Table~\ref{tab:lrat}, including the single cut clauses at $3$-att $n = 13$ and $2$-att $n = 24$, passed with $0$ malformed clauses).
+  \item Run \texttt{cadical -q --lrat --no-binary <cnf> <lrat>} (CaDiCaL~1.7.3, exit code~$20$) and \texttt{lrat-check <cnf> <lrat>} (Debian Trixie \texttt{drat-trim} commit \texttt{effa1dc}, a standard but not formally verified checker) and expect \texttt{c VERIFIED}.
+\end{enumerate}
+To validate the degree counters and lex-leader symmetry breaking independently of SAT, we ran two non-SAT cross-checks: (i) a pure-Python backtracking enumerator checked $2$-att $n \in \{4, 6, 8\}$ and $3$-att $n \in \{5, 7, 9\}$, matching the SAT verdicts exactly; and (ii) \texttt{nauty-geng} (\texttt{nauty 2.8.9}, flags \texttt{-q -c -d2 -D3 -f}) piped into a standalone C++ graph6 verifier checked all $109{,}949$ connected $C_4$-free $2$-attachment gadgets for $n \in \{4, 6, 8, 10, 12, 14, 16, 18\}$ (counts $0, 0, 1, 11, 75, 677, 7{,}639, 101{,}546$) in $10.59$\,s and confirmed $0$ graphs avoid $C_8$. Positive SAT controls recovered valid witnesses at $2$-att $n = 20$ ($\{C_4, C_8\}$-free), $3$-att $n = 7$ ($H_7'$), and $3$-att $n = 15$ ($H_{15}$). For $2$-att $n \in \{20, 22, 24\}$ and $3$-att $n \in \{11, 13\}$, the degree counters and lex-leader clauses rest on this single encoder.
+
+\section{\texorpdfstring{$M_3(Q)$}{M3(Q)} Subdivision Equivalence and Dyadic Delay Across \texorpdfstring{$15$}{15} Graphs}
+
+Let $Q$ be a $4$-regular bipartite graph on $2W$ vertices with bipartition $V_0 \sqcup V_1$ ($|V_0| = |V_1| = W$) decomposed into two edge-disjoint $2$-factors $F_{\mathrm{odd}}$ and $F_{\mathrm{even}}$. For an integer $t \ge 2$, the \emph{$t$-layer cylinder} $M_t(Q)$ has vertex set $L_0 \sqcup L_1 \sqcup \dots \sqcup L_{t-1}$ (each layer $L_r$ a copy of $V_{r \bmod 2}$ of size $W$), with edges between $L_{r-1}$ and $L_r$ given by $F_{\mathrm{odd}}$ when $r$ is odd and $F_{\mathrm{even}}$ when $r$ is even. In our earlier study of $M_t(Q)$ on three generalized polygon bases ($\mathrm{PG}(2,3)$, $\mathrm{GQ}(3,3)$, $\operatorname{Levi}(H(3))$), all three hit a power-of-$2$ cycle at $t = 3$. The following proposition explains why $t = 3$ is equivalent to the $4$-regular conjecture.
+
+\begin{proposition}[$M_3(Q)$ is a $1$-subdivision of a loopless $4$-regular multigraph]\label{prop:m3}
+For every $4$-regular bipartite graph $Q$ decomposed into $2$-factors $F_{\mathrm{odd}}$ and $F_{\mathrm{even}}$, suppressing Layers~$0$ and~$2$ of $M_3(Q)$ produces a loopless $4$-regular multigraph $H$ on $W$ vertices whose exact $1$-subdivision is $M_3(Q)$. Consequently, $\mathcal{C}(M_3(Q)) = \{2\ell : \ell \in \mathcal{C}(H)\}$, so $M_3(Q)$ avoids $\{C_4, C_8, C_{16}, \dots\}$ if and only if $H$ avoids $\{C_2, C_4, C_8, \dots\}$ (equivalently, $H$ is simple and avoids $\{C_4, C_8, C_{16}, \dots\}$).
+\end{proposition}
+
+\begin{proof}
+In $M_3(Q)$, every vertex $u \in L_0$ has degree~$2$ (its two $F_{\mathrm{odd}}$-neighbors in $L_1$, which are distinct because $Q$ is simple), every vertex $w \in L_2$ has degree~$2$ (its two distinct $F_{\mathrm{even}}$-neighbors in $L_1$), and every vertex in $L_1$ has degree~$4$ (two edges to $L_0$ and two to $L_2$). Replacing each degree-$2$ vertex $u \in L_0 \cup L_2$ and its two incident edges by a single edge between its two distinct neighbors in $L_1$ therefore yields a loopless $4$-regular multigraph $H$ on $L_1$ ($W$ vertices) whose $1$-subdivision is $M_3(Q)$. Because every simple cycle of length $\ell$ in $H$ (including parallel-edge $2$-cycles) subdivides to a simple cycle of length $2\ell$ in $M_3(Q)$ and conversely every simple cycle of $M_3(Q)$ alternates between $L_1$ and $L_0 \cup L_2$, we have $\mathcal{C}(M_3(Q)) = \{2\ell : \ell \in \mathcal{C}(H)\}$.
+\end{proof}
+
+We checked Proposition~\ref{prop:m3} computationally on three generalized polygon bases ($\mathrm{PG}(2,3)$, $\mathrm{GQ}(3,3)$, $\operatorname{Levi}(H(3))$): in each of these three instances $H$ is simple (zero parallel edges) and non-bipartite, with $\girth(H) = 3, 4, 6$, $\girth(M_3) = 6, 8, 12$, exact $2\times$ cycle-length match (full exact sets $\{3, \dots, 13\}$ vs.\ $\{6, 8, \dots, 26\}$ on $\mathrm{PG}(2,3)$; short ranges $3..10$ on $\mathrm{GQ}(3,3)$ and $3..8$ on $\operatorname{Levi}(H(3))$), and dyadic delay $d = 0$.
+
+To compare near-counterexamples on equal footing, we reconstructed $H_7$, $H_{15}$, Exoo's~\cite{Exoo2014} $G_{78}$ and $G_{420}$ (as specified in~\cite[Section~3, Remark~4.3]{Garcia2026}), and Garcia's repaired $G'_{450}$ (verifying the orientation of~\cite[Appendix~A]{Garcia2026} across all $90$ eight-cycles of the Tutte--Coxeter graph), and compiled dyadic delays across $10$ graphs reproducible from published sources, $2$ literature references (Markstr\"{o}m's~\cite{Markstrom2004} $24$-vertex planar cubic graph, which has girth~$3$, avoids $\{C_4, C_8\}$, and hits $C_{16}$, giving $d = 4 - 2 = 2$; and Garcia's Theorem~5.1 $f(6)$ construction on a girth-$17$ cubic base of order $2{,}176$, where $n = 15 \times 2{,}176 = 32{,}640$, $g = 3$ from triangles in $H_{15}$, and every base $17$-cycle expands to $[6(17) - 2a, 15(17)] = [102 - 2a, 255] \ni 128$, giving $d = 7 - 2 = 5$), and $5$ comparison rows marked $^*$ from unreleased companion preprints of the author (Table~\ref{tab:delay}, where $d_{\mathrm{avg}} := 2|E|/n$).
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+\textbf{Graph} & \textbf{Family} & $n$ & $d_{\mathrm{avg}}$ & $g$ & \textbf{1st $2^k$} & $d$ & $\log_2 \log_2 n$ & $d - \log_2 \log_2 n$ \\
+\midrule
+Petersen & Cubic ($f(2)$) & $10$ & $3.00$ & $5$ & $8$ & $0$ & $1.73$ & $-1.73$ \\
+Markstr\"{o}m (ref.~\cite{Markstrom2004,Garcia2026}) & Cubic ($f(3)$) & $24$ & $3.00$ & $3$ & $16$ & $2$ & $2.20$ & $-0.20$ \\
+Exoo/Garcia $G_{78}$ & Cubic gadget ($f(4)$) & $78$ & $3.00$ & $3$ & $32$ & $3$ & $2.65$ & $+0.35$ \\
+Exoo/Garcia $G_{420}$ & Cubic gadget & $420$ & $3.00$ & $3$ & $32$ & $3$ & $3.12$ & $-0.12$ \\
+Garcia repaired $G'_{450}$ & Cubic gadget ($f(5)$) & $450$ & $3.00$ & $3$ & $64$ & $4$ & $3.14$ & $+0.86$ \\
+Garcia Thm.~5.1 (ref.~\cite{Garcia2026}) & Cubic gadget ($f(6)$) & $32{,}640$ & $3.00$ & $3$ & $128$ & $5$ & $3.91$ & $+1.09$ \\
+\midrule
+Sharp $g = 5$ witness$^*$ & $3$-core-critical & $264$ & $3.27$ & $5$ & $16$ & $1$ & $3.01$ & $-2.01$ \\
+Sharp bip.\ $g = 6$ witness$^*$ & $3$-core-critical & $432$ & $3.26$ & $6$ & $16$ & $1$ & $3.13$ & $-2.13$ \\
+Triangle gadget $\operatorname{Levi}(\mathrm{PG}(2,3))^*$ & $3$-core ($3 \times 26$) & $78$ & $3.33$ & $3$ & $16$ & $2$ & $2.65$ & $-0.65$ \\
+Triangle gadget $\operatorname{Levi}(\mathrm{GQ}(3,3))^*$ & $3$-core ($3 \times 80$) & $240$ & $3.33$ & $3$ & $16$ & $2$ & $2.98$ & $-0.98$ \\
+Triangle cyl.\ $G_{\mathrm{cyl}}(H(3), t=2)^*$ & Unclosed cyl.\ ($\delta=2$) & $2{,}912$ & $3.00$ & $3$ & $32$ & $3$ & $3.52$ & $-0.52$ \\
+$M_3, M_4$ on $\mathrm{PG}(2,3)$ & $2$-deg cylinder & $39, 52$ & $2.67, 3.00$ & $6$ & $8$ & $0$ & $2.40, 2.51$ & $-2.40, -2.51$ \\
+$M_3, M_4$ on $\mathrm{GQ}(3,3)$ & $2$-deg cylinder & $120, 160$ & $2.67, 3.00$ & $8$ & $8$ & $0$ & $2.79, 2.87$ & $-2.79, -2.87$ \\
+$M_3, M_4$ on $\operatorname{Levi}(H(3))$ & $2$-deg cylinder & $1{,}092, 1{,}456$ & $2.67, 3.00$ & $12$ & $16$ & $0$ & $3.34, 3.39$ & $-3.34, -3.39$ \\
+\bottomrule
+\end{tabular}
+\caption{Dyadic delay $d(G) = j^* - \lceil \log_2 g \rceil$ and average degree $d_{\mathrm{avg}} = 2|E|/n$ across $10$ graphs reconstructed from published sources, $2$ literature references (Markstr\"{o}m $n = 24$ and Garcia $f(6)$), and $5$ comparison rows marked $^*$ from unreleased companion preprints (not verifiable from this note alone). Over the six cubic frontier rows, the empirical maximum of $d - \log_2 \log_2 n$ is $+1.09$ (at the $f(6)$ row).}
+\label{tab:delay}
+\end{table}
+
+\begin{remark}[Explicit upper bound for $H_{15}$-expansions]
+In Garcia's $H_{15}$, every base $\ell$-cycle with $a \in \{0, \dots, \ell\}$ $u$-type visits expands to the contiguous interval $[6\ell - 2a, 15\ell]$, whose bottom lies in $[4\ell, 6\ell]$ and whose endpoint ratio is at least $15/6 = 2.5 > 2$. By the Doubling Lemma, every base cycle contains a power of~$2$ in its expansion window. Avoiding $\{4, \dots, 2^k\}$ therefore requires the bottom of every base cycle's window to exceed $2^k$: taking the best-case orientation $a = 0$ gives the \emph{necessary} condition $g_B > 2^k / 6$ (whereas $4g_B > 2^k$ is the worst-case $a = \ell$ \emph{sufficient} condition of~\cite[Theorem~5.1]{Garcia2026}). By the Moore lower bound for cubic graphs of girth $g_B$, $|B| \ge 1 + 3\sum_{i=0}^{\lfloor (g_B - 3)/2 \rfloor} 2^i \ge 2^{(g_B - 1)/2}$, so $n = 15|B| \ge 15 \cdot 2^{2^k/12 - 1/2} \ge 2^{2^k/12}$. Taking $\log_2 \log_2$ gives $\log_2 \log_2 n \ge k - \log_2 12$; since $g(G) = 3$ ($\lceil \log_2 g \rceil = 2$) and the first hit occurs at $j^* = k + 1$ ($d = k - 1$), every $H_{15}$-expansion satisfies the explicit upper bound
+\[
+d(G) \le \log_2 \log_2 n + \log_2 12 - 1 = \log_2 \log_2 n + \log_2 6 \approx \log_2 \log_2 n + 2.59.
+\]
+Heuristically, one expects a similar bound for any fixed gadget whose path-length sets are intervals with $\max S / \min S \ge 2$; escaping it via edge-splicing requires a $2$-attachment gadget with $\max S < 2 \min S$ and no internal power-of-$2$ cycles, which Theorem~\ref{thm:2att} rules out for $n \le 24$.
+\end{remark}
+
+\section{Self-Containment, AI Disclosure, Claims Ladder, and Open Questions}
+
+\subsection*{Self-containment and AI-assistance disclosure}
+\begin{sloppypar}
+Propositions~\ref{prop:series} and~\ref{prop:m3} and the Remark on $H_{15}$-expansions are proved completely in the text, and the $n = 20$ witness of Theorem~\ref{thm:2att}(2) is printed in full in the Appendix. The LRAT-verified UNSAT claims of Theorems~\ref{thm:2att} and~\ref{thm:3att} rest on bulk certificates ($45.82$\,MB at $n = 20$, $246.56$\,MB at $n = 22$, and $1.73$\,GB at $n = 24$); regeneration scripts and SHA-256 digests for $n \le 22$ are archived in \url{https://github.com/adoshi-6/dyadic-delay-cubic-gadgets} (code-only tag \texttt{v0.2}, commit \nolinkurl{285dc16fe33b2fb61e2683bbed38cac3d96cc688}), and the same encoder regenerates $n = 24$. Its continuous-integration workflow verifies the SHA-256 manifest, the $n = 20$ witness, the independent backtracking enumerator ($n \le 9$), and fast SAT/UNSAT controls ($2$-att $n = 4, 6, 8$; $3$-att $n = 5, 7, 9$); it does not re-run the large $n \in \{20, 22, 24\}$ LRAT proofs, and the five rows marked $^*$ in Table~\ref{tab:delay} come from unreleased companion preprints not verifiable from this note alone. AI assistance was used to draft C++/Python verification scripts, organize data tables, and edit the text; all mathematical arguments, SAT encodings, CNF audits, and literature citations were checked independently.
+\end{sloppypar}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\begin{tabular}{@{}p{4.8cm}p{2.3cm}p{6.5cm}@{}}
+\toprule
+\textbf{Claim} & \textbf{Status} & \textbf{Basis / Bulk Certificate} \\
+\midrule
+\raggedright Theorem~\ref{thm:2att} ($2$-att UNSAT: $n \le 18$ for $\{C_4, C_8\}$; $n = 20, 22, 24$ for $\{C_4, C_8, C_{16}\}$) & \raggedright Verified (LRAT + \texttt{nauty}) & \raggedright Static CNFs audited ($0$ malformed clauses) + CaDiCaL~1.7.3 + \texttt{lrat-check} (\texttt{c VERIFIED}); \texttt{nauty-geng} confirms $n \le 18$ ($109{,}949$ graphs). Bulk proofs: $45.82$\,MB ($n=20$), $246.56$\,MB ($n=22$), $1.73$\,GB ($n=24$)\tabularnewline
+\raggedright $2$-att exact min $n = 20$ ($\{C_4, C_8\}$-free, ratio $3.8$) & \raggedright Verified (CI) & \raggedright Explicit $29$-edge list printed in Appendix; exact DFS spectrum $\{5..19\}$ checked in CI\tabularnewline
+\raggedright $2$-att upper bound $n \le 78$ ($\{C_4, C_8, C_{16}\}$-free) & \raggedright Verified (author run) & \raggedright $G_{78} - (0, 1)$ reconstructed from~\cite{Garcia2026}; $\min S = 16$, verified path length $47$ (ratio $\ge 47/16 = 2.9375$)\tabularnewline
+\raggedright Theorem~\ref{thm:3att} ($3$-att UNSAT $n = 5, 9, 11, 13$; $H_{15}$ min above $7$) & \raggedright Verified (LRAT, author run) & \raggedright Static CNFs audited + \texttt{lrat-check} (\texttt{c VERIFIED}); CI checks $n = 5, 7, 9$ controls; positive controls recover $H_7'$ ($n=7$) and $H_{15}$ ($n=15$)\tabularnewline
+\raggedright Proposition~\ref{prop:series} (conditional corollary of Garcia's Conjecture) & \raggedright Proved & \raggedright Paper proof in Section~2 (conditional on an unexhibited equality gadget $H$)\tabularnewline
+\raggedright Proposition~\ref{prop:m3} ($M_3(Q) \leftrightarrow H$) & \raggedright Proved + verified & \raggedright Paper proof in Section~3 + full cycle-set match on $\mathrm{PG}(2,3)$; short-range match on $\mathrm{GQ}(3,3)$ ($3..10$) and $\operatorname{Levi}(H(3))$ ($3..8$)\tabularnewline
+\raggedright Table~\ref{tab:delay} (dyadic delay dataset) & \raggedright Verified (author run) & \raggedright $10$ graphs reconstructed from~\cite{Exoo2014,Garcia2026}, $2$ literature references~\cite{Markstrom2004,Garcia2026}, plus $5$ rows marked $^*$ from unreleased companion preprints\tabularnewline
+\bottomrule
+\end{tabular}
+\caption{Claims ladder and self-containment map for tag \texttt{v0.2} (\texttt{285dc16fe33b2fb61e2683bbed38cac3d96cc688}).}
+\label{tab:claims}
+\end{table}
+
+Two open questions stand out from this work:
+\begin{enumerate}
+  \item \emph{Minimum $\{C_4, C_8, C_{16}\}$-free $2$-attachment order:} Where in $[26, 78]$ is the exact minimum order of a $\{C_4, C_8, C_{16}\}$-free $2$-attachment cubic gadget?
+  \item \emph{Analytical proof of Garcia's Conjecture:} Can one prove without SAT that every connected $2$-attachment cubic gadget without internal power-of-$2$ cycles satisfies $\max S \ge 2 \min S + 1$?
+\end{enumerate}
+
+\section*{Appendix: Explicit Edge List of the Minimum \texorpdfstring{$20$}{20}-Vertex \texorpdfstring{$\{C_4, C_8\}$}{\{C4, C8\}}-Free \texorpdfstring{$2$}{2}-Attachment Gadget}
+
+The minimum-order $\{C_4, C_8\}$-free $2$-attachment cubic gadget of Theorem~\ref{thm:2att}(2) has attachments $\{0, 1\}$ (degree~$2$), internal vertices $\{2, \dots, 19\}$ (degree~$3$), and $29$ edges:
+\begin{center}
+\texttt{0-2\ \ 0-3\ \ 1-4\ \ 1-5\ \ 2-6\ \ 2-7\ \ 3-8\ \ 3-9\ \ 4-10\ \ 4-11\ \ 5-12\ \ 5-13\ \ 6-8\ \ 6-14\ \ 7-15}\\
+\texttt{7-16\ \ 8-9\ \ 9-10\ \ 10-12\ \ 11-15\ \ 11-17\ \ 12-13\ \ 13-17\ \ 14-18\ \ 14-19\ \ 15-18\ \ 16-17\ \ 16-19\ \ 18-19}
+\end{center}
+Exact DFS confirms $S_H(0, 1) = \{5, 6, \dots, 19\}$ ($\min S = 5$, $\max S = 19$, ratio $19/5 = 3.8$) and $\mathcal{C}(H) = \{3, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20\}$ (zero $C_4$ and $C_8$; $16 \in \mathcal{C}(H)$).
+
+\begin{thebibliography}{11}
+
+\bibitem{Carr2026}
+A.~Carr,
+\emph{Every Minimal Counterexample to the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture is Predominantly Cubic},
+preprint, \texttt{arXiv:2605.22844v1} (2026).
+
+\bibitem{DucoffeDumitru2026}
+G.~Ducoffe and B.~Dumitru,
+\emph{Towards a more structured search for Erd\H{o}s--Gy\'{a}rf\'{a}s counter-examples},
+preprint, \texttt{arXiv:2609.28594v1} (2026).
+
+\bibitem{Erdos1993}
+P.~Erd\H{o}s,
+\emph{On some of my favourite theorems},
+Quaestiones Math.\ \textbf{16} (1993), 333--350.
+
+\bibitem{Erdos1997}
+P.~Erd\H{o}s,
+\emph{Some old and new problems in various branches of combinatorics},
+Discrete Math.\ \textbf{165--166} (1997), 227--231.
+
+\bibitem{Exoo2014}
+G.~Exoo,
+\emph{Three graphs and the Erd\H{o}s--Gy\'{a}rf\'{a}s conjecture},
+preprint, \texttt{arXiv:1403.5636} (posted March 2014; manuscript dated December 2013).
+
+\bibitem{Garcia2026}
+D.~Garcia,
+\emph{Small graphs without power-of-two cycles: a lower bound of $24$, a correction to a construction of Exoo, and explicit bounds for $f(k)$},
+preprint, \texttt{arXiv:2609.04686v1} (2026).
+
+\bibitem{HK2013}
+C.~C.~Heckman and R.~Krakovski,
+\emph{Erd\H{o}s--Gy\'{a}rf\'{a}s conjecture for cubic planar graphs},
+Electron.\ J.\ Combin.\ \textbf{20} (2013), \#P7.
+
+\bibitem{Hegde2024}
+A.~S.~Hegde, R.~B.~Sandeep, and P.~Shashank,
+\emph{Erd\H{o}s--Gy\'{a}rf\'{a}s conjecture on graphs without long induced paths},
+preprint, \texttt{arXiv:2410.22842} (2024).
+
+\bibitem{LiuMontgomery2023}
+H.~Liu and R.~Montgomery,
+\emph{A solution to Erd\H{o}s and Hajnal's odd cycle problem},
+J.\ Amer.\ Math.\ Soc.\ \textbf{36} (2023), 1191--1234, \texttt{arXiv:2010.15802}.
+
+\bibitem{Markstrom2004}
+K.~Markstr\"{o}m,
+\emph{Extremal graphs for some problems on cycles in graphs},
+Congr.\ Numer.\ \textbf{171} (2004), 179--192.
+
+\bibitem{SudakovVerstraete2008}
+B.~Sudakov and J.~Verstra\"{e}te,
+\emph{Cycle lengths in sparse graphs},
+Combinatorica \textbf{28} (2008), 357--372, \texttt{arXiv:0707.2117}.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,395 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\.\do\-\do\:\do\/}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\girth}{\operatorname{girth}}
+\newcommand{\dist}{\operatorname{dist}}
+
+\title[Degree-3 Vertices in 3-Core-Critical Graphs]{Girth-Dependent Lower Bounds on Degree-3 Vertices in 3-Core-Critical Graphs}
+
+\author{Aryan Doshi}
+
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+A graph in which every vertex has degree at least $3$, and which contains no smaller graph with that property, must have many vertices of degree exactly $3$, and more of them the longer its shortest cycle. Precisely, a finite simple graph $G$ with minimum degree $\delta(G) \ge 3$ is \emph{$3$-core-critical} if no proper nonempty subgraph of $G$ has minimum degree at least $3$. Writing $L = \{v \in V(G) : \deg(v) = 3\}$, $H = \{v \in V(G) : \deg(v) \ge 4\}$, $h = |H|$, and $\delta' = \sum_{v \in H} (\deg(v) - 4)$, we prove that every $3$-core-critical graph $G$ on $n$ vertices with girth at least $g \ge 3$ satisfies $(g + 1)|L| \ge (g - 1)(4h + \delta')$, whence $|L| \ge \frac{4(g - 1)}{5g - 3}\,n$ and $h \le \frac{g + 1}{5g - 3}\,n$. Equality with zero additive slack occurs among $3$-core-critical graphs for $g = 3$, $g = 5$, and bipartite $g = 6$.
+
+For the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture restricted to triangle-free graphs ($g \ge 5$) and to bipartite graphs ($g \ge 6$), any minimal counterexample within those respective classes would satisfy $|L| \ge \frac{8}{11}n$ and $|L| \ge \frac{20}{27}n$, improving the universal $2/3$ bound of Ducoffe and Dumitru (\texttt{arXiv:2609.28594v1}) inside these classes without asserting that a general minimal counterexample exists, is triangle-free, or is bipartite. We also include optional remarks on a $2$-degeneracy edge refinement ($m \le 2n - g + 1$ for girth at least $g$; $m \le 2n - 3$ when $C_4$-free) and an Eulerian-triangle barrier family showing why triangles block finite-cycle improvements past $|L| = 2h$ at $g = 3$. The main lemma, main theorem, and both corollaries are formalized in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+The Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture (c.\ 1994--95;~\cite{Erdos1993,Erdos1997}) asserts that every finite simple graph with minimum degree at least $3$ contains a simple cycle whose length is a power of $2$. The conjecture is verified for 3-connected cubic planar graphs~\cite{HK2013} and $P_{13}$-free graphs~\cite{Hegde2024}, and computationally for all graphs on $n \le 40$ vertices, all cubic graphs on $n \le 48$, and all bipartite graphs on $n \le 66$~\cite{DucoffeDumitru2026}. For an $n$-vertex graph $G$, writing $L = \{v \in V(G) : \deg_G(v) = 3\}$, $H = \{v \in V(G) : \deg_G(v) \ge 4\}$, and $h = |H|$, Carr~\cite{Carr2026} proved that $|L| \ge \frac{4}{7}n$ in any minimal counterexample, and Ducoffe and Dumitru~\cite{DucoffeDumitru2026} improved this to $|L| \ge \frac{2}{3}n$ in any monotone (subgraph-closed) class (Proposition~3.4) and $|L| \ge \frac{2}{3}n + 1$ in general graphs (Theorem~3.7), while also showing that any minimal counterexample is $2$-edge-connected (either biconnected or a $1$-clique-sum of two biconnected graphs). Independently, graphs with $\delta(G) \ge 3$ and no proper subgraph of minimum degree at least $3$ were studied by Erd\H{o}s, Faudree, Gy\'{a}rf\'{a}s, and Schelp~\cite{EFGS1988} and by Narins, Pokrovskiy, and Szab\'{o}~\cite{NPS2017}.
+
+This note proves a girth-dependent lower bound on $|L|$ for all $3$-core-critical graphs (Theorem~\ref{thm:main}), derives sharper conditional constants for minimal triangle-free and bipartite Erd\H{o}s--Gy\'{a}rf\'{a}s counterexamples (Corollaries~\ref{cor:trifree} and~\ref{cor:bipartite}), characterizes equality (Remark~\ref{rem:equality}), and exhibits an Eulerian-triangle family showing that triangles are the exact local obstruction at $g = 3$ (Remark~\ref{rem:barrier}). The Lean~4 formalization, finite witnesses, and verification scripts are available at \url{https://github.com/adoshi-6/3-core-critical-girth}.
+
+\section{Definitions, Intuition, and Main Theorem}
+
+Let $\mathcal{F}$ be a monotone (subgraph-closed) class of finite simple graphs, such as all finite simple graphs, all triangle-free graphs, or all bipartite graphs.
+
+\begin{definition}[Minimal counterexample in $\mathcal{F}$]\label{def:mince}
+A graph $G = (V, E) \in \mathcal{F}$ is a \emph{minimal counterexample} to the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture within $\mathcal{F}$ if:
+\begin{enumerate}
+  \item $G$ is finite and simple, with $V \neq \emptyset$ and $\delta(G) \ge 3$;
+  \item $G$ contains no simple cycle whose length is a power of $2$ (in particular, $G$ is $C_4$-free);
+  \item among all graphs in $\mathcal{F}$ satisfying (1)--(2), $G$ minimizes first $|V(G)|$ and second $|E(G)|$.
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[$3$-core-critical graph]\label{def:3crit}
+A finite simple graph $G = (V, E)$ with $V \neq \emptyset$ and $\delta(G) \ge 3$ is \emph{$3$-core-critical} if no proper nonempty subgraph $G' \subsetneq G$ satisfies $\delta(G') \ge 3$.
+\end{definition}
+
+\begin{lemma}[cf.~\cite{DucoffeDumitru2026}]\label{lem:min-crit}
+Every minimal counterexample $G$ to the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture within any monotone class $\mathcal{F}$ is $3$-core-critical and $C_4$-free.
+\end{lemma}
+
+\begin{proof}
+Since $4 = 2^2$, $G$ is $C_4$-free. If $G' \subsetneq G$ is a proper nonempty subgraph with $\delta(G') \ge 3$, then $G' \in \mathcal{F}$ (since $\mathcal{F}$ is subgraph-closed), $G'$ has no power-of-$2$ cycle, and either $|V(G')| < |V(G)|$ or $|V(G')| = |V(G)|$ with $|E(G')| < |E(G)|$, contradicting Definition~\ref{def:mince}.
+\end{proof}
+
+Lemma~\ref{lem:min-crit} is used in Section~3 to feed minimal counterexamples directly into Theorem~\ref{thm:main}. Throughout, for a finite simple graph $G = (V, E)$ with $\delta(G) \ge 3$, set $n = |V|$, $m = |E|$, $H = \{v \in V : \deg_G(v) \ge 4\}$, $L = \{v \in V : \deg_G(v) = 3\}$, $h = |H|$, and $\delta' := \sum_{v \in H} (\deg_G(v) - 4) \ge 0$.
+
+\begin{theorem}\label{thm:main}
+Let $g \ge 3$ be an integer, and let $G = (V, E)$ be a finite simple $3$-core-critical graph with $\girth(G) \ge g$. Then
+\begin{equation}\label{eq:main}
+(g + 1)|L| \ge (g - 1)(4h + \delta'),
+\end{equation}
+and consequently
+\begin{equation}\label{eq:linear}
+|L| \ge \frac{4(g - 1)}{5g - 3}\,n \qquad \text{and} \qquad h \le \frac{g + 1}{5g - 3}\,n.
+\end{equation}
+\end{theorem}
+
+\subsection*{Why Theorem~\ref{thm:main} should be true (and a running example)}
+In any $3$-core-critical graph, the high-degree vertices $H$ form an independent set, so all $4h + \delta'$ edges incident to $H$ must land in $L$. No vertex of $L$ can send all three of its edges to $H$, so each vertex of $L$ absorbs at most two $H$-edges and retains degree at least $1$ inside the induced subgraph $G[L]$. Now consider a connected component $C$ of $G[L]$. If $C$ contains a cycle, handshaking forces $C$ to absorb at most $|V(C)|$ edges from $H$, which easily beats the required ratio. If $C$ is a tree, deleting all of $V(C)$ must drop some hub $v^* \in H$ below degree $3$; hence $v^*$ has two distinct neighbors $u, w \in V(C)$. The unique path $P_{uw}$ in the tree $C$ closes a cycle with $v^*$ of length $\dist_C(u, w) + 2 \ge g$ (Figure~\ref{fig:mechanism}(b)). Larger girth $g$ stretches $P_{uw}$ and forces at least $g - 3$ internal vertices of degree at least $2$ inside $C$, diluting the number of $H$-edges absorbed per vertex of $C$.
+
+As a running example, consider the $6$-vertex graph $G_6$ in Figure~\ref{fig:mechanism}(a): two degree-$4$ hubs $h_1, h_2 \in H$ adjacent to all four degree-$3$ vertices $a_1, a_2, b_1, b_2 \in L$, plus the two edges $a_1a_2$ and $b_1b_2$. Here $h = 2$, $|L| = 4$, $\delta' = 0$, $\girth(G_6) = 3$, and $G_6$ is $3$-core-critical (deleting any edge triggers a peeling cascade that empties the $3$-core). At $g = 3$, Theorem~\ref{thm:main} holds with exact equality: $(3 + 1) \cdot 4 = (3 - 1)(4 \cdot 2 + 0) = 16$. Two small checks also show neither hypothesis of Theorem~\ref{thm:main} can be dropped:
+\begin{itemize}
+  \item \emph{Girth hypothesis:} $G_6$ is $3$-core-critical of girth $3$, yet violates~\eqref{eq:main} at $g = 4$, since $(4 + 1) \cdot 4 = 20 < 24 = (4 - 1) \cdot 8$.
+  \item \emph{Criticality hypothesis:} $K_5$ has $\delta(K_5) = 4 \ge 3$ and $\girth(K_5) = 3$ with $h = 5$, $|L| = 0$, $\delta' = 0$, violating~\eqref{eq:main} ($0 < 40$) because $K_5$ contains $K_4$ and is not $3$-core-critical.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\setlength{\unitlength}{1mm}
+\begin{picture}(150,48)
+  % --- Panel (a): Running example G_6 ---
+  \put(4,44){\small\textbf{(a) Running example $G_6$ ($g = 3$)}}
+  % H vertices (filled circles): h1=(18,30), h2=(50,30)
+  \put(18,30){\circle*{2.8}}
+  \put(50,30){\circle*{2.8}}
+  \put(11.5,31){\footnotesize $h_1$}
+  \put(53,31){\footnotesize $h_2$}
+  % L vertices (hollow circles): a1=(10,14), a2=(26,14), b1=(42,14), b2=(58,14)
+  \put(10,14){\circle{2.8}}
+  \put(26,14){\circle{2.8}}
+  \put(42,14){\circle{2.8}}
+  \put(58,14){\circle{2.8}}
+  \put(8,9){\footnotesize $a_1$}
+  \put(24,9){\footnotesize $a_2$}
+  \put(40,9){\footnotesize $b_1$}
+  \put(56,9){\footnotesize $b_2$}
+  % H-L edges (scoped thin lines, exact native \line slopes)
+  {\thinlines
+  \put(17.4,28.8){\line(-1,-2){6.8}}
+  \put(18.6,28.8){\line(1,-2){6.8}}
+  \put(19.2,29.2){\line(3,-2){21.6}}
+  \put(19.3,29.5){\line(5,-2){37.4}}
+  \put(48.7,29.5){\line(-5,-2){37.4}}
+  \put(48.8,29.2){\line(-3,-2){21.6}}
+  \put(49.4,28.8){\line(-1,-2){6.8}}
+  \put(50.6,28.8){\line(1,-2){6.8}}}
+  % G[L] path edges (scoped thick lines)
+  {\thicklines
+  \put(11.4,14){\line(1,0){13.2}}
+  \put(43.4,14){\line(1,0){13.2}}}
+  \put(12,2){\footnotesize Components of $G_6[L]$: $a_1 a_2$, $b_1 b_2$}
+
+  % --- Panel (b): Tree component C and forced cycle ---
+  \put(80,44){\small\textbf{(b) Forced cycle on tree $C \subseteq G[L]$}}
+  % Hub v* at (114,34)
+  \put(114,34){\circle*{2.8}}
+  \put(117,33.5){\footnotesize $v^* \in H$}
+  % Tree path P_uw vertices at y=16: u=(84,16), x1=(104,16), x2=(124,16), w=(144,16)
+  \put(84,16){\circle{2.8}}
+  \put(104,16){\circle{2.8}}
+  \put(124,16){\circle{2.8}}
+  \put(144,16){\circle{2.8}}
+  \put(82.5,10.5){\footnotesize $u$}
+  \put(97.5,10.5){\footnotesize $L_0 \cup L_1$}
+  \put(117.5,10.5){\footnotesize $L_0 \cup L_1$}
+  \put(142.5,10.5){\footnotesize $w$}
+  % Thick forced cycle (scoped \thicklines, exact native \line slopes)
+  {\thicklines
+  \put(112.8,33.3){\line(-5,-3){27.6}}
+  \put(115.2,33.3){\line(5,-3){27.6}}
+  \put(85.4,16){\line(1,0){17.2}}
+  \put(105.4,16){\line(1,0){17.2}}
+  \put(125.4,16){\line(1,0){17.2}}}
+\end{picture}
+\caption{Filled circles denote vertices in $H$ ($\deg \ge 4$); hollow circles denote vertices in $L$ ($\deg = 3$). \textbf{(a)} Running example $G_6$ ($g = 3$): $G_6[L]$ consists of the two thick single-edge components $a_1a_2$ and $b_1b_2$ ($g - 2 = 1$), hitting equality in~\eqref{eq:main}. \textbf{(b)} Deleting any tree component $C \subseteq G[L]$ forces some hub $v^* \in H$ to have two neighbors $u, w \in V(C)$; the unique tree path $P_{uw}$ (thick) closes a simple cycle of length $r + 2 \ge g$ with $r - 1 \ge g - 3$ internal vertices in $L_0(C) \cup L_1(C)$. Other edges incident to $v^*$, $u$, and $w$ are not drawn.}
+\label{fig:mechanism}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Because $G$ is finite and simple with $V \neq \emptyset$ and $\delta(G) \ge 3$, we have $V = H \sqcup L$, $n = h + |L|$, and $n \ge 4$.
+
+\emph{Step 1 (Boundary case $h = 0$).} If $H = \emptyset$, then $\delta' = 0$ and $|L| = n \ge 4$. Since $g \ge 3$ gives $g + 1 \ge 4 > 0$ and $5g - 3 > 4g - 4 > 0$, both~\eqref{eq:main} and~\eqref{eq:linear} hold strictly. Assume henceforth that $H \neq \emptyset$ ($h \ge 1$).
+
+\emph{Step 2 (Structure of $H$ and $L$, using Definition~\ref{def:3crit}).} As in~\cite{Carr2026,DucoffeDumitru2026}, $H$ is independent: if $uv \in E$ for $u, v \in H$, then $G - uv$ is a proper nonempty spanning subgraph with $\delta(G - uv) \ge 3$, contradicting Definition~\ref{def:3crit}. Picking any $u \in H$ gives $|L| \ge \deg_G(u) \ge 4$. Second, no $v \in L$ has all three neighbors in $H$: otherwise $G - v$ contains $H \neq \emptyset$ and satisfies $\delta(G - v) \ge 3$, again contradicting Definition~\ref{def:3crit}.
+
+Partition $L = L_0 \sqcup L_1 \sqcup L_2$, where $L_i := \{v \in L : |N_G(v) \cap H| = i\}$ for $i \in \{0, 1, 2\}$. Each $v \in L_i$ satisfies $\deg_{G[L]}(v) = 3 - i \ge 1$, so every connected component of $G[L]$ has at least $2$ vertices. Because $H$ is independent, double-counting the edges between $H$ and $L$ yields
+\begin{equation}\label{eq:doublecount}
+e(H, L) = \sum_{u \in H} \deg_G(u) = 4h + \delta' = |L_1| + 2|L_2|.
+\end{equation}
+
+\emph{Step 3 (Componentwise handshaking in $G[L]$, using Step~2).} Let $\mathcal{C}$ be the set of connected components of $G[L]$ (nonempty since $|L| \ge 4$). For each $C \in \mathcal{C}$, write $L_i(C) = L_i \cap V(C)$, $|L(C)| = |V(C)|$, $e_H(C) = |L_1(C)| + 2|L_2(C)|$, and $c(C) = |E(C)| - |V(C)| + 1 \in \mathbb{Z}_{\ge 0}$, so $c(C) = 0$ if and only if $C$ is a tree. Since $\deg_C(v) = 3 - i$ for every $v \in L_i(C)$, handshaking in $C$ gives
+\[
+|L_2(C)| + 2|L_1(C)| + 3|L_0(C)| = 2|E(C)| = 2\bigl(|L_0(C)| + |L_1(C)| + |L_2(C)|\bigr) - 2 + 2c(C),
+\]
+which rearranges to
+\begin{equation}\label{eq:handshake}
+|L_2(C)| = |L_0(C)| + 2 - 2c(C).
+\end{equation}
+We show in Steps~4 and~5 that every $C \in \mathcal{C}$ satisfies
+\begin{equation}\label{eq:comp}
+(g + 1)|L(C)| \ge (g - 1)e_H(C).
+\end{equation}
+
+\emph{Step 4 (Case $c(C) \ge 1$, using~\eqref{eq:handshake}).} By~\eqref{eq:handshake}, $|L_2(C)| \le |L_0(C)|$, so $|L(C)| = |L_0(C)| + |L_1(C)| + |L_2(C)| \ge 2|L_2(C)| + |L_1(C)| = e_H(C)$. Since $g + 1 > g - 1 > 0$ and $|L(C)| \ge 2$, inequality~\eqref{eq:comp} holds strictly.
+
+\emph{Step 5 (Case $c(C) = 0$: $C$ is a tree, using Definition~\ref{def:3crit}, $\girth(G) \ge g$, and~\eqref{eq:handshake}).} By~\eqref{eq:handshake}, $|L_2(C)| = |L_0(C)| + 2 \ge 2$. Let $G' := G - V(C)$. Since $H \neq \emptyset$ (Step~1) and $V(C) \subseteq L$ is nonempty and disjoint from $H$, $G'$ is a proper nonempty subgraph of $G$. If every $v \in H$ satisfied $|N_G(v) \cap V(C)| \le 1$, then every $v \in H$ would satisfy $\deg_{G'}(v) \ge 4 - 1 = 3$, and every $w \in L \setminus V(C)$ would retain degree $3$ in $G'$ (as $C$ is a component of $G[L]$), giving $\delta(G') \ge 3$ and contradicting Definition~\ref{def:3crit}.
+
+Hence some $v^* \in H$ has at least two distinct neighbors $u, w \in V(C)$ (Figure~\ref{fig:mechanism}(b)). Because $C$ is a tree, there is a unique simple path $P_{uw}$ in $C$ joining $u$ and $w$, of edge-length $r := \dist_C(u, w) \ge 1$. Appending $v^*u$ and $wv^*$ to $P_{uw}$ yields a simple cycle in $G$ of length $r + 2$ (as $v^* \in H$ is disjoint from $V(P_{uw}) \subseteq L$), so $\girth(G) \ge g$ gives $r + 2 \ge g$ and $r \ge g - 2$.
+
+The $r - 1 \ge g - 3$ internal vertices of $P_{uw}$ each have two neighbors on $P_{uw} \subseteq C$, hence degree at least $2$ in $C$, so by Step~2 all lie in $L_0(C) \cup L_1(C)$. Setting $s(C) := 2|L_0(C)| + |L_1(C)|$ gives
+\begin{equation}\label{eq:sbound}
+s(C) \ge |L_0(C)| + |L_1(C)| \ge r - 1 \ge g - 3.
+\end{equation}
+Using $|L_2(C)| = |L_0(C)| + 2$, we obtain $|L(C)| = s(C) + 2$ and $e_H(C) = s(C) + 4$, whence
+\begin{equation}\label{eq:slack}
+(g + 1)|L(C)| - (g - 1)e_H(C) = (g + 1)(s(C) + 2) - (g - 1)(s(C) + 4) = 2\bigl(s(C) - (g - 3)\bigr) \ge 0.
+\end{equation}
+This establishes~\eqref{eq:comp} in Step~5.
+
+\emph{Step 6 (Summation, using~\eqref{eq:doublecount}, Step~4, and Step~5).} Summing~\eqref{eq:comp} over all $C \in \mathcal{C}$ and applying~\eqref{eq:doublecount} gives $(g + 1)|L| \ge (g - 1)(4h + \delta')$. Dropping $\delta' \ge 0$ and substituting $h = n - |L|$ yields $(5g - 3)|L| \ge 4(g - 1)n$, proving~\eqref{eq:linear}.
+\end{proof}
+
+\section{Corollaries for Restricted Classes}
+
+By Lemma~\ref{lem:min-crit}, any minimal counterexample within a monotone class is $3$-core-critical and $C_4$-free. The next two corollaries are conditional structural statements for the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture restricted to triangle-free graphs and to bipartite graphs (if the conjecture holds, these counterexample classes are empty); they do not assert that a counterexample exists or that a general minimal counterexample is triangle-free or bipartite.
+
+\begin{corollary}[Minimal triangle-free counterexamples]\label{cor:trifree}
+If $G$ is a minimal counterexample to the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture within the class of triangle-free graphs, then $\girth(G) \ge 5$, $|L| \ge \frac{8}{3}h + \frac{2}{3}\delta'$, $|L| \ge \frac{8}{11}n$, and $h \le \frac{3}{11}n$.
+\end{corollary}
+
+\begin{corollary}[Minimal bipartite counterexamples]\label{cor:bipartite}
+If $G$ is a minimal counterexample to the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture within the class of bipartite graphs, then $\girth(G) \ge 6$, $|L| \ge \frac{20}{7}h + \frac{5}{7}\delta'$, $|L| \ge \frac{20}{27}n$, and $h \le \frac{7}{27}n$.
+\end{corollary}
+
+In Section~5.2 of~\cite{DucoffeDumitru2026}, Ducoffe and Dumitru omit their contraction-based constraints $(C_2)$ and $(C_3)$ from their bipartite SAT encoding $E_3$ because edge contractions may not preserve bipartiteness, keeping only $(C_1)$ ($h \le \lfloor n/3 \rfloor$). Because Theorem~\ref{thm:main} uses deletions only, Corollary~\ref{cor:bipartite} strengthens $(C_1)$ in $E_3$ to $h \le \lfloor 7n/27 \rfloor$ (for example, $h \le 17$ instead of $h \le 22$ at $n = 67$); this is a direct structural consequence, with no new SAT runs reported here.
+
+\section{Sharpness, Equality Characterization, and Ancillary Witnesses}
+
+\begin{remark}[Characterization of equality]\label{rem:equality}
+When $H \neq \emptyset$, equality holds in~\eqref{eq:main} if and only if every component $C \in \mathcal{C}$ is a path on $g - 1$ vertices (edge-length $g - 2$) with $L_0(C) = \emptyset$ (equivalently, $|L_1(C)| = g - 3$ and $|L_2(C)| = 2$). Equality in~\eqref{eq:main} does not require $\delta' = 0$, whereas equality in~\eqref{eq:linear} requires $\delta' = 0$ as well. For necessity, equality in~\eqref{eq:comp} excludes Step~4 (so $c(C) = 0$) and forces equality throughout~\eqref{eq:sbound}, giving $|L_0(C)| = 0$, $|L_1(C)| = g - 3$, and $|L_2(C)| = 2$; hence $C$ is a tree with two leaves and $g - 3$ degree-$2$ vertices, i.e., a path of length $g - 2$. For sufficiency, any such component has $c(C) = 0$ and $s(C) = g - 3$, so~\eqref{eq:slack} vanishes for every $C \in \mathcal{C}$ and summing yields equality in~\eqref{eq:main}. In our running example $G_6$ (Figure~\ref{fig:mechanism}(a)), both components of $G_6[L]$ are paths of length $g - 2 = 1$ with $L_0 = \emptyset$.
+\end{remark}
+
+For $g = 5$ and bipartite $g = 6$, equality in Theorem~\ref{thm:main} with $\delta' = 0$ and zero additive slack is realized among $3$-core-critical, $C_4, C_8$-free graphs. Both are existence examples found by a randomized greedy construction:
+\begin{itemize}
+  \item \emph{Case $g = 5$ ($n = 264$, $m = 432$, $h = 72$, $|L| = 192$):} Take $q = 48$ disjoint $4$-vertex paths $x_i y_i y_i' x_i'$ ($i \in \mathbb{Z}_{48}$), hubs $v_0, \dots, v_{47}$, and $24$ further hubs $w_1, \dots, w_{24}$. Join $x_i$ and $x_i'$ to $v_i$, and join $y_i$ to $v_{i+1}$. Every path vertex except $y_i$ then has one free edge slot ($144$ slots total), each $v_i$ has one free slot ($48$ slots), and each $w_j$ has four ($96$ slots). Match the $144$ free path-vertex slots to the $144$ free hub slots by a randomized greedy rule that always joins the current path vertex to a non-adjacent hub at the largest current graph distance (breaking ties randomly). The resulting graph has $3|L| = 8h$, $\delta' = 0$, exact girth~$5$, $C_4 = C_8 = 0$, and is $3$-core-critical; it contains verified simple cycles of lengths $16, 32, 64, 128$ (so it is not an Erd\H{o}s--Gy\'{a}rf\'{a}s counterexample).
+  \item \emph{Case bipartite $g = 6$ ($n = 432$, $m = 704$, $h = 112$, $|L| = 320$):} Partition the $112$ hubs into $56$ hubs $a_0, \dots, a_{55}$ in part $A$ and $56$ hubs $b_0, \dots, b_{55}$ in part $B$. For each $i \in \mathbb{Z}_{32}$, take two disjoint $5$-vertex paths: first $x_i y_i z_i w_i x_i'$ with $x_i, z_i, x_i' \in B$ and $y_i, w_i \in A$, joining $x_i, x_i'$ to $a_i$ and $y_i$ to $b_i$; second $\tilde{x}_i \tilde{y}_i \tilde{z}_i \tilde{w}_i \tilde{x}_i'$ with $\tilde{x}_i, \tilde{z}_i, \tilde{x}_i' \in A$ and $\tilde{y}_i, \tilde{w}_i \in B$, joining $\tilde{x}_i, \tilde{x}_i'$ to $b_i$ and $\tilde{y}_i$ to $a_{i+1}$. Across all $64$ paths, $128$ free path-vertex slots lie in $B$ (three per first path, one per second path) and $128$ lie in $A$, matching the $128$ free hub slots in $A$ (one each at $a_0, \dots, a_{31}$ and four each at $a_{32}, \dots, a_{55}$) and $128$ in $B$. Match the $B$-path slots to the $A$-hub slots, and the $A$-path slots to the $B$-hub slots, by the same randomized greedy maximum-distance rule. The resulting graph is bipartite with $7|L| = 20h$, $\delta' = 0$, exact girth~$6$, $C_4 = C_8 = 0$, and is $3$-core-critical; it contains verified simple cycles of lengths $16, 32, 64, 128, 256$.
+\end{itemize}
+Because the greedy matching step is randomized, these two graphs are computer-found existence witnesses; their exact \texttt{graph6} encodings are archived in the companion repository. Both witnesses were checked by a standalone zero-dependency Python verifier (runtime $< 1\,\text{s}$, cross-checked independently with \texttt{networkx}) using four deterministic procedures: (1) per-edge $3$-core peeling (delete each edge $uv$, iteratively remove all vertices of degree $< 3$, and check that zero vertices remain), (2) all-sources breadth-first search for exact girth and $2$-coloring breadth-first search for bipartiteness, (3) exact $C_4$ counting via $\frac{1}{2}\sum_{u < v} \binom{|N(u) \cap N(v)|}{2}$ and exact $C_8$ counting by meet-in-the-middle enumeration of simple $4$-paths between each pair $(u, v)$ with disjoint interior vertex bitmasks, and (4) bounded randomized depth-first search with explicit cycle-edge checks to exhibit the power-of-$2$ cycles listed above. No general sharpness claim is made for values of $g \notin \{3, 5, 6\}$.
+
+\section{Optional Side Remarks: Edge Count and Triangle Barrier}
+
+The two remarks in this section are optional side results; Theorem~\ref{thm:main} and Corollaries~\ref{cor:trifree}--\ref{cor:bipartite} do not depend on them.
+
+\begin{remark}[Girth-dependent $2$-degeneracy edge-count refinement]\label{rem:edges}
+Let $G$ be a finite simple $3$-core-critical graph on $n$ vertices with $m$ edges. Deleting any edge $e \in E(G)$ leaves $G' := G - e$ with no nonempty subgraph of minimum degree at least $3$, so $G'$ is $2$-degenerate: there is an ordering $v_1, \dots, v_n$ with $d_i := |N_{G'}(v_i) \cap \{v_{i+1}, \dots, v_n\}| \le 2$ for every $i$. This ordering and the bound $m \le 2n - 2$ appear in~\cite{EFGS1988} and~\cite[Theorem~3.3]{DucoffeDumitru2026}. Inspecting the final vertices of the ordering gives the following girth-dependent refinement:
+\begin{enumerate}
+  \item If $\girth(G) \ge g$ ($g \ge 3$), then $\delta(G) \ge 3$ forces a cycle, so $n \ge g$. The last $g$ vertices induce a graph of girth at least $g$ on $g$ vertices, which is either a forest ($\le g - 1$ edges) or $C_g$ ($g$ edges). Partitioning $E(G')$ by earlier endpoint gives $|E(G')| \le 2(n - g) + g = 2n - g$, hence $m \le 2n - g + 1$.
+  \item If $G$ is $C_4$-free (allowing triangles), then $n \ge 4$ and the last $4$ vertices induce neither $K_4$ nor $K_4 - e$, contributing at most $4$ edges. Thus $|E(G')| \le 2(n - 4) + 4 = 2n - 4$ and $m \le 2n - 3$.
+\end{enumerate}
+Hence any minimal Erd\H{o}s--Gy\'{a}rf\'{a}s counterexample satisfies $m \le 2n - 3$ in general, $m \le 2n - 4$ in the triangle-free class ($g \ge 5$), and $m \le 2n - 5$ in the bipartite class ($g \ge 6$).
+\end{remark}
+
+\begin{figure}[t]
+\centering
+\setlength{\unitlength}{1mm}
+\begin{picture}(150,42)
+  % --- Panel (a): Local orientation in D ---
+  \put(6,38){\small\textbf{(a) $2$-in, $2$-out hub $v$ in digraph $D$}}
+  \put(32,20){\circle*{2.8}}
+  \put(31,14.5){\footnotesize $v$}
+  \put(10,31){\circle*{2.4}}
+  \put(10,9){\circle*{2.4}}
+  \put(54,31){\circle*{2.4}}
+  \put(54,9){\circle*{2.4}}
+  {\thinlines
+  \put(11.2,30.4){\vector(2,-1){19.4}}
+  \put(11.2,9.6){\vector(2,1){19.4}}
+  \put(33.4,20.7){\vector(2,1){19.4}}
+  \put(33.4,19.3){\vector(2,-1){19.4}}}
+  \put(3.5,30){\footnotesize $u_1$}
+  \put(3.5,8){\footnotesize $u_2$}
+  \put(56.5,30){\footnotesize $w_1$}
+  \put(56.5,8){\footnotesize $w_2$}
+
+  % --- Panel (b): Triangle gadget T_v in G(D) ---
+  \put(76,38){\small\textbf{(b) Replaced by triangle $T_v$ in $G(D)$}}
+  % Neighboring hubs u1, u2 (filled circles)
+  \put(76,30){\circle*{2.4}}
+  \put(76,10){\circle*{2.4}}
+  % Vertices of T_v: x1=(98,30), x2=(98,10), v=(118,20)
+  \put(98,30){\circle{2.8}}
+  \put(98,10){\circle{2.8}}
+  \put(118,20){\circle*{2.8}}
+  % Outgoing subdivision vertices (hollow circles)
+  \put(136,29){\circle{2.8}}
+  \put(136,11){\circle{2.8}}
+  \put(92,33){\footnotesize $x_{u_1 \to v}$}
+  \put(92,4.5){\footnotesize $x_{u_2 \to v}$}
+  \put(117,14.5){\footnotesize $v$}
+  % Thick triangle edges of T_v (scoped \thicklines, exact native \line slopes)
+  {\thicklines
+  \put(98,11.4){\line(0,1){17.2}}
+  \put(99.2,29.4){\line(2,-1){17.6}}
+  \put(99.2,10.6){\line(2,1){17.6}}}
+  % Crossing edges (scoped \thinlines, exact native \line slopes)
+  {\thinlines
+  \put(77.2,30){\line(1,0){19.4}}
+  \put(77.2,10){\line(1,0){19.4}}
+  \put(119.3,20.65){\line(2,1){15.4}}
+  \put(119.3,19.35){\line(2,-1){15.4}}}
+  \put(69.5,29.5){\footnotesize $u_1$}
+  \put(69.5,9.5){\footnotesize $u_2$}
+  \put(138.5,28.5){\footnotesize $x_{v \to w_1}$}
+  \put(138.5,10){\footnotesize $x_{v \to w_2}$}
+\end{picture}
+\caption{Local gadget for Remark~\ref{rem:barrier}. \textbf{(a)} Hub $v$ in the Eulerian orientation $D$ of a $4$-regular graph $M$; filled circles $u_i, w_i$ are hubs of neighboring gadgets. \textbf{(b)} In $G(D)$, $v$ and its two incoming subdivision vertices (hollow circles) form the triangle $T_v$ (thick); the partner edges of $x_{v \to w_1}$ and $x_{v \to w_2}$ in their next triangles are not shown. Notice that a cycle traverses $0$ edges inside $T_v$ only if it uses both outgoing crossing edges at $v$; because every crossing edge leaves one triangle at its hub and enters the next at an incoming vertex, no two consecutive visits can both be outgoing-only.}
+\label{fig:barrier}
+\end{figure}
+
+\begin{remark}[Eulerian-triangle barrier when triangles are allowed]\label{rem:barrier}
+Theorem~\ref{thm:main} uses girth only to exclude short cycles $v^* - u - P_{uw} - w - v^*$ of length $\dist_C(u, w) + 2$. At $g = 3$, single-edge components $xy$ of $G[L]$ ($x, y \in L_2$) forming triangles with degree-$4$ vertices of $H$ achieve $|L| = 2h$ even when any finite set $\{C_4, C_8, \dots, C_{2^K}\}$ is forbidden.
+
+Let $M$ be any connected $4$-regular graph of girth $g_M$ on $h$ vertices, and orient $M$ along an Eulerian circuit into a strongly connected $2$-in, $2$-out digraph $D$. Form $G(D)$ by subdividing each arc $u \to v$ with a vertex $x_{u \to v} \in L_2$ and adding a triangle edge between the two incoming vertices $x_{u_1 \to v}, x_{u_2 \to v}$ at each $v \in V(M)$ (Figure~\ref{fig:barrier}). Then:
+\begin{enumerate}
+  \item $|H| = h$, $|L| = |L_2| = 2h$ ($\delta' = 0$, $|L| - 2h = 0$), and $H$ is independent;
+  \item $G(D)$ is $3$-core-critical: deleting any edge incident to $x_{u \to v}$ or a triangle edge peels both incoming vertices at $v$, dropping $\deg(v)$ from $4$ to $2$ and peeling $v$, which kills both outgoing arcs from $v$ and cascades along the strongly connected digraph $D$ to empty the $3$-core;
+  \item every non-triangle simple cycle $C$ in $G(D)$ has length at least $\lceil 3g_M/2 \rceil$: partition $V(G(D))$ into the $h$ vertex-disjoint triangles $T_v := \{v, x_{u_1 \to v}, x_{u_2 \to v}\}$ ($v \in V(M)$). Every edge of $G(D)$ joining distinct triangles $T_u$ and $T_v$ is a unique crossing edge $(u, x_{u \to v})$ corresponding bijectively to the arc $u \to v$ of $D$, so contracting each $T_v$ to $v$ recovers $M$. Traverse $C$ in a fixed cyclic direction; since $C$ is simple and not contained in a single $T_v$, its crossing edges appear in cyclic order as $e_0, e_1, \dots, e_{r-1}$ (indices modulo $r$), corresponding to a nonempty closed trail $W$ of length $r \ge g_M$ in $M$ (every nonempty closed trail contains a simple cycle). Between consecutive crossing edges $e_{i-1}$ and $e_i$, the cycle $C$ traverses a path $P_i$ inside a single triangle $T_{v_i}$ of edge-length $t_i \in \{0, 1, 2\}$, so $|C| = r + \sum_{i=0}^{r-1} t_i$. Moreover, $t_i = 0$ holds if and only if both $e_{i-1}$ and $e_i$ meet $T_{v_i}$ at $v_i$, meaning both correspond to outgoing arcs from $v_i$ in $D$. Because each crossing edge $e_i$ corresponds to a directed arc of $D$ leaving one endpoint triangle at its hub and entering the other at an incoming vertex, $e_i$ cannot be outgoing at both endpoints; hence $t_i = 0$ and $t_{i+1} = 0$ cannot both hold for any $i \in \mathbb{Z}/r\mathbb{Z}$. Thus at most $\lfloor r/2 \rfloor$ indices satisfy $t_i = 0$ and at least $\lceil r/2 \rceil$ satisfy $t_i \ge 1$, giving $|C| \ge r + \lceil r/2 \rceil = \lceil 3r/2 \rceil \ge \lceil 3g_M/2 \rceil$.
+\end{enumerate}
+Choosing $g_M > \frac{2}{3} \cdot 2^K$ forbids $C_4, C_8, \dots, C_{2^K}$. Two explicit finite instances verified by the same per-edge peeling and exact $C_4, C_8$ procedures of Section~4 are built on the point-line incidence graphs $\operatorname{Levi}(\mathrm{PG}(2,3))$ of the projective plane of order~$3$ ($g_M = 6$, $h = 26$, $|L| = 52$, $n = 78$, $C_4 = C_8 = 0$, verified $C_{16}, C_{32}$) and $\operatorname{Levi}(\mathrm{GQ}(3,3))$ of the generalized quadrangle of order~$(3,3)$ ($g_M = 8$, $h = 80$, $|L| = 160$, $n = 240$, $C_4 = C_8 = 0$, verified $C_{16}, C_{32}, C_{64}, C_{128}$); both \texttt{graph6} encodings are archived in the companion repository. Because $G(D)$ contains longer power-of-$2$ cycles it is not a counterexample, and because $M$ is $4$-regular (not $2$-degenerate) it fails Lemma~3.5 of~\cite{DucoffeDumitru2026}; it shows that $3$-core criticality plus any finite set of forbidden power-of-$2$ cycle lengths cannot alone improve the coefficient $2$ when triangles are allowed.
+\end{remark}
+
+\section{Verification, Availability, and AI-Assistance Statement}
+
+\subsection*{Self-containment}
+Lemma~\ref{lem:min-crit}, Theorem~\ref{thm:main}, Corollaries~\ref{cor:trifree} and~\ref{cor:bipartite}, and Remarks~\ref{rem:equality}--\ref{rem:barrier} are proved in full in the text. Computational checks specify the construction recipes and deterministic verification algorithms (Sections~4 and~6). The companion repository holds the bulk artifacts too large to print (the explicit \texttt{graph6} witness encodings, fuzz logs, verification scripts, and Lean~4 files), each identified individually in Table~\ref{tab:claims}.
+
+\subsection*{Claims ladder and formalization map}
+\begin{sloppypar}
+The core deductive chain is formalized from root Mathlib \texttt{SimpleGraph} definitions in Lean~4 (pre-release toolchain \nolinkurl{leanprover/lean4:v4.37.0-rc2}, pinned against Mathlib~4 at \url{https://github.com/leanprover-community/mathlib4}, commit \texttt{0c200c9b54fe785fbaee\allowbreak a52be8f47c60245788bc}) with zero \texttt{sorry}s. In mathematical terms, the formalization defines:
+\begin{itemize}
+  \item \emph{Criticality and vertex sets:} a finite simple graph $G$ on a nonempty finite vertex set $V$ is $3$-core-critical (\texttt{IsThreeCoreCritical}) if every vertex has degree at least~$3$ and every nonempty subgraph $S$ with minimum degree at least~$3$ equals the full graph $\top$; the sets $H = \{v : \deg(v) \ge 4\}$, $L = \{v : \deg(v) = 3\}$, and excess $\delta' = \sum_{v \in H} (\deg(v) - 4)$ are defined directly on \texttt{G.degree}, and girth uses Mathlib's extended girth $\operatorname{egirth}(G) \ge g$.
+  \item \emph{Main theorem:} for every $3$-core-critical graph with $\operatorname{egirth}(G) \ge g \ge 3$, the formalization proves $(g + 1)|L| \ge (g - 1)(4h + \delta')$ (\texttt{theorem1\_main}) and the two linear bounds $(5g - 3)|L| \ge 4(g - 1)n$ and $(5g - 3)h \le (g + 1)n$.
+  \item \emph{Minimality and bridge lemmas:} \texttt{IsMinimalEGCounterexample} encodes subgraph-minimality (nonempty $V$, $\delta(G) \ge 3$, no simple cycle of length $2^k$ for $k \ge 2$, and no proper nonempty subgraph with those properties having smaller $(|V|, |E|)$), which is implied by global $(|V|, |E|)$-minimality in Definition~\ref{def:mince}. Bridge lemmas prove that any such graph is $3$-core-critical and $C_4$-free, that triangle-free plus $C_4$-free implies $\operatorname{egirth}(G) \ge 5$, and that bipartite plus $C_4$-free implies $\operatorname{egirth}(G) \ge 6$, yielding Corollaries~\ref{cor:trifree} and~\ref{cor:bipartite}.
+  \item \emph{Non-vacuity and hypothesis-necessity audits:} concrete proofs establish that $K_4$, $G_6$, every connected cubic graph, and the Petersen graph (with $\operatorname{egirth} \ge 5$) satisfy \texttt{IsThreeCoreCritical}, that $G_6$ achieves equality at $g = 3$ and violates~\eqref{eq:main} at $g = 4$, and that $K_5$ is not $3$-core-critical and violates~\eqref{eq:main}.
+\end{itemize}
+Running \texttt{\#print axioms} confirms that all $18$ declarations depend only on the standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}. Table~\ref{tab:claims} maps every result in this note to its mathematical content, verification level, and optional pointer in the companion repository \url{https://github.com/adoshi-6/3-core-critical-girth} (tag \texttt{v1.1}, commit \texttt{a45d2870323ea71ee50e\allowbreak 966ea48c80ca469ba877}).
+\end{sloppypar}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\begin{tabular}{@{}p{2.5cm}p{2.3cm}p{9.0cm}@{}}
+\toprule
+\textbf{Paper Result} & \textbf{Level} & \textbf{What Is Verified / Optional Repo Pointer (tag \texttt{v1.1})} \\
+\midrule
+Lemma~\ref{lem:min-crit} & Paper + Lean~4 & \raggedright Subgraph-minimal counterexamples are $3$-core-critical and $C_4$-free (bulk Lean proof: \nolinkurl{minimal_is_three_core_critical}, \nolinkurl{minimal_c4_free})\tabularnewline
+Theorem~\ref{thm:main} & Paper + Lean~4 + Fuzz & \raggedright $(g+1)|L| \ge (g-1)(4h+\delta')$ and linear bounds on $|L|, h$ (bulk Lean proof: \nolinkurl{theorem1_main}, \nolinkurl{theorem1_linear_L}, \nolinkurl{theorem1_linear_H})\tabularnewline
+Corollary~\ref{cor:trifree} & Paper + Lean~4 & \raggedright Triangle-free + $C_4$-free $\implies \girth \ge 5$ and $|L| \ge 8n/11$ (bulk Lean proof: \nolinkurl{girth_ge_five_of_trifree_c4free}, \nolinkurl{corollary1_minimal_trifree})\tabularnewline
+Corollary~\ref{cor:bipartite} & Paper + Lean~4 & \raggedright Bipartite + $C_4$-free $\implies \girth \ge 6$ and $|L| \ge 20n/27$ (bulk Lean proof: \nolinkurl{girth_ge_six_of_bipartite_c4free}, \nolinkurl{corollary2_minimal_bipartite})\tabularnewline
+Non-vacuity ($g = 3, 5$) & Lean~4 audit & \raggedright $K_4$, $G_6$, connected cubic graphs, and Petersen ($\girth \ge 5$) satisfy criticality (bulk Lean proof: \nolinkurl{Stage6StatementAudit.lean})\tabularnewline
+Sharpness \& mutations & Lean~4 audit & \raggedright $G_6$ tight at $g = 3$, fails at $g = 4$; $K_5$ non-critical and fails Theorem~\ref{thm:main} (bulk Lean proof: \nolinkurl{Stage6StatementAudit.lean})\tabularnewline
+Remark~\ref{rem:equality} & Paper only & \raggedright Equality holds iff every $G[L]$-component is a path on $g - 1$ vertices with $L_0 = \emptyset$\tabularnewline
+Remark~\ref{rem:edges} & Paper + Fuzz & \raggedright $m \le 2n - g + 1$ (and $2n - 3$ if $C_4$-free); $0$ violations across $4{,}382$ peel-reduced graphs (fuzz script + log in repo)\tabularnewline
+Remark~\ref{rem:barrier} & Paper + Python & \raggedright Eulerian-triangle barrier; verified on $\operatorname{Levi}(\mathrm{PG}(2,3))$ ($n = 78$) and $\operatorname{Levi}(\mathrm{GQ}(3,3))$ ($n = 240$) (bulk \texttt{graph6} certificates in repo)\tabularnewline
+$g = 5, 6$ witnesses & Python + NetworkX & \raggedright Exact zero-slack $3$-core-critical witnesses at $n = 264$ ($g = 5$) and $n = 432$ (bipartite $g = 6$) (bulk \texttt{graph6} certificates in repo)\tabularnewline
+\bottomrule
+\end{tabular}
+\caption{Claims ladder and self-containment map for tag \texttt{v1.1} (\texttt{a45d2870323ea71ee50e966ea48c80ca469ba877}).}
+\label{tab:claims}
+\end{table}
+
+\subsection*{Independent computational checks and availability}
+Independently of Lean, Theorem~\ref{thm:main} and Remark~\ref{rem:edges} were checked with zero violations on $4{,}382$ peel-and-retest verified $3$-core-critical graphs ($n = 13$ to $432$, $4{,}303$ non-cubic, $2{,}027$ with $\delta' > 0$). Each test graph is generated by starting from random regular, Erd\H{o}s--R\'{e}nyi, bipartite, or witness-perturbed seeds, taking the $3$-core, and repeatedly deleting any edge whose removal leaves a nonempty $3$-core (replacing the graph with that smaller $3$-core, prioritizing edges inside $H$ and testing uniform, hub-preserving, and high-$\delta'$ deletion orders) until no deletable edge remains. Every output graph is then checked by exhaustive per-edge $3$-core peeling and all-sources BFS for exact girth; random families stayed at slack $\ge 16$ and local-search runs at slack $\ge 266$, while perturbations of the sharp witnesses produced $25$ exact zero-slack hits. The four \texttt{graph6} witnesses, deterministic verifiers, SHA-256 checksums, Lean~4 formalization, and fuzzing suite are archived at \url{https://github.com/adoshi-6/3-core-critical-girth} (tag \texttt{v1.1}, commit \texttt{a45d2870323ea71ee50e\allowbreak 966ea48c80ca469ba877}).
+
+\subsection*{AI-assistance statement}
+Large language model assistants were used during this project for exploratory proof search, LaTeX drafting, literature retrieval, Python verification scripting, and Lean~4 tactic assistance. To guard against errors, Lemma~\ref{lem:min-crit}, Theorem~\ref{thm:main}, and Corollaries~\ref{cor:trifree} and~\ref{cor:bipartite} were checked in the Lean~4 kernel from root Mathlib definitions with \texttt{\#print axioms} and paired with a formal non-vacuity and sharpness audit; all four ancillary witnesses and the $4{,}382$-graph fuzzing suite were verified by standalone deterministic Python scripts; and the author directed the research, reviewed the paper proof and Lean theorem statements, and takes full responsibility for the final text.
+
+\begin{thebibliography}{5}
+
+\bibitem{Carr2026}
+A.~Carr,
+\emph{Every Minimal Counterexample to the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture is Predominantly Cubic},
+\texttt{arXiv:2605.22844v1}, 2026.
+
+\bibitem{DucoffeDumitru2026}
+G.~Ducoffe and B.~Dumitru,
+\emph{Towards a more structured search for Erd\H{o}s--Gy\'{a}rf\'{a}s counter-examples},
+\texttt{arXiv:2609.28594v1}, 2026.
+
+\bibitem{Erdos1993}
+P.~Erd\H{o}s,
+\emph{On some of my favourite theorems},
+Quaestiones Math.\ \textbf{16} (1993), 333--350.
+
+\bibitem{Erdos1997}
+P.~Erd\H{o}s,
+\emph{Some old and new problems in various branches of combinatorics},
+Discrete Mathematics \textbf{165--166} (1997), 227--231.
+
+\bibitem{EFGS1988}
+P.~Erd\H{o}s, R.~Faudree, A.~Gy\'{a}rf\'{a}s, and R.~H.~Schelp,
+\emph{Cycles in graphs without proper subgraphs of minimum degree 3},
+Ars Combinatoria \textbf{25B} (1988), 195--201.
+
+\bibitem{HK2013}
+C.~C.~Heckman and R.~Krakovski,
+\emph{Erd\H{o}s--Gy\'{a}rf\'{a}s conjecture for cubic planar graphs},
+Electron.\ J.\ Combin.\ \textbf{20} (2013), \#P7.
+
+\bibitem{Hegde2024}
+A.~S.~Hegde, R.~B.~Sandeep, and P.~Shashank,
+\emph{Erd\H{o}s--Gy\'{a}rf\'{a}s conjecture on graphs without long induced paths},
+preprint, \texttt{arXiv:2410.22842} (2024).
+
+\bibitem{NPS2017}
+L.~Narins, A.~Pokrovskiy, and T.~Szab\'{o},
+\emph{Graphs without proper subgraphs of minimum degree 3 and short cycles},
+Combinatorica \textbf{37} (2017), 495--519, \texttt{doi:10.1007/s00493-015-3310-9} (\texttt{arXiv:1408.5289v1}).
+
+\end{thebibliography}
+
+\end{document}

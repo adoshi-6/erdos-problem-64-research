@@ -1,0 +1,301 @@
+{
+  "family_A_bipartite_g6": {
+    "family": "Bipartite g >= 6 (PG/GQ + Random Hub-Biased)",
+    "count_total": 1930,
+    "count_noncubic_h_gt_0": 1894,
+    "count_delta_prime_gt_0": 841,
+    "violations": 0,
+    "n_range": [
+      18,
+      140
+    ],
+    "girth_distribution": {
+      "6": 1780,
+      "8": 150
+    },
+    "h_distribution": {
+      "min": 0,
+      "median": 6,
+      "max": 20,
+      "mean": 7.0
+    },
+    "delta_prime_max": 10,
+    "slack_noncubic": {
+      "min": 20,
+      "p10": 128,
+      "median": 292,
+      "max": 774,
+      "exact_zero_count": 0,
+      "le_12_count": 0
+    },
+    "min_L_over_h_noncubic": 3.33333,
+    "min_slack_all": 20,
+    "edge_bound_violations": 0,
+    "min_edge_slack": 3
+  },
+  "family_B_girth5": {
+    "family": "Triangle-free g >= 5 (Random Hub-Biased)",
+    "count_total": 1250,
+    "count_noncubic_h_gt_0": 1230,
+    "count_delta_prime_gt_0": 618,
+    "violations": 0,
+    "n_range": [
+      21,
+      140
+    ],
+    "girth_distribution": {
+      "5": 1246,
+      "6": 4
+    },
+    "h_distribution": {
+      "min": 0,
+      "median": 6,
+      "max": 19,
+      "mean": 6.73
+    },
+    "delta_prime_max": 13,
+    "slack_noncubic": {
+      "min": 30,
+      "p10": 100,
+      "median": 236,
+      "max": 710,
+      "exact_zero_count": 0,
+      "le_12_count": 0
+    },
+    "min_L_over_h_noncubic": 3.8,
+    "min_slack_all": 30,
+    "edge_bound_violations": 0,
+    "min_edge_slack": 5
+  },
+  "family_C_general_and_g4": {
+    "family": "General g >= 3 & Tri-free g >= 4",
+    "count_total": 650,
+    "count_noncubic_h_gt_0": 627,
+    "count_delta_prime_gt_0": 277,
+    "violations": 0,
+    "n_range": [
+      13,
+      96
+    ],
+    "girth_distribution": {
+      "3": 269,
+      "4": 359,
+      "5": 22
+    },
+    "h_distribution": {
+      "min": 0,
+      "median": 4,
+      "max": 15,
+      "mean": 4.81
+    },
+    "delta_prime_max": 9,
+    "slack_noncubic": {
+      "min": 16,
+      "p10": 46,
+      "median": 138,
+      "max": 444,
+      "exact_zero_count": 0,
+      "le_12_count": 0
+    },
+    "min_L_over_h_noncubic": 3.0,
+    "min_slack_all": 16,
+    "edge_bound_violations": 0,
+    "min_edge_slack": 3
+  },
+  "family_D_perturb_g5": {
+    "family": "Perturbations of g=5 Sharp Witnesses (n=264, 132)",
+    "count_total": 120,
+    "count_noncubic_h_gt_0": 120,
+    "count_delta_prime_gt_0": 39,
+    "violations": 0,
+    "n_range": [
+      251,
+      264
+    ],
+    "girth_distribution": {
+      "5": 120
+    },
+    "h_distribution": {
+      "min": 48,
+      "median": 67,
+      "max": 72,
+      "mean": 64.93
+    },
+    "delta_prime_max": 4,
+    "slack_noncubic": {
+      "min": 0,
+      "p10": 0,
+      "median": 108,
+      "max": 480,
+      "exact_zero_count": 13,
+      "le_12_count": 13
+    },
+    "min_L_over_h_noncubic": 2.66667,
+    "min_slack_all": 0,
+    "edge_bound_violations": 0,
+    "min_edge_slack": 92
+  },
+  "family_D_perturb_bip_g6": {
+    "family": "Perturbations of Bipartite g=6 Sharp Witnesses (n=432, 216)",
+    "count_total": 120,
+    "count_noncubic_h_gt_0": 120,
+    "count_delta_prime_gt_0": 47,
+    "violations": 0,
+    "n_range": [
+      417,
+      432
+    ],
+    "girth_distribution": {
+      "6": 120
+    },
+    "h_distribution": {
+      "min": 82,
+      "median": 105,
+      "max": 112,
+      "mean": 103.81
+    },
+    "delta_prime_max": 4,
+    "slack_noncubic": {
+      "min": 0,
+      "p10": 22,
+      "median": 162,
+      "max": 726,
+      "exact_zero_count": 12,
+      "le_12_count": 12
+    },
+    "min_L_over_h_noncubic": 2.85714,
+    "min_slack_all": 0,
+    "edge_bound_violations": 0,
+    "min_edge_slack": 155
+  },
+  "family_D_local_search": {
+    "family": "Adversarial Local Search (g>=5 & Bipartite g>=6)",
+    "count_total": 312,
+    "count_noncubic_h_gt_0": 312,
+    "count_delta_prime_gt_0": 205,
+    "violations": 0,
+    "n_range": [
+      82,
+      90
+    ],
+    "girth_distribution": {
+      "5": 156,
+      "6": 156
+    },
+    "h_distribution": {
+      "min": 3,
+      "median": 10,
+      "max": 13,
+      "mean": 9.35
+    },
+    "delta_prime_max": 4,
+    "slack_noncubic": {
+      "min": 266,
+      "p10": 282,
+      "median": 328,
+      "max": 516,
+      "exact_zero_count": 0,
+      "le_12_count": 0
+    },
+    "min_L_over_h_noncubic": 5.92308,
+    "min_slack_all": 266,
+    "edge_bound_violations": 0,
+    "min_edge_slack": 32
+  },
+  "sharp_witness_pow2_cycles": {
+    "sharp_g5_n264": {
+      "n": 264,
+      "girth": 5,
+      "C4_exact": 0,
+      "C8_exact": 0,
+      "higher_pow2_witnesses": {
+        "C16": {
+          "found": true,
+          "witness_len": 16
+        },
+        "C32": {
+          "found": true,
+          "witness_len": 32
+        },
+        "C64": {
+          "found": true,
+          "witness_len": 64
+        },
+        "C128": {
+          "found": true,
+          "witness_len": 128
+        },
+        "C256": {
+          "found": false,
+          "witness_len": null
+        }
+      }
+    },
+    "sharp_bip_g6_n432": {
+      "n": 432,
+      "girth": 6,
+      "C4_exact": 0,
+      "C8_exact": 0,
+      "higher_pow2_witnesses": {
+        "C16": {
+          "found": true,
+          "witness_len": 16
+        },
+        "C32": {
+          "found": true,
+          "witness_len": 32
+        },
+        "C64": {
+          "found": true,
+          "witness_len": 64
+        },
+        "C128": {
+          "found": true,
+          "witness_len": 128
+        },
+        "C256": {
+          "found": true,
+          "witness_len": 256
+        }
+      }
+    }
+  },
+  "overall": {
+    "family": "ALL FAMILIES COMBINED",
+    "count_total": 4382,
+    "count_noncubic_h_gt_0": 4303,
+    "count_delta_prime_gt_0": 2027,
+    "violations": 0,
+    "n_range": [
+      13,
+      432
+    ],
+    "girth_distribution": {
+      "3": 269,
+      "4": 359,
+      "5": 1544,
+      "6": 2060,
+      "8": 150
+    },
+    "h_distribution": {
+      "min": 0,
+      "median": 7,
+      "max": 112,
+      "mean": 11.0
+    },
+    "delta_prime_max": 13,
+    "slack_noncubic": {
+      "min": 0,
+      "p10": 86,
+      "median": 254,
+      "max": 774,
+      "exact_zero_count": 25,
+      "le_12_count": 25
+    },
+    "min_L_over_h_noncubic": 2.66667,
+    "min_slack_all": 0,
+    "edge_bound_violations": 0,
+    "min_edge_slack": 3
+  },
+  "elapsed_sec": 128.64
+}

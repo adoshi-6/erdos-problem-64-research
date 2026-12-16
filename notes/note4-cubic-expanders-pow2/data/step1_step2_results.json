@@ -1,0 +1,128 @@
+{
+  "date_utc": "2026-12-12T03:33:22Z",
+  "elapsed_sec": 2.738,
+  "step1_series_chain": [
+    {
+      "n": 600,
+      "M": 10,
+      "used_verts": 248,
+      "used_frac": 0.413,
+      "steps": [
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2
+      ],
+      "min_chain_len": 144,
+      "max_chain_len": 157,
+      "span": 13,
+      "has_step_1": true,
+      "contiguous_interval_if_step1": true
+    },
+    {
+      "n": 1000,
+      "M": 12,
+      "used_verts": 321,
+      "used_frac": 0.321,
+      "steps": [
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "min_chain_len": 188,
+      "max_chain_len": 203,
+      "span": 15,
+      "has_step_1": true,
+      "contiguous_interval_if_step1": true
+    },
+    {
+      "n": 1500,
+      "M": 15,
+      "used_verts": 427,
+      "used_frac": 0.285,
+      "steps": [
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "min_chain_len": 244,
+      "max_chain_len": 264,
+      "span": 20,
+      "has_step_1": true,
+      "contiguous_interval_if_step1": true
+    }
+  ],
+  "step2_exact_2conn_2att": {
+    "4": {
+      "count_2conn": 1,
+      "max_gcd_of_diffs": 1,
+      "count_missing_diff_1_or_2": 0,
+      "examples_gcd_ge_3": []
+    },
+    "6": {
+      "count_2conn": 4,
+      "max_gcd_of_diffs": 2,
+      "count_missing_diff_1_or_2": 0,
+      "examples_gcd_ge_3": []
+    },
+    "8": {
+      "count_2conn": 91,
+      "max_gcd_of_diffs": 2,
+      "count_missing_diff_1_or_2": 0,
+      "examples_gcd_ge_3": []
+    },
+    "10": {
+      "count_2conn": 10728,
+      "max_gcd_of_diffs": 2,
+      "count_missing_diff_1_or_2": 0,
+      "examples_gcd_ge_3": []
+    }
+  },
+  "step2_sampled_2conn_2att": {
+    "12": {
+      "count_2conn": 344,
+      "max_gcd_of_diffs": 2,
+      "count_missing_diff_1_or_2": 0,
+      "examples_gcd_ge_3": []
+    },
+    "14": {
+      "count_2conn": 340,
+      "max_gcd_of_diffs": 1,
+      "count_missing_diff_1_or_2": 0,
+      "examples_gcd_ge_3": []
+    },
+    "16": {
+      "count_2conn": 392,
+      "max_gcd_of_diffs": 2,
+      "count_missing_diff_1_or_2": 0,
+      "examples_gcd_ge_3": []
+    }
+  }
+}

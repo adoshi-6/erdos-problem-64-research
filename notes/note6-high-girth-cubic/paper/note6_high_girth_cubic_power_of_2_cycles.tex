@@ -1,0 +1,355 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\.\do\-\do\:\do\/}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\girth}{\operatorname{girth}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\diam}{\operatorname{diam}}
+
+\title[Exact Even Cycle Lengths in High-Girth Cubic Graphs]{Exact Even Cycle Lengths and Power-of-2 Cycles in High-Girth Cubic Graphs}
+
+\author{Aryan Doshi}
+
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+The Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture ($\delta(G) \ge 3$) asserts that every finite simple graph with minimum degree at least~$3$ contains a simple cycle of length $2^k$ ($k \ge 2$). We prove that there exist absolute constants $C_0, C, c, n_0 > 0$ such that every finite simple $3$-regular graph $G$ on $n \ge n_0$ vertices (with no expansion, connectivity, or symmetry assumption) satisfying $\girth(G) > C_0 (\log_2 \log_2 n)^3$ (or $\girth(G) > C_0 (\log_2\log_2 n)(\log_2\log_2\log_2 n)^3$ when $G$ is bipartite) contains a subgraph $H$ on $n_H \ge 2^{0.48 \girth(G)}$ vertices such that $H$ contains a simple cycle of every even length $\ell \in [C \log^6 n_H, c n_H / \log^8 n_H]$ (and every integer length in that interval if $H$ is non-bipartite). Since $\log_2(c n_H / \log^8 n_H) - \log_2(C \log^6 n_H) = \Omega(\log n_H)$ and $n_H \ge 2^{0.48 \girth(G)}$ (using $\girth(G) \ge 60$ for $n \ge n_0$), $G$ contains $\Omega(\girth(G))$ simple cycles of power-of-$2$ length.
+
+The proof uses Koml\'{o}s--Szemer\'{e}di scale-dependent $(\varepsilon, k)$-sublinear expansion extracted directly at average degree $d(G) = 3$, yielding $H \subseteq G$ with $d(H) \ge 2.97$, $\delta(H) \ge 2$, and $\Delta(H) \le 3$. At polylogarithmic scale the expansion rate is $\Theta((\log \log n_H)^{-2})$, keeping the adjuster isolation buffer at $n_H^{o(1)}$. A degree-$3$-preserving shortcutting loop starting inside $H - V_2(H)$ packs $M$ simple adjusters, while any two degree-$3$ vertices on a shortest odd cycle supply a parity adjuster when $H$ is non-bipartite.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Must every graph in which every vertex has degree~$3$, and every cycle is slightly longer than $(\log \log n)^3$, contain a cycle whose length is a power of~$2$? The Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture (proposed in the mid-1990s; see~\cite{Erdos1997}) asserts that every finite simple graph with minimum degree at least~$3$ contains a simple cycle of length $2^k$ ($k \ge 2$). The conjecture is proved for $3$-connected cubic planar graphs~\cite{HK2013} and $P_{13}$-free graphs~\cite{Hegde2024}, and verified computationally for all graphs on $n \le 40$ vertices, all cubic graphs on $n \le 48$, and all bipartite graphs on $n \le 66$~\cite{DucoffeDumitru2026}. For large average degree $d \ge d_0$, Liu and Montgomery~\cite{LM2023} resolved Erd\H{o}s's 1984 problem by finding a cycle of every even length in a long interval inside a Koml\'{o}s--Szemer\'{e}di sublinear expander.
+
+For general cubic graphs without a global expansion hypothesis, uniform expander decomposition yields pieces of expansion rate at most $O(1/\log n)$, which forces polylogarithmic-radius balls to expand too slowly to keep the adjuster isolation buffer subpolynomial. Using Koml\'{o}s--Szemer\'{e}di scale-dependent $(\varepsilon, k)$-sublinear expansion~\cite{KS1996} extracted directly at average degree~$3$ avoids this blowup because polylogarithmic sets still expand at rate $\Theta((\log \log n_H)^{-2})$.
+
+\begin{definition}[Sublinear expanders, paths, $(D, r)$-expansions, and adjusters]
+Let $H = (V, E)$ be a finite simple graph on $n_H$ vertices. For $S \subseteq V$, write $N_H(S) = \{v \in V \setminus S : v \text{ has a neighbor in } S\}$ and $B_H^r(S) = \{v \in V : \dist_H(v, S) \le r\}$.
+\begin{enumerate}
+  \item For $X, Y \subseteq V$, an \emph{$X$--$Y$ path} (or \emph{path from $X$ to $Y$}) is a simple path in $H$ with one endpoint in $X$, the other in $Y$, and all internal vertices in $V \setminus (X \cup Y)$. For a cycle $C \subseteq H$, an \emph{external path} of $C$ is a simple path of length at least~$1$ in $H$ whose endpoints are distinct vertices of $C$, whose internal vertices lie in $V \setminus V(C)$, and which is not an edge of $C$.
+  \item For $\varepsilon > 0$ and $k > 0$, set
+  \[
+  \rho(x) := \frac{\varepsilon}{\ln^2(15 x / k)} \qquad (x \ge k/2).
+  \]
+  We call $H$ an \emph{$(\varepsilon, k)$-expander} if $|N_H(U)| \ge \rho(|U|)\,|U|$ for every $U \subseteq V(H)$ with $k/2 \le |U| \le n_H / 2$.
+  \item A connected subgraph $F \subseteq H$ is a \emph{$(D, r)$-expansion} around $v \in V(F)$ if $|V(F)| = D$ and $\dist_F(v, u) \le r$ for every $u \in V(F)$.
+  \item For integers $D, r, a \ge 1$ and a nonempty set $\mathcal{L} \subseteq \mathbb{N}$, a \emph{$(D, r, a)$-adjuster with length set $\mathcal{L}$} is a tuple $\mathcal{A} = (v_1, F_1, v_2, F_2, A)$ with $v_1, v_2 \in V(H)$, $F_1, F_2 \subseteq H$, and $A \subseteq V(H)$ such that: (i) $A$, $V(F_1)$, $V(F_2)$ are pairwise disjoint; (ii) $F_i$ is a $(D, r)$-expansion of $v_i$ ($i = 1, 2$); (iii) $|A| \le a$; and (iv) for every $\ell \in \mathcal{L}$, $H[A \cup \{v_1, v_2\}]$ contains a simple $v_1$--$v_2$ path of length $\ell$. We write $V(\mathcal{A}) := V(F_1) \cup V(F_2) \cup A$. When $\mathcal{L} = \{\ell_0, \ell_0 + s\}$ for some $\ell_0 \in \mathbb{N}$ and $s \in \{1, 2\}$, we call $\mathcal{A}$ a \emph{simple $(D, r, a)$-adjuster of step $s$}.
+\end{enumerate}
+\end{definition}
+
+Note that $\frac{d}{dx}\bigl(x / \ln^2(15x/k)\bigr) = \frac{\ln(15x/k) - 2}{\ln^3(15x/k)} > 0$ for all $x \ge k/2$ because $\ln(15/2) > 2.01 > 2$; hence $x \mapsto x\rho(x)$ is strictly increasing while $x \mapsto \rho(x)$ is strictly decreasing on $[k/2, \infty)$.
+
+\begin{theorem}[Exact Even Cycle Lengths in High-Girth Cubic Graphs]\label{thm:main}
+There exist absolute constants $C_0, C, c, n_0 > 0$ such that every finite simple $3$-regular graph $G$ on $n \ge n_0$ vertices satisfying
+\[
+\girth(G) > C_0 (\log_2 \log_2 n)^3
+\qquad \bigl(\text{or } \girth(G) > C_0 (\log_2\log_2 n)(\log_2\log_2\log_2 n)^3 \text{ if } G \text{ is bipartite}\bigr)
+\]
+contains a subgraph $H \subseteq G$ on $n_H \ge 2^{0.48 \girth(G)}$ vertices such that $H$ contains a simple cycle of every even length $\ell \in [C \log^6 n_H, c n_H / \log^8 n_H]$ (and every integer length in that interval if $H$ is non-bipartite). In particular, $G$ contains $\Omega(\girth(G))$ simple cycles of power-of-$2$ length.
+\end{theorem}
+
+Theorem~\ref{thm:main} requires no expansion, connectivity, or symmetry assumption on $G$. It reduces the entire cubic case of the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture (for sufficiently large $n$) to graphs of girth at most $C_0 (\log_2 \log_2 n)^3$.
+
+\subsection*{Self-containment and AI-assistance disclosure}
+Every lemma and theorem in this note is proved in the text, citing only the irregular Moore bound of Alon, Hoory, and Linial~\cite{AHL2002}. A companion verification script checking the numerical constants and representative log-space asymptotic inequalities at large $n_H$ is archived at \url{https://github.com/adoshi-6/high-girth-cubic-power-of-2-cycles} (code-only tag \texttt{v0.1}, commit \texttt{e5741d31f1c837bae3361675239c2b39ecbf58fc}). AI assistance was used to draft the proof, audit the sublinear-expander inequalities, write the numerical verification script, and edit the manuscript; the author directed the research program and reviewed the manuscript.
+
+\section{Koml\'{o}s--Szemer\'{e}di Extraction at Average Degree \texorpdfstring{$3$}{3} and Sublinear Engine}\label{sec:lemmas}
+
+Fix the absolute constants
+\[
+\delta := 0.01, \qquad
+c_1 := \delta \ln(15/2) \approx 0.020149, \qquad
+\varepsilon := \frac{c_1 \ln(4/3)}{2 \cdot (1.21)^2} \approx 0.001980,
+\]
+and
+\[
+k := \Bigl\lceil \frac{20 \ln^2(15/2)}{\varepsilon} \Bigr\rceil = 41{,}018.
+\]
+Then $\frac{k}{2}\rho(k/2) = \frac{k \varepsilon}{2 \ln^2(15/2)} \ge 10$.
+
+\begin{lemma}[Sublinear expander extraction at $d(G) = 3$, cf.~\cite{KS1996}]\label{lem:extract}
+Let $G$ be a finite simple $3$-regular graph on $n \ge k/2$ vertices with $\girth(G) = g \ge 60$. Then $G$ contains a subgraph $H \subseteq G$ on $n_H = |V(H)|$ vertices such that:
+\begin{enumerate}
+  \item $d(H) \ge 3(1 - \delta) = 2.97$, $\delta(H) \ge 2$, and $\Delta(H) \le 3$;
+  \item $n_H \ge 2^{0.48 g} > k$;
+  \item $H$ is a connected $(\varepsilon, k)$-expander.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Define $h(x) := 1 - \frac{c_1}{\ln(15 x / k)}$ for $x \ge k/2$. Then $h$ is strictly increasing and satisfies $1 - \delta \le h(x) < 1$ on $[k/2, \infty)$. Choose a subgraph $H \subseteq G$ with $n_H := |V(H)| \ge k/2$ maximizing
+\[
+\Phi(H) := \frac{e(H)}{n_H\, h(n_H)}.
+\]
+Comparing $H$ with $G$ gives $d(H) = \frac{2e(H)}{n_H} \ge d(G)\,\frac{h(n_H)}{h(n)} \ge (1 - \delta)d(G) = 2.97$, and $\Delta(H) \le \Delta(G) = 3$. Iteratively deleting vertices of degree at most~$1$ from $H$ strictly increases the average degree whenever $d > 2$, leaving a nonempty subgraph $H_0 \subseteq H$ with $\delta(H_0) \ge 2$, $d(H_0) \ge 2.97$, and $\girth(H_0) \ge g$. By the irregular Moore bound of Alon, Hoory, and Linial~\cite[Theorem~1]{AHL2002},
+\[
+n_H \ge |V(H_0)| \ge
+\begin{cases}
+1 + d(H_0)\sum_{i=0}^{(g-3)/2}(d(H_0)-1)^i > (1.97)^{(g-1)/2} & \text{if } g \text{ is odd},\\[2pt]
+2\sum_{i=0}^{g/2 - 1}(d(H_0)-1)^i > 2(1.97)^{g/2 - 1} > (1.97)^{(g-1)/2} & \text{if } g \text{ is even},
+\end{cases}
+\]
+where the last inequality uses $2 > \sqrt{1.97}$. Since $\frac{g - 1}{2}\log_2(1.97) \ge \frac{59}{120}\log_2(1.97)\, g > 0.4809\, g$ for all $g \ge 60$, we have $n_H > (1.97)^{(g-1)/2} > 2^{0.48 g} > k$.
+
+Consequently $n_H - 1 \ge k/2$. If $H$ had a vertex $v$ of degree at most~$1$, then since $e(H) = \frac{d(H)}{2} n_H > n_H$ and $h(n_H) > h(n_H - 1)$, we would have $(e(H) - 1)n_H h(n_H) > e(H)(n_H - 1)h(n_H - 1)$, so $\Phi(H - v) > \Phi(H)$, contradicting maximality of $H$. Hence $\delta(H) \ge 2$.
+
+Finally, let $U \subseteq V(H)$ satisfy $k/2 \le |U| \le n_H / 2$. If $|N_H(U)| \ge \frac{1}{2}|U|$, then $|N_H(U)| > \rho(|U|)|U|$ immediately. Otherwise set $n_1 := |U| + |N_H(U)| \le \frac{3}{2}|U| \le \frac{3}{4}n_H$ and $n_2 := n_H - |U| \ge n_H/2 \ge k/2$. Every edge of $H$ lies in $H_1 := H[U \cup N_H(U)]$ or $H_2 := H - U$, so $e(H_1) + e(H_2) \ge e(H)$. By maximality of $\Phi(H)$,
+\[
+n_H h(n_H) \le n_1 h(n_1) + n_2 h(n_2) \le (|U| + |N_H(U)|) h(n_1) + (n_H - |U|) h(n_H),
+\]
+using $h(n_2) \le h(n_H)$. Rearranging and using $h(n_1) < 1$ yields
+\[
+|N_H(U)| \ge |U|\bigl(h(n_H) - h(n_1)\bigr) = |U|\left(\frac{c_1}{\ln(15 n_1 / k)} - \frac{c_1}{\ln(15 n_H / k)}\right).
+\]
+If $\ln(15 n_H / k) \ge 2 \ln(15 n_1 / k)$, the right-hand side is at least $\frac{c_1}{2\ln(15 n_1 / k)}|U| > \frac{c_1}{2\ln^2(15 n_1 / k)}|U|$ (as $\ln(15 n_1/k) \ge \ln(7.5) > 2$). Otherwise $\ln(15 n_H / k) < 2\ln(15 n_1 / k)$, and since $n_H / n_1 \ge 4/3$,
+\[
+\frac{c_1}{\ln(15 n_1 / k)} - \frac{c_1}{\ln(15 n_H / k)} = \frac{c_1 \ln(n_H / n_1)}{\ln(15 n_1 / k)\ln(15 n_H / k)} \ge \frac{c_1 \ln(4/3)}{2 \ln^2(15 n_1 / k)}.
+\]
+Because $n_1 \le \frac{3}{2}|U|$ and $\ln(15|U|/k) \ge \ln(7.5)$, we have $\ln(15 n_1 / k) \le \bigl(1 + \frac{\ln 1.5}{\ln 7.5}\bigr)\ln(15|U|/k) < 1.21 \ln(15|U|/k)$. Hence in both cases $|N_H(U)| \ge \frac{\varepsilon}{\ln^2(15|U|/k)}|U| = \rho(|U|)|U|$.
+
+To see that $H$ is connected, suppose $H$ has a connected component $H_a$ with $n_a := |V(H_a)| \le n_H / 2$. Since $|N_H(V(H_a))| = 0$, $(\varepsilon, k)$-expansion forces $n_a < k/2$. Because $\delta(H_a) \ge 2$ and $\girth(H_a) \ge g$, Alon--Hoory--Linial~\cite[Theorem~1]{AHL2002} implies $d(H_a) < 2.97 \le d(H)$ (otherwise $n_a \ge 2^{0.48 g} > k$). Deleting $H_a$ leaves $n_H - n_a \ge n_H/2 \ge k/2$ vertices with strictly larger average degree and $h(n_H - n_a) < h(n_H)$, giving $\Phi(H - H_a) > \Phi(H)$, a contradiction.
+\end{proof}
+
+Throughout the remainder of this section and Section~\ref{sec:proof}, let $H$ be an $n_H$-vertex $(\varepsilon, k)$-expander (with $n_H$ sufficiently large) obtained from Lemma~\ref{lem:extract}. Set
+\[
+m := \Bigl\lceil \frac{4000}{\rho(n_H)}\log_2 n_H \Bigr\rceil = \Theta(\log^3 n_H),
+\qquad
+D := \Bigl\lceil \frac{1000}{\rho(m^3)} m^2 \Bigr\rceil = \Theta\bigl(\log^6 n_H (\log \log n_H)^2\bigr),
+\]
+\[
+D_1 := 10 m^2 D = \Theta\bigl(\log^{12} n_H (\log \log n_H)^2\bigr),
+\qquad
+\alpha_{\mathrm{loc}} := \rho(D_1^3) = \Theta\bigl((\log \log n_H)^{-2}\bigr),
+\]
+\[
+\ell_0 := \Bigl\lceil \frac{10}{\alpha_{\mathrm{loc}}}\log_2 D_1 \Bigr\rceil = O\bigl((\log \log n_H)^3\bigr),
+\qquad
+s_0 := \max\Bigl(\Bigl\lceil \frac{100}{\alpha_{\mathrm{loc}}^2} \Bigr\rceil,\; \Bigl\lceil \frac{10}{\alpha_{\mathrm{loc}}}\bigl(\tfrac{m}{4} + \tfrac{m}{8}\bigr) \Bigr\rceil\Bigr).
+\]
+For large $n_H$, we have $D \le m^3$ (so $\rho(D) \ge \rho(m^3)$ and $D\rho(D) \ge 1000 m^2$). Any connected subgraph $F \subseteq H$ of size at least $D'$ and radius at most $r$ around $v$ trims to a $(D', r)$-expansion of $v$ by repeatedly deleting leaves of a BFS spanning tree rooted at $v$, preserving radius at most $r$ and diameter at most $2r$.
+
+\begin{lemma}[Short connection]\label{lem:connect}
+Let $X, Y \subseteq V(H)$ have $|X|, |Y| \ge D_{\mathrm{c}} \ge k/2$, and let $W \subseteq V(H) \setminus (X \cup Y)$ have $|W| \le \frac{1}{2} D_{\mathrm{c}}\rho(D_{\mathrm{c}})$. Then $H - W$ contains an $X$--$Y$ path of length at most $\frac{4}{\rho(n_H)}\log_2 n_H + 2 \le m/8$.
+\end{lemma}
+
+\begin{proof}
+Write $X_t := B^t_{H-W}(X)$. For every $t \ge 0$ with $|X_t| \le n_H/2$, monotonicity of $x \mapsto x\rho(x)$ yields $|X_t|\,\rho(|X_t|) \ge D_{\mathrm{c}}\rho(D_{\mathrm{c}}) \ge 2|W|$, so
+\[
+|N_{H-W}(X_t)| \ge |X_t|\,\rho(|X_t|) - |W| \ge \frac{1}{2}\rho(n_H)|X_t|.
+\]
+Since $\log_2(1 + \frac{1}{2}\rho(n_H)) \ge \frac{1}{2}\rho(n_H)$ (as $\rho(n_H) < 1$), after $t = \lceil \frac{2}{\rho(n_H)}\log_2 n_H \rceil$ steps both $|B^t_{H-W}(X)| > n_H/2$ and $|B^t_{H-W}(Y)| > n_H/2$. The two balls intersect, giving an $X$--$Y$ path in $H - W$ of length at most $2t \le \frac{4}{\rho(n_H)}\log_2 n_H + 2$.
+\end{proof}
+
+\begin{lemma}[Linear-size small-radius ball, cf.~\cite{LM2023}]\label{lem:egg}
+Set $\ell_{\mathrm{egg}} := \lceil 100/\rho(n_H) \rceil$ and $m_0 := \ell_{\mathrm{egg}}\lceil \log_2 n_H \rceil \le \frac{105}{\rho(n_H)}\log_2 n_H$. For every $W \subseteq V(H)$ with $|W| \le \frac{1}{100} n_H \rho(n_H)$, $H - W$ contains a connected set $B$ with $|B| \ge n_H / 25$ and radius at most $m_0$ from some center $v \in B$ (so every leaf-trimmed subtree containing $v$ has diameter at most $2m_0 \le m/8$).
+\end{lemma}
+
+\begin{proof}
+Let $H' = H - W$, and take the largest $r \le \lceil \log_2 n_H \rceil$ for which there exists $V_r \subseteq V(H')$ with $|V_r| \le 1 + \frac{n_H}{10 \cdot 4^r}$ and $|B^{\ell_{\mathrm{egg}} r}_{H'}(V_r)| \ge n_H / 25$. Such a set exists at $r = 0$. Suppose $|V_r| \ge 2$ (so $r < \log_2 n_H$) and set $A = B^{\ell_{\mathrm{egg}} r}_{H'}(V_r)$. Since $|A| \ge n_H / 25$, monotonicity of $x\rho(x)$ gives $|A|\rho(|A|) \ge \frac{n_H}{25}\rho(n_H) \ge 4|W|$. Hence for every $j \ge 0$ with $|B^j_{H'}(A)| \le n_H/2$, $|N_{H'}(B^j_{H'}(A))| \ge \frac{3}{4}\rho(n_H)|B^j_{H'}(A)|$. Because $(1 + \frac{3}{4}\rho(n_H))^{\ell_{\mathrm{egg}}} \ge 1 + 75 = 76 > 25/2$, we get $|B^{\ell_{\mathrm{egg}}(r+1)}_{H'}(V_r)| > n_H / 2$. Partitioning $V_r$ into $12$ parts of size at most $\lceil |V_r|/12 \rceil$, averaging yields $V_{r+1} \subseteq V_r$ with $|B^{\ell_{\mathrm{egg}}(r+1)}_{H'}(V_{r+1})| > n_H/24 > n_H/25$ and $|V_{r+1}| \le 1 + \frac{|V_r|-1}{12} < 1 + \frac{n_H}{10 \cdot 4^{r+1}}$, contradicting maximality of $r$. Thus $|V_r| = 1$, and $B = B^{\ell_{\mathrm{egg}} r}_{H'}(V_r)$ has size $\ge n_H/25$ and radius $\le m_0$ (with $2m_0 \le \frac{210}{\rho(n_H)}\log_2 n_H < m/8$).
+\end{proof}
+
+\begin{lemma}[Enlarging two disjoint expansions, cf.~\cite{LM2023}]\label{lem:enlarge}
+Let $A \subseteq V(H)$ have $|A| \le \frac{1}{10} D\rho(D)$, and let $F_1, F_2 \subseteq H - A$ be vertex-disjoint $(D, m)$-expansions of $v_1, v_2$. Then $H - A$ contains vertex-disjoint $(\lfloor n_H / m^2 \rfloor, 3m)$-expansions $F'_1, F'_2$ of $v_1, v_2$.
+\end{lemma}
+
+\begin{proof}
+Set $W_0 = A \cup V(F_1) \cup V(F_2)$. Applying Lemma~\ref{lem:egg} and leaf-trimming $16m$ times (each step deletes at most $3D + 16m\cdot \frac{n_H}{m^2} = 3D + \frac{16 n_H}{m} \le \frac{1}{100} n_H \rho(n_H)$ vertices, since $\frac{16}{m} \le \frac{\rho(n_H)}{250 \log_2 n_H}$), we obtain pairwise disjoint connected sets $B_1, \dots, B_{16m} \subseteq H - W_0$, each of size $\lfloor n_H / m^2 \rfloor$ and diameter at most $2m_0 < m$.
+
+Take a maximal $I \subseteq \{1, 2\}$ with paths $P_{i,j}$ ($i \in I$, $j \in [8m]$) from $v_i$ to distinct $B_{k_{i,j}}$ of length at most $2m$, pairwise disjoint outside $V(F_i)$, with an ordering $\sigma$ on $I$ so that $V(P_{i,j})$ is disjoint from $V(F_{i'})$ for all $i' \notin I$ or $\sigma(i') > \sigma(i)$, and disjoint from $V(P_{i'', j'})$ for all $i'' \in I$ with $\sigma(i'') < \sigma(i)$. If $J = \{1, 2\} \setminus I \ne \emptyset$, let $W' = A \cup \bigcup_{i \in I, j \in [8m]} V(P_{i,j})$ and take a maximal $K \subseteq [16m] \setminus \{k_{i,j}\}$ with pairwise vertex-disjoint paths $P_k$ ($k \in K$) of length at most $m$ from $\bigcup_{i \in J} V(F_i)$ to $B_k$ in $H - W'$. If $|K| < 8m|J|$, pick an unused index $j' \in [16m] \setminus (\{k_{i,j}\} \cup K)$, and set $W_{\mathrm{avoid}} := W' \cup \bigcup_{k \in K} V(P_k)$. Since $|I| \le 1$ and $|K| < 16m$, we have
+\[
+|W_{\mathrm{avoid}}| \le \frac{1}{10}D\rho(D) + 8m(2m + 1) + 16m(m + 1) \le \frac{1}{10}D\rho(D) + 33m^2.
+\]
+Set $X' := \bigl(\bigcup_{i \in J} V(F_i)\bigr) \setminus W_{\mathrm{avoid}}$ and $Y' := B_{j'} \setminus W_{\mathrm{avoid}}$. For large $n_H$, $|W_{\mathrm{avoid}}| \le D/2$, so $|X'| \ge D - |W_{\mathrm{avoid}}| \ge \lfloor D/2 \rfloor$ and $|Y'| \ge \lfloor n_H/m^2 \rfloor - |W_{\mathrm{avoid}}| \ge \lfloor D/2 \rfloor$. With $D_{\mathrm{c}} := \lfloor D/2 \rfloor$, monotonicity of $\rho$ gives $\frac{1}{2}D_{\mathrm{c}}\rho(D_{\mathrm{c}}) \ge \frac{1}{5}D\rho(D) \ge \frac{1}{10}D\rho(D) + 33m^2 \ge |W_{\mathrm{avoid}}|$ (using $D\rho(D) \ge 1000 m^2$), and $W_{\mathrm{avoid}} \subseteq V(H) \setminus (X' \cup Y')$ holds by definition. Lemma~\ref{lem:connect} therefore yields an $X'$--$Y'$ path $P$ in $H - W_{\mathrm{avoid}}$ of length at most $m/8 < m$, contradicting maximality of $K$. Thus $|K| = 8m|J|$, so some $i' \in J$ receives at least $8m$ paths $P_k$; extending each inside $F_{i'}$ to $v_{i'}$ gives length $\le 2m$, contradicting maximality of $I$.
+
+Hence $I = \{1, 2\}$; relabel so $\sigma(1) < \sigma(2)$. Then $V(P_{1,j})$ is disjoint from $V(P_{2,j'})$ for all $j, j' \in [8m]$, and all $16m$ sets $B_{k_{1,j}}, B_{k_{2,j'}}$ are pairwise disjoint. Each $V(P_{1,j})$ meets at most $2m + 1$ of the sets $B_{k_{2,j'}}$, and symmetrically each $V(P_{2,j'})$ meets at most $2m + 1$ of the sets $B_{k_{1,j}}$, so at most $2 \cdot 8m(2m+1) = 32m^2 + 16m < 64m^2 = |[8m]\times[8m]|$ pairs $(j, j')$ collide. Choosing a disjoint pair $(r_1, r_2)$ and trimming $P_{i, r_i} \cup H[B_{k_{i, r_i}}]$ ($i = 1, 2$) yields vertex-disjoint $(\lfloor n_H/m^2 \rfloor, 3m)$-expansions $F'_1, F'_2$ of $v_1, v_2$ in $H - A$.
+\end{proof}
+
+\begin{lemma}[Path of approximate length, cf.~\cite{LM2023}]\label{lem:conexp}
+Set $D' := \lfloor n_H / m^2 \rfloor$ and $m' := 3m$. Let $F_1, F_2 \subseteq H - W$ be vertex-disjoint $(D', m')$-expansions of $v_1, v_2$, where $|W| \le \frac{1}{10} D'\rho(D')$. For every integer $0 \le \ell \le \frac{1}{10} D'\rho(D')$, $H - W$ contains a simple $v_1$--$v_2$ path of length in $[\ell, \ell + 15m]$.
+\end{lemma}
+
+\begin{proof}
+Choose $(P_1, v_3, F_3, P_2, v_4, F_4)$ maximizing $\ell(P_1) + \ell(P_2)$ subject to: (i) $P_i$ is a $v_i$--$v_{i+2}$ path in $H - W$; (ii) $\ell(P_1) + \ell(P_2) \le \ell + 2m'$; (iii) $F_{i+2}$ is a $(D', m')$-expansion of $v_{i+2}$ in $H - W$ meeting $P_i$ only at $v_{i+2}$; and (iv) $V(P_1 \cup F_3) \cap V(P_2 \cup F_4) = \emptyset$. If $\ell(P_1) + \ell(P_2) < \ell$, then $|W \cup V(F_3 \cup F_4 \cup P_1 \cup P_2)| \le 3D' + \ell + 2m' \le \frac{4 n_H}{m^2} \le \frac{1}{100} n_H \rho(n_H)$ for large $n_H$, so Lemma~\ref{lem:egg} and leaf-trimming yield a connected set $B$ of size $D'$ and diameter $\le 2m_0 < m'$ disjoint from them. Since $|W \cup V(P_1 \cup P_2)| \le \frac{1}{5}D'\rho(D') + 2m' \le \frac{1}{2}D'\rho(D')$, Lemma~\ref{lem:connect} joins $B$ to $V(F_3 \cup F_4)$ avoiding $(W \cup V(P_1 \cup P_2)) \setminus \{v_3, v_4\}$ in length $\le m/8 < m$; truncating and extending inside $F_3$ (say) increases $\ell(P_1) + \ell(P_2)$ by at least~$1$ and at most $2m'$, contradicting maximality. Thus $\ell(P_1) + \ell(P_2) \ge \ell$. One final application of Lemma~\ref{lem:connect} joins $F_3$ to $F_4$ in length $\le m/8$, and extending inside $F_3$ and $F_4$ gives a $v_1$--$v_2$ path in $H - W$ of length in $[\ell, \ell + 4m' + m] \subseteq [\ell, \ell + 15m]$.
+\end{proof}
+
+\begin{lemma}[Scale-dependent pigeonhole expansion]\label{lem:pigeonhole}
+Let $U \subseteq V(H)$ satisfy $|U| \le 4D$, let $D_{\mathrm{t}} \in [D, D_1]$, and set $\ell_1 := \lceil \frac{10}{\alpha_{\mathrm{loc}}}\log_2 D_{\mathrm{t}} \rceil \le \ell_0$ and $r_{\mathrm{p}} := \lceil \frac{16}{\alpha_{\mathrm{loc}}} D \rceil + 1$. Suppose $(A_i, B_i, C_i)$ ($i \in [r_{\mathrm{p}}]$) are triples of subsets of $V(H) \setminus U$ such that for every $i \in [r_{\mathrm{p}}]$:
+\begin{enumerate}
+  \item $A_i \cap (B_i \cup C_i) = \emptyset$, $|A_i| \ge \max\bigl(k/2,\; \frac{100}{\alpha_{\mathrm{loc}}^2}\bigr)$, and $|B_i| \le \frac{\alpha_{\mathrm{loc}}}{4}|A_i|$;
+  \item $|B^\ell_{H-U-B_i}(A_i) \cap C_i| \le 4\ell$ for all $\ell \ge 1$ ($4$-limited contact);
+  \item the balls $B^{\ell_1}_{H-U-B_i-C_i}(A_i)$ ($i \in [r_{\mathrm{p}}]$) are pairwise disjoint.
+\end{enumerate}
+Then there exists $i \in [r_{\mathrm{p}}]$ with $|B^{\ell_1}_{H-U-B_i-C_i}(A_i)| \ge D_{\mathrm{t}}$.
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that $|B^{\ell_1}_{H-U-B_i-C_i}(A_i)| < D_{\mathrm{t}}$ for all $i \in [r_{\mathrm{p}}]$. Since $(1 + \frac{\alpha_{\mathrm{loc}}}{4})^{\ell_1} > D_{\mathrm{t}}$, each $i \in [r_{\mathrm{p}}]$ has a smallest $\ell_i \in \{0, \dots, \ell_1 - 1\}$ such that $V_i := B^{\ell_i}_{H-U-B_i-C_i}(A_i)$ satisfies $|N_{H-U-B_i-C_i}(V_i)| < \frac{\alpha_{\mathrm{loc}}}{4}|V_i|$. By minimality of $\ell_i$, $|V_i| \ge (1 + \frac{\alpha_{\mathrm{loc}}}{4})^{\ell_i}|A_i|$. By Bernoulli's inequality and $|A_i| \ge \frac{100}{\alpha_{\mathrm{loc}}^2}$ ($\alpha_{\mathrm{loc}} < 1$),
+\[
+|N_{H-U-B_i}(V_i) \cap C_i| \le 4(\ell_i + 1) \le \frac{25}{\alpha_{\mathrm{loc}}} + \frac{25}{4}\ell_i \le \frac{\alpha_{\mathrm{loc}}}{4}|A_i|\Bigl(1 + \frac{\alpha_{\mathrm{loc}}}{4}\Bigr)^{\ell_i} \le \frac{\alpha_{\mathrm{loc}}}{4}|V_i|.
+\]
+Adding $|B_i| \le \frac{\alpha_{\mathrm{loc}}}{4}|A_i| \le \frac{\alpha_{\mathrm{loc}}}{4}|V_i|$ gives $|N_{H-U}(V_i)| < \frac{3\alpha_{\mathrm{loc}}}{4}|V_i|$ for every $i \in [r_{\mathrm{p}}]$. Let $V^* := \bigcup_{i=1}^{r_{\mathrm{p}}} V_i$. Since $V_1, \dots, V_{r_{\mathrm{p}}}$ are pairwise disjoint and $|V_i| < D_{\mathrm{t}} \le D_1$, we have $k/2 \le r_{\mathrm{p}} \le |V^*| \le r_{\mathrm{p}} D_1 \le D_1^3 \le n_H/2$ (for large $n_H$). Because $\rho$ is decreasing, $\rho(|V^*|) \ge \rho(D_1^3) = \alpha_{\mathrm{loc}}$. By $(\varepsilon, k)$-expansion of $H$,
+\[
+\alpha_{\mathrm{loc}} |V^*| \le \rho(|V^*|)|V^*| \le |N_H(V^*)| \le |U| + \sum_{i=1}^{r_{\mathrm{p}}} |N_{H-U}(V_i)| < |U| + \frac{3\alpha_{\mathrm{loc}}}{4}|V^*|,
+\]
+so $|V^*| < \frac{4}{\alpha_{\mathrm{loc}}}|U| \le \frac{16}{\alpha_{\mathrm{loc}}} D < r_{\mathrm{p}} \le |V^*|$, a contradiction.
+\end{proof}
+
+\section{Degree-3-Preserving Adjuster Packing and Proof of Theorem~\texorpdfstring{\ref{thm:main}}{1}}\label{sec:proof}
+
+Set $r_{\mathrm{pack}} := \frac{k}{2} + \lceil \frac{10}{\rho(s_0)}\log_2 s_0 \rceil = O((\log\log\log n_H)^3)$, $r_0 := \frac{k}{2} + \lceil \frac{10}{\rho(D)}\log_2 D \rceil = O((\log \log n_H)^3)$, $k_{\max} := \lceil \log_{4/3}(3\log_2 n_H) \rceil = O(\log \log n_H)$, and $R_{\mathrm{pack}} := (k_{\max} + 2)(r_{\mathrm{pack}} + 2) = O((\log \log n_H)(\log\log\log n_H)^3)$. Choose the absolute constant $C_0$ large enough that for all sufficiently large $n_H$,
+\[
+C_0 (\log_2\log_2 n_H)(\log_2\log_2\log_2 n_H)^3 > \max\bigl(4 k_{\max}(2 r_{\mathrm{pack}} + 2),\; 10 r_{\mathrm{pack}} + 12\bigr),
+\qquad
+C_0 (\log_2 \log_2 n_H)^3 > 10 r_0 + 12.
+\]
+Since $n_H \le n$, the girth hypothesis implies $\girth(H) > 4 k_{\max}(2 r_{\mathrm{pack}} + 2)$ (and $\girth(H) > 10 r_0 + 12$ whenever $G$ is non-bipartite). Write $V_2(H) := \{v \in V(H) : d_H(v) = 2\}$ and $V_3(H) := \{v \in V(H) : d_H(v) = 3\}$.
+
+\begin{lemma}[Degree-$3$-preserving adjuster packing in $H$]\label{lem:pack}
+Set $M := 3 r_{\mathrm{p}} + 4D$, where $r_{\mathrm{p}} = \lceil \frac{16}{\alpha_{\mathrm{loc}}} D \rceil + 1$. For large $n_H$:
+\begin{enumerate}
+  \item If $H$ is non-bipartite, then $H$ contains a $(D, r_0, m/4)$-adjuster $\mathcal{A}_0 = (x_0, F_{0,1}, y_0, F_{0,2}, \bar{A}_0)$ with length set $\{\ell_a, \ell_b\}$, where $\ell_b - \ell_a$ is odd and at most $m/4$.
+  \item Setting $W_0 := B_H^{4\ell_0}(V(\mathcal{A}_0))$ if $H$ is non-bipartite (and $W_0 := \emptyset$ if $H$ is bipartite), $H - W_0$ contains $M$ simple $(s_0, r_{\mathrm{pack}}, 3\log_2 n_H)$-adjusters $\mathcal{A}_1, \dots, \mathcal{A}_M$ of a common step $s \in \{1, 2\}$ (note $3\log_2 n_H \le m/4$) such that $\dist_H(V(\mathcal{A}_i), V(\mathcal{A}_j)) \ge 4\ell_0 + 1$ for all $i \ne j$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We first record a tree-growth claim. For $S \in \{s_0, D\}$ with corresponding radius $r(S) \in \{r_{\mathrm{pack}}, r_0\}$, suppose $C \subseteq H$ is a cycle of length $g_C \ge \girth(H) > 4 r(S) + 6$ having no external path of length at most $2 r(S) + 3$ between distinct vertices of $C$, and let $v \in V(C) \cap V_3(H)$ have unique neighbor $f(v) \notin V(C)$. Write $T_v(t) := B^t_{H - V(C)}(f(v))$ for $0 \le t \le r(S) - 1$. Because $C$ has no external path of length $\le 2 r(S) + 3$ and $\girth(H) > 2 r(S) + 1$, $T_v(r(S) - 1)$ is a tree in $H - V(C)$ with $N_H(T_v(r(S) - 1)) \cap V(C) = \{v\}$, and $T_v(r(S) - 1) \cap T_w(r(S) - 1) = \emptyset$ for distinct $v, w \in V(C) \cap V_3(H)$. Moreover, for every $0 \le t < k/2$, $T_v(t + 1)$ strictly contains $T_v(t)$: otherwise $T_v(t)$ would be a tree in $H - V(C)$ attached to $H - T_v(t)$ only by the single edge $f(v)v$, forcing either $d_H(f(v)) = 1$ or a leaf $u \ne f(v)$ with $d_H(u) = 1$, contradicting $\delta(H) \ge 2$. Hence $|T_v(k/2)| \ge k/2$. For every $k/2 \le t < r(S) - 1$ with $|T_v(t)| < S$, $(\varepsilon, k)$-expansion and $\frac{k}{2}\rho(k/2) \ge 10$ yield
+\[
+|N_{H - V(C)}(T_v(t))| \ge |N_H(T_v(t))| - 1 \ge |T_v(t)|\rho(|T_v(t)|) - 1 \ge \frac{9}{10}\rho(S)|T_v(t)|.
+\]
+Since $r(S) - 1 - k/2 \ge \frac{10}{\rho(S)}\log_2 S - 1$ and $\log_2(1 + \frac{9}{10}\rho(S)) > 0.9\,\rho(S)$, we obtain $|T_v(r(S) - 1)| \ge S$.
+
+\emph{Part (1).} Let $C_{\mathrm{odd}}$ be a shortest odd cycle of $H$. Every vertex $u \in V(H)$ reaches size $k/2$ within $k/2$ BFS steps (as $H$ is connected and $n_H > k$), so by Lemma~\ref{lem:connect} (with $W = \emptyset$) $\diam(H) \le k + \frac{4}{\rho(n_H)}\log_2 n_H + 2$. A BFS tree from any root therefore yields an odd cycle of length $g_{\mathrm{odd}} := |V(C_{\mathrm{odd}})| \le 2\diam(H) + 1 \le m/4$. Suppose distinct $u, w \in V(C_{\mathrm{odd}})$ were joined by an external simple path $P_{uw}$ of length $L_P \le 2r_0 + 3$. Let the two arcs of $C_{\mathrm{odd}}$ between $u$ and $w$ have lengths $r_{\mathrm{odd}}$ (odd) and $r_{\mathrm{even}}$ (even) with $r_{\mathrm{odd}} + r_{\mathrm{even}} = g_{\mathrm{odd}}$. If $L_P$ is even, then $r_{\mathrm{odd}} + L_P \ge g_{\mathrm{odd}}$ by minimality of $C_{\mathrm{odd}}$, forcing $r_{\mathrm{even}} \le L_P$ and a cycle of length $r_{\mathrm{even}} + L_P \le 2L_P \le 4r_0 + 6 < \girth(H)$, contradiction; if $L_P$ is odd, then $r_{\mathrm{even}} + L_P \ge g_{\mathrm{odd}}$, forcing $r_{\mathrm{odd}} \le L_P$ and the same contradiction. Thus $C_{\mathrm{odd}}$ requires no shortcutting.
+
+Every vertex of $V(C_{\mathrm{odd}}) \cap V_2(H)$ has both neighbors on $C_{\mathrm{odd}}$, so $|N_H(V(C_{\mathrm{odd}}))| \le |V(C_{\mathrm{odd}}) \cap V_3(H)|$. Since $g_{\mathrm{odd}} \ge \girth(H) > k/2$, expansion gives $|V(C_{\mathrm{odd}}) \cap V_3(H)| \ge \frac{k}{2}\rho(k/2) \ge 10 \ge 2$. Pick any two distinct $x_0, y_0 \in V(C_{\mathrm{odd}}) \cap V_3(H)$. Their two arcs along $C_{\mathrm{odd}}$ have lengths $\ell_a < \ell_b$ with $\ell_a + \ell_b = g_{\mathrm{odd}}$ odd, so $\ell_b - \ell_a$ is odd and at most $g_{\mathrm{odd}} \le m/4$. Trimming $T_{x_0}(r_0 - 1) \cup \{x_0\}$ and $T_{y_0}(r_0 - 1) \cup \{y_0\}$ (from the tree-growth claim with $S = D$) to size~$D$ gives $\mathcal{A}_0$ with $\bar{A}_0 = V(C_{\mathrm{odd}}) \setminus \{x_0, y_0\}$.
+
+\emph{Part (2).} We pack $2M$ simple $(s_0, r_{\mathrm{pack}}, 3\log_2 n_H)$-adjusters $\mathcal{B}_1, \dots, \mathcal{B}_{2M}$ in $H - W_0$ at pairwise distance at least $4\ell_0 + 1$, each of step $s_t \in \{1, 2\}$; by pigeonhole, at least $M$ share a common step $s \in \{1, 2\}$.
+
+Suppose $\mathcal{B}_1, \dots, \mathcal{B}_t$ ($t < 2M$) have been packed, and set $W := W_0 \cup \bigcup_{i=1}^t B_H^{4\ell_0}(V(\mathcal{B}_i))$. Since $\Delta(H) \le 3$, $|W| \le (\log n_H)^{O(1)} \cdot 3 \cdot 2^{4\ell_0} = \exp(O((\log \log n_H)^3))$, and
+\[
+|B_H^{R_{\mathrm{pack}}}(W)| \le |W| \cdot 3 \cdot 2^{R_{\mathrm{pack}}} = \exp\Bigl(O\bigl((\log \log n_H)^3\bigr)\Bigr) = n_H^{o(1)} \le 0.001\, n_H
+\]
+for large $n_H$. Because $d(H) \ge 2.97$ and $\Delta(H) \le 3$, we have $3 n_H - |V_2(H)| = d(H) n_H \ge 2.97 n_H$, so $|V_2(H)| \le 0.03 n_H$. Deleting $V_2(H)$ removes at most $2|V_2(H)| \le 0.06 n_H$ edges and deleting $B_H^{R_{\mathrm{pack}}}(W)$ removes at most $3|B_H^{R_{\mathrm{pack}}}(W)| \le 0.003 n_H$ edges, leaving $H'' := H - V_2(H) - B_H^{R_{\mathrm{pack}}}(W)$ with $e(H'') \ge 1.422 n_H$ and $d(H'') \ge 2.844$. Peeling vertices of degree at most~$1$ from $H''$ gives a nonempty subgraph $H''' \subseteq H''$ with $\delta(H''') \ge 2$ and $d(H''') \ge 2.844$. By~\cite[Theorem~1]{AHL2002}, $H'''$ contains a cycle $C_0$ of length $g_0 \le 1 + \frac{2}{\log_2(1.844)}\log_2 n_H \le 3\log_2 n_H$ with $V(C_0) \cap V_2(H) = \emptyset$ and $\dist_H(V(C_0), W) > R_{\mathrm{pack}}$.
+
+Iterate for $j = 0, 1, \dots$: given a cycle $C_j$ of length $g_j \le (\frac{3}{4})^j g_0$ with $\dist_H(V(C_j), W) > R_{\mathrm{pack}} - j(r_{\mathrm{pack}} + 2)$ and $|V(C_j) \cap V_2(H)| \le j(2 r_{\mathrm{pack}} + 2)$, if distinct $u, w \in V(C_j)$ are joined by an external simple path $P_{uw}$ in $H$ of length $L_P \le 2 r_{\mathrm{pack}} + 3$, let $C_{j+1}$ be $P_{uw}$ plus the shorter arc of $C_j$ between $u$ and $w$. Since $g_j \ge \girth(H) > 10 r_{\mathrm{pack}} + 12$, we have $2 r_{\mathrm{pack}} + 3 < \frac{1}{4}g_j$, so $g_{j+1} \le \lfloor g_j/2 \rfloor + (2 r_{\mathrm{pack}} + 3) < \frac{3}{4}g_j$, $\dist_H(V(C_{j+1}), W) > R_{\mathrm{pack}} - (j+1)(r_{\mathrm{pack}} + 2)$, and $|V(C_{j+1}) \cap V_2(H)| \le (j+1)(2 r_{\mathrm{pack}} + 2)$. Because $(\frac{3}{4})^{k_{\max}} g_0 < 1 < \girth(H)$, the loop stops at some $j \le k_{\max}$ with a cycle $C^* = C_j$ of length $g^* \le 3\log_2 n_H$, at distance $> 2(r_{\mathrm{pack}} + 2)$ from $W$, having no external path of length $\le 2 r_{\mathrm{pack}} + 3$ in $H$, and satisfying
+\[
+|V(C^*) \cap V_2(H)| \le k_{\max}(2 r_{\mathrm{pack}} + 2) < \frac{1}{4}\girth(H) \le \frac{1}{4} g^*.
+\]
+Among the $g^*$ pairs $(v_i, v_{i + \lfloor(g^*-1)/2\rfloor})$ around $C^*$, each vertex of $V(C^*) \cap V_2(H)$ belongs to at most two pairs, so strictly more than $\frac{1}{2}g^* \ge 1$ pairs $(x, y)$ satisfy $x, y \in V_3(H)$. By the tree-growth claim with $S = s_0$, $T_x(r_{\mathrm{pack}} - 1)$ and $T_y(r_{\mathrm{pack}} - 1)$ are disjoint trees of size at least $s_0$ in $H - V(C^*) - W$. Trimming $T_x(r_{\mathrm{pack}} - 1) \cup \{x\}$ and $T_y(r_{\mathrm{pack}} - 1) \cup \{y\}$ to size $s_0$ produces a simple $(s_0, r_{\mathrm{pack}}, 3\log_2 n_H)$-adjuster $\mathcal{B}_{t+1}$ in $H - W$ of step $s_{t+1} \in \{1, 2\}$ and core size $g^* - 2 \le 3\log_2 n_H$. Repeating $2M$ times completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For $n \ge n_0$, we have $\girth(G) \ge 60$, so Lemma~\ref{lem:extract} yields a connected $(\varepsilon, k)$-expander $H \subseteq G$ on $n_H \ge 2^{0.48 \girth(G)}$ vertices (large for $n \ge n_0$). Let $\mathcal{A}_1, \dots, \mathcal{A}_M$ (of common step $s \in \{1, 2\}$), and $\mathcal{A}_0$ (if $H$ is non-bipartite), be the packed adjusters from Lemma~\ref{lem:pack}. Note that $r_{\mathrm{pack}} \le r_0 \le m/8$ for large $n_H$.
+
+\emph{Step 1: Robust simple adjuster of step $s$ in $H - U$ for any $|U| \le 4D$.}
+Let $U \subseteq V(H)$ satisfy $|U| \le 4D$. Since $M = 3r_{\mathrm{p}} + 4D$, at most $4D$ of $\mathcal{A}_1, \dots, \mathcal{A}_M$ meet $U$, leaving $\mathbf{A}_1$ of size at least $3r_{\mathrm{p}} \ge 2r_{\mathrm{p}}$ disjoint from $U$. Set $W_Z := U \cup \bigcup_{\mathcal{A} \in \mathbf{A}_1} B_H^{2\ell_0}(V(\mathcal{A}))$. Since $\Delta(H) \le 3$, $|W_Z| = \exp(O((\log \log n_H)^3)) = n_H^{o(1)} \le \frac{1}{100} n_H \rho(n_H)$ for large $n_H$. By Lemma~\ref{lem:egg} and leaf-trimming, $H - W_Z$ contains a connected set $Z$ of size $D_1 = 10 m^2 D$ and diameter at most $2m_0 \le m/8$ at distance at least $2\ell_0$ from every $\mathcal{A} \in \mathbf{A}_1$.
+
+Suppose for contradiction that $H - U$ contains no simple $(D, m/2, 3\log_2 n_H)$-adjuster of step $s$. Let $\mathbf{A}_2 \subseteq \mathbf{A}_1$ be those $\mathcal{A} = (v_1, F_1, v_2, F_2, \bar{A})$ with no path of length $\le m/4$ from $V(F_1 \cup F_2)$ to $Z$ in $H - U - \bar{A}$.
+\begin{itemize}
+  \item If $|\mathbf{A}_1 \setminus \mathbf{A}_2| \ge r_{\mathrm{p}}$, pick $r_{\mathrm{p}}$ distinct $\mathcal{A}_i = (v_{i,1}, F_{i,1}, v_{i,2}, F_{i,2}, \bar{A}_i) \in \mathbf{A}_1 \setminus \mathbf{A}_2$. Each has a shortest path $P_i$ of length $\le m/4$ from $V(F_{i,1} \cup F_{i,2})$ to $Z$ in $H - U - \bar{A}_i$; relabeling if needed, $P_i$ starts in $V(F_{i,1})$ and avoids $V(F_{i,2})$. Extend $P_i$ inside $F_{i,1}$ by a path $Q_i$ of length $\le r_0 \le m/8$ to $v_{i,1}$. Apply Lemma~\ref{lem:pigeonhole} with $D_{\mathrm{t}} = D$ ($\ell_1 \le \ell_0$) to $A_i = V(F_{i,2})$, $B_i = \bar{A}_i \cup V(Q_i)$, $C_i = V(P_i)$: we have $A_i \cap (B_i \cup C_i) = \emptyset$, $|A_i| = s_0 \ge \max(k/2, \frac{100}{\alpha_{\mathrm{loc}}^2})$, $|B_i| \le m/4 + r_0 + 1 \le \frac{\alpha_{\mathrm{loc}}}{4} s_0$, $2$-limited (hence $4$-limited) contact since $P_i$ is shortest from $V(F_{i,1} \cup F_{i,2})$ to $Z$, and pairwise disjointness of the $\ell_1$-balls (as $\dist_H(V(\mathcal{A}_i), V(\mathcal{A}_j)) \ge 4\ell_0 + 1$). Thus some $j \in [r_{\mathrm{p}}]$ satisfies $|B^{\ell_1}_{H-U-B_j-C_j}(V(F_{j,2}))| \ge D$. Trimming this ball (disjoint from $Z$ since $\ell_1 \le \ell_0$ and $\dist_H(Z, V(\mathcal{A}_j)) \ge 2\ell_0$) gives a $(D, r_0 + \ell_1)$-expansion $F'_{j,2}$ of $v_{j,2}$ ($r_0 + \ell_1 \le m/2$), and trimming $Q_j \cup P_j \cup H[Z]$ gives a $(D, m/2)$-expansion $F'_{j,1}$ of $v_{j,1}$ (radius $\le r_0 + m/4 + m/8 \le m/2$), yielding a simple $(D, m/2, 3\log_2 n_H)$-adjuster in $H - U$, contradiction.
+  \item Hence $|\mathbf{A}_2| \ge |\mathbf{A}_1| - r_{\mathrm{p}} \ge r_{\mathrm{p}}$. Applying Lemma~\ref{lem:pigeonhole} with $D_{\mathrm{t}} = D_1$ ($\ell_1 = \ell_0$) to $r_{\mathrm{p}}$ adjusters in $\mathbf{A}_2$ with $A_i = V(F_{i,1} \cup F_{i,2})$, $B_i = \bar{A}_i$, $C_i = \emptyset$ (so $A_i \cap (B_i \cup C_i) = \emptyset$) gives $j \in [r_{\mathrm{p}}]$ with $|B^{\ell_0}_{H-U-\bar{A}_j}(A_j)| \ge D_1$. Since $|U \cup \bar{A}_j| \le 4D + m/4 \le \frac{1}{2} D_1 \rho(D_1)$, Lemma~\ref{lem:connect} joins this ball to $Z$ in $H - U - \bar{A}_j$ by a path of length $\le m/8$, giving a path of length $\le \ell_0 + m/8 \le m/4$ from $V(F_{j,1} \cup F_{j,2})$ to $Z$, contradicting $\mathcal{A}_j \in \mathbf{A}_2$.
+\end{itemize}
+Thus $H - U$ contains a simple $(D, m/2, 3\log_2 n_H)$-adjuster of step $s$.
+
+\emph{Step 2: Chaining into a full adjuster $\mathcal{A}$.}
+We construct by induction on $j = 0, 1, \dots, 16m$ a $(D, m/2, 4m(j+1))$-adjuster $\mathcal{B}^{(j)} = (v_1^{(j)}, F_1^{(j)}, v_2^{(j)}, F_2^{(j)}, A^{(j)})$ with length set $\mathcal{L}_j$ of the form
+\[
+\mathcal{L}_j =
+\begin{cases}
+\{b_j + \delta_0 + s t : \delta_0 \in \{0, 2t_0 + 1\},\; t \in \{0, 1, \dots, j\}\} & \text{if } H \text{ is non-bipartite and } s = 2,\\
+\{b_j + s t : t \in \{0, 1, \dots, j + 1\}\} & \text{otherwise},
+\end{cases}
+\]
+where $b_j \in \mathbb{N}$ satisfies $b_j \le |A^{(j)}| + 1$ and $2t_0 + 1 := \ell_b - \ell_a \le m/4$ is odd. For $j = 0$, take $\mathcal{B}^{(0)} := \mathcal{A}_0$ (if $H$ is non-bipartite and $s = 2$) or a simple $(D, m/2, 3\log_2 n_H)$-adjuster of step $s$ from Step~1 with $U = \emptyset$ (otherwise); in both cases $|A^{(0)}| \le m/4 \le 4m$ and $b_0 \le |A^{(0)}| + 1$.
+
+For $1 \le j \le 16m$, given $\mathcal{B}^{(j-1)} = (v_1, F_1, v_2, F_2, A_1)$ with $|A_1| \le 4mj$, set $U' := A_1 \cup V(F_1) \cup V(F_2)$; then $|U'| \le 64m^2 + 2D \le 3D \le 4D$. Step~1 yields a simple $(D, m/2, 3\log_2 n_H)$-adjuster $(v_3, F_3, v_4, F_4, A_2)$ of step $s$ in $H - U'$ with length set $\{\ell', \ell' + s\}$. Since $|A_1 \cup A_2| \le 64m^2 + m/4 \le \frac{1}{2}D\rho(D)$ and $A_1 \cup A_2$ is disjoint from $V(F_1 \cup F_2 \cup F_3 \cup F_4)$, Lemma~\ref{lem:connect} gives a path $P$ of length $\le m/8$ from $V(F_1 \cup F_2)$ to $V(F_3 \cup F_4)$ in $H - (A_1 \cup A_2)$. By definition of an $X$--$Y$ path, $P$ meets $V(F_1 \cup F_2)$ only at its start vertex and $V(F_3 \cup F_4)$ only at its end vertex; relabeling if needed, $P$ runs from $V(F_1)$ to $V(F_3)$ and avoids $V(F_2) \cup V(F_4) \cup A_1 \cup A_2$. Extending $P$ inside $F_1$ and $F_3$ gives a simple $v_1$--$v_3$ path $Q$ of length $\ell(Q) \le m/2 + m/8 + m/2 < 2m$ disjoint from $V(F_2) \cup V(F_4) \cup A_1 \cup A_2$. Set $\mathcal{B}^{(j)} := (v_2, F_2, v_4, F_4, A_1 \cup A_2 \cup V(Q))$. Pairwise disjointness is preserved, $|A^{(j)}| \le 4mj + 3\log_2 n_H + (2m + 1) \le 4m(j + 1)$, and concatenating any $v_2$--$v_1$ path in $H[A_1 \cup \{v_1, v_2\}]$ of length $a \in \mathcal{L}_{j-1}$ with $Q$ and any $v_3$--$v_4$ path in $H[A_2 \cup \{v_3, v_4\}]$ of length $b \in \{\ell', \ell' + s\}$ yields a simple $v_2$--$v_4$ path in $H[A^{(j)} \cup \{v_2, v_4\}]$ of length $a + \ell(Q) + b$. Hence $\mathcal{L}_j$ has the claimed form with $b_j := b_{j-1} + \ell(Q) + \ell' \le |A^{(j)}| + 1$.
+
+After $16m$ steps, $\mathcal{A} := \mathcal{B}^{(16m)} = (v_1, F_1, v_2, F_2, A)$ is a $(D, m/2, 68m^2)$-adjuster (as $4m(16m + 1) \le 68m^2 \le \frac{1}{10}D\rho(D)$) with base length $\ell(\mathcal{A}) := b_{16m} \le 68m^2 + 1$:
+\begin{itemize}
+  \item If $H$ is non-bipartite and $s = 1$: $\mathcal{L}_{16m}$ contains every integer in $[\ell(\mathcal{A}), \ell(\mathcal{A}) + 16m]$.
+  \item If $H$ is non-bipartite and $s = 2$: $\mathcal{L}_{16m}$ contains $\ell(\mathcal{A}) + 2t$ and $\ell(\mathcal{A}) + (2t_0 + 1) + 2t$ for all $0 \le t \le 16m$ (with $2t_0 + 1 \le m/4$), hence every integer in $[\ell(\mathcal{A}) + m, \ell(\mathcal{A}) + 32m]$ (an interval of length $31m > 15m$).
+  \item If $H$ is bipartite ($s = 2$): $\mathcal{L}_{16m}$ contains $\ell(\mathcal{A}) + 2t$ for every $t \in \{0, 1, \dots, 16m\}$.
+\end{itemize}
+
+\emph{Step 3: Direct cycle closing.}
+By Lemma~\ref{lem:enlarge}, $H - A$ contains vertex-disjoint $(\lfloor n_H/m^2 \rfloor, 3m)$-expansions $F'_1, F'_2$ of $v_1, v_2$. Write $\ell_{\mathrm{base}} := \ell(\mathcal{A}) + m$ if $H$ is non-bipartite with $s = 2$, and $\ell_{\mathrm{base}} := \ell(\mathcal{A})$ otherwise. For any integer $\ell \in [68m^2 + 17m, \frac{1}{10}\lfloor n_H/m^2 \rfloor \rho(\lfloor n_H/m^2 \rfloor)]$ (restricted to even $\ell$ if $H$ is bipartite), set $\bar{\ell} := \ell - \ell_{\mathrm{base}} - 15m \ge 0$. By Lemma~\ref{lem:conexp}, $H - A$ contains a simple $v_1$--$v_2$ path $Q$ with $\bar{\ell} \le \ell(Q) \le \bar{\ell} + 15m$, so $0 \le \ell - \ell(Q) - \ell_{\mathrm{base}} \le 15m$. If $H$ is non-bipartite, Step~2 supplies a $v_1$--$v_2$ path $R$ in $H[A \cup \{v_1, v_2\}]$ of exact length $\ell - \ell(Q)$. If $H$ is bipartite, $Q$ and every $v_1$--$v_2$ path in $H[A \cup \{v_1, v_2\}]$ share the same parity, so $\ell - \ell(Q) - \ell_{\mathrm{base}} \in [0, 15m]$ is even and realized by $R$. Thus $Q \cup R$ is a simple cycle in $H \subseteq G$ of exact length $\ell$. Because $m = \Theta(\log^3 n_H)$ and $\rho(n_H) = \Theta(\log^{-2} n_H)$, the interval is $[C\log^6 n_H, c n_H / \log^8 n_H]$, which contains $\Omega(\log n_H) = \Omega(\girth(G))$ powers of~$2$.
+\end{proof}
+
+\begin{remark}[Relation to Liu--Montgomery~\cite{LM2023} and why Lemma~\ref{lem:pigeonhole} simplifies]
+Table~\ref{tab:lm-map} records the correspondence between the lemmas here and those in~\cite{LM2023} (\texttt{arXiv:2010.15802}). The $(1-\delta)$-loss Koml\'{o}s--Szemer\'{e}di extraction in Lemma~\ref{lem:extract} follows the potential-function method of~\cite{KS1996} (cf.~\cite[Theorem~3.2]{Mont2026} for large $d \ge d_0$); we prove it directly here down to $d(G) = 3$ with $\delta(H) \ge 2$ and connectedness.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Correspondence between Note~6 and Liu--Montgomery~\cite{LM2023}.}\label{tab:lm-map}
+\begin{tabular}{@{}llp{7.8cm}@{}}
+\toprule
+Note~6 & Liu--Montgomery~\cite{LM2023} & Role and main difference \\
+\midrule
+Lemma~\ref{lem:extract} & Thm.~2.2 / Cor.~2.5 & $(1-\delta)$-loss KS extraction at $d = 3$, $\delta(H) \ge 2$, no bipartization \\
+Lemma~\ref{lem:pack} (tree claim) & Lemma~3.2 & Tree growth to size $D$ via $\delta(H) \ge 2$ and high girth \\
+Lemma~\ref{lem:connect} & Lemma~3.4 & Short connection directly from $\rho$-expansion \\
+Lemma~\ref{lem:egg} & Lemma~3.12 & Linear-size ball via $12$-part averaging and $4^r$ budget \\
+Lemma~\ref{lem:enlarge} & Lemma~3.13 & Enlarging $2$ expansions using $16m$ target balls ($32m^2 + 16m < 64m^2$) \\
+Lemma~\ref{lem:conexp} & Lemma~3.14, Cor.~3.15 & Approximate-length path ($15m$ slack for $m' = 3m$) \\
+Lemma~\ref{lem:pigeonhole} & Lemmas~3.5, 3.7 & Polylogarithmic-scale pigeonhole ($r_{\mathrm{p}}$ sets vs.\ $n^{1/8}$) \\
+Lemma~\ref{lem:pack} & Claims~4.4--4.6 & High-girth shortcutting + $(\varepsilon, k)$-trees replace large $\delta$ \\
+Theorem~\ref{thm:main}, Step~2 & Lemma~4.7 & Adjuster chaining + odd-cycle parity adjuster $\mathcal{A}_0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A plausible reason Lemma~\ref{lem:pigeonhole} is much shorter than~\cite[Lemmas~3.5 and~3.7]{LM2023} is the scale of the avoided sets and target sizes. In our setting, both $|U| \le 4D$ and $D_{\mathrm{t}} \le D_1$ remain polylogarithmic in $n_H$, so taking $r_{\mathrm{p}} = \lceil 16D/\alpha_{\mathrm{loc}}\rceil + 1$ keeps the entire union $|V^*| \le r_{\mathrm{p}} D_1 \le D_1^3$ at polylogarithmic scale, where $\rho(|V^*|) \ge \rho(D_1^3) = \alpha_{\mathrm{loc}} = \Theta((\log\log n_H)^{-2})$. In~\cite{LM2023}, by contrast, the avoided set can have size $\exp((\log\log n)^2)$ while individual sets start at size $\varepsilon_2 d$, so a single-scale union bound does not suffice. In addition, bounded degree $\Delta(H) \le 3$ keeps the $4\ell_0$-ball isolation buffer of Lemma~\ref{lem:pack} at $\exp(O((\log\log n_H)^3)) = n_H^{o(1)}$.
+\end{remark}
+
+\begin{remark}[Remaining walls toward the full Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture]
+Theorem~\ref{thm:main} resolves the cubic case of the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture for sufficiently large $n$ above girth $C_0 (\log_2 \log_2 n)^3$ without any expansion hypothesis. Two walls remain for the full conjecture: (i) short-girth ($3 \le g \le C_0 (\log_2 \log_2 n)^3$) $2$-edge-connected cubic graphs, where packing adjusters whose expansions satisfy $|F_i| \ge \frac{10}{\alpha_{\mathrm{loc}}}(|\bar{A}| + \operatorname{radius}(F_i))$ requires a short-girth replacement for Lemma~\ref{lem:pack}; and (ii) non-cubic $3$-core-critical graphs with $3 < d(G) < d_0$ and $\Delta(G) \ge 4$, where $d(H) \ge 2.97$ no longer forces $|V_2(H)| \le 0.03 n_H$.
+\end{remark}
+
+\begin{thebibliography}{10}
+
+\bibitem{AHL2002}
+N.~Alon, S.~Hoory, and N.~Linial, \emph{The Moore bound for irregular graphs}, Graphs Combin.\ \textbf{18} (2002), 53--57.
+
+\bibitem{DucoffeDumitru2026}
+G.~Ducoffe and B.~Dumitru, \emph{Towards a more structured search for Erd\H{o}s--Gy\'{a}rf\'{a}s counter-examples}, preprint, \texttt{arXiv:2609.28594v1} (2026).
+
+\bibitem{Erdos1997}
+P.~Erd\H{o}s, \emph{Some old and new problems in various branches of combinatorics}, Discrete Math.\ \textbf{165--166} (1997), 227--231.
+
+\bibitem{HK2013}
+C.~C.~Heckman and R.~Krakovski, \emph{Erd\H{o}s--Gy\'{a}rf\'{a}s conjecture for cubic planar graphs}, Electron.\ J.\ Combin.\ \textbf{20} (2013), \#P7.
+
+\bibitem{Hegde2024}
+A.~S.~Hegde, R.~B.~Sandeep, and P.~Shashank, \emph{Erd\H{o}s--Gy\'{a}rf\'{a}s conjecture on graphs without long induced paths}, preprint, \texttt{arXiv:2410.22842} (2024).
+
+\bibitem{KS1996}
+J.~Koml\'{o}s and E.~Szemer\'{e}di, \emph{Topological cliques in graphs II}, Combin.\ Probab.\ Comput.\ \textbf{5} (1996), 79--90.
+
+\bibitem{LM2023}
+H.~Liu and R.~Montgomery, \emph{A solution to Erd\H{o}s and Hajnal's odd cycle problem}, J.\ Amer.\ Math.\ Soc.\ \textbf{36} (2023), 1191--1234 (\texttt{arXiv:2010.15802}).
+
+\bibitem{Mont2026}
+R.~Montgomery, \emph{Recent progress in graph theory using expansion}, preprint, \texttt{arXiv:2607.26049} (2026).
+
+\end{thebibliography}
+
+\end{document}

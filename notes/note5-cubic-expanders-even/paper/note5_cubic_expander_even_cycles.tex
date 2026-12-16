@@ -1,0 +1,261 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\.\do\-\do\:\do\/}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\girth}{\operatorname{girth}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\diam}{\operatorname{diam}}
+
+\title[Exact Even Cycle Lengths in Cubic Expanders]{Exact Even Cycle Lengths and Power-of-2 Cycles in High-Girth Cubic Expanders}
+
+\author{Aryan Doshi}
+
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+Liu and Montgomery (J.\ Amer.\ Math.\ Soc., 2023) solved Erd\H{o}s's 1984 problem by showing that sufficiently large average degree forces a cycle of power-of-$2$ length, whereas the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture ($\delta(G) \ge 3$) remains open. Their sublinear-expander extraction and robust-adjuster steps rely on large minimum degree $\delta \ge d_0$. Here we prove a self-contained theorem for $3$-regular expanders requiring neither vertex-transitivity nor local expansion hypotheses: for every $0 < \alpha \le 1/3$, there exist $C = C(\alpha) > 0$, $c = c(\alpha) > 0$, and $n_0 = n_0(\alpha)$ such that every $n$-vertex ($n \ge n_0$) $3$-regular $\alpha$-expander $G$ with $\girth(G) > 25 \log_2 \log_2 n$ contains a simple cycle of every even length $\ell \in [C \log^2 n, c n / \log^2 n]$ (and every integer length in that interval if $G$ is non-bipartite). In particular, $G$ contains $\Omega(\log n)$ cycles of power-of-$2$ length.
+
+The proof has two ingredients: (1) a girth-driven shortcutting and binary-tree packing lemma that packs $M = \Theta_\alpha(\log^2 n)$ simple adjusters at pairwise distance $\ge 4\ell_0 + 1$ ($\ell_0 = O_\alpha(\log \log n)$) inside a radius-$O((\log \log n)^2)$ buffer, plus one global step-$1$ adjuster from a shortest odd cycle when $G$ is non-bipartite; and (2) constant-rate $\Delta = 3$ versions of Liu and Montgomery's enlarging, lengthening, and chaining lemmas paired with a short pigeonhole expansion lemma.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+The Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture (proposed in the mid-1990s; see~\cite{Erdos1997}) asserts that every finite simple graph with minimum degree at least~$3$ contains a simple cycle of length $2^k$ ($k \ge 2$). The conjecture is proved for $3$-connected cubic planar graphs~\cite{HK2013} and $P_{13}$-free graphs~\cite{Hegde2024}, and verified computationally for all graphs on $n \le 40$ vertices, all cubic graphs on $n \le 48$, and all bipartite graphs on $n \le 66$~\cite{DucoffeDumitru2026}. For large average degree, Liu and Montgomery~\cite{LM2023} resolved Erd\H{o}s's 1984 question by proving that sufficiently large average degree forces a power-of-$2$ cycle (via cycles of every even length in a long interval inside sublinear expanders).
+
+For $3$-regular expanders, Friedman and Krivelevich~\cite{FK2021} proved that every $\alpha$-expander contains a cycle in every interval $[\ell, \ell + A]$ with $A = O(1/\alpha)$ and $\ell \in [a_1 \log n, a_2 n]$, leaving an additive window of size $O(1/\alpha)$. Martinsson and Steiner~\cite{MS2022} proved that $\alpha$-expanders contain cycles of every residue modulo $k$ whenever $\alpha > 1/(p - 1)$ (where $p$ is the smallest prime divisor of $k$), which requires $\alpha > 1/2$ for $p = 3$ and $\alpha > 1$ for $p = 2$. By Monien and Preis~\cite{MP2006}, every large $3$-regular graph has a bisection of width $w \le (1/6 + o(1))n$; since the side $S$ of size $\lfloor n/2 \rfloor$ has at most $w$ external neighbors, every large $3$-regular $\alpha$-expander satisfies $\alpha \le 2w/n \le 1/3 + o(1)$.
+
+In this note we close the additive window completely for all $3$-regular $\alpha$-expanders of girth exceeding $25 \log_2 \log_2 n$.
+
+\begin{definition}[Expanders, $(D, m)$-expansions, and $(D, m, k)$-adjusters]
+Let $G = (V, E)$ be a finite simple graph on $n$ vertices. For $S \subseteq V$, write $N_G(S) = \{v \in V \setminus S : v \text{ has a neighbor in } S\}$ and $B_G^r(S) = \{v \in V : \dist_G(v, S) \le r\}$.
+\begin{enumerate}
+  \item $G$ is an \emph{$\alpha$-expander} if $|N_G(S)| \ge \alpha |S|$ for all $S \subseteq V$ with $|S| \le \lceil n/2 \rceil$.
+  \item A connected subgraph $F \subseteq G$ is a \emph{$(D, m)$-expansion} around $v \in V(F)$ if $|V(F)| = D$ and $\dist_F(v, u) \le m$ for every $u \in V(F)$.
+  \item For $s \in \{1, 2\}$, a \emph{$(D, m, k)$-adjuster of step $s$} is a tuple $\mathcal{A} = (v_1, F_1, v_2, F_2, A)$ with $v_1, v_2 \in V(G)$, $F_1, F_2 \subseteq G$, and $A \subseteq V(G)$ such that: (i) $A$, $V(F_1)$, $V(F_2)$ are pairwise disjoint; (ii) $F_i$ is a $(D, m)$-expansion of $v_i$ ($i = 1, 2$); (iii) $|A| \le 4mk$; and (iv) there exists $\ell(\mathcal{A}) \in \mathbb{N}$ such that for every $j \in \{0, 1, \dots, k\}$, $G[A \cup \{v_1, v_2\}]$ contains a simple $v_1$--$v_2$ path of length $\ell(\mathcal{A}) + sj$. When $k = 1$, we call $\mathcal{A}$ a \emph{simple adjuster}, and write $V(\mathcal{A}) = V(F_1) \cup V(F_2) \cup A$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Exact Even Cycle Lengths in High-Girth Cubic Expanders]\label{thm:main}
+For every $0 < \alpha \le 1/3$, there exist constants $C = C(\alpha) > 0$, $c = c(\alpha) > 0$, and $n_0 = n_0(\alpha)$ such that every $n$-vertex ($n \ge n_0$) $3$-regular $\alpha$-expander $G$ with
+\[
+\girth(G) > 25 \log_2 \log_2 n
+\]
+contains a simple cycle of every even length $\ell \in [C \log^2 n, c n / \log^2 n]$ (and every integer length in that interval if $G$ is non-bipartite). In particular, $G$ contains $\Omega(\log n)$ cycles of power-of-$2$ length.
+\end{theorem}
+
+Theorem~\ref{thm:main} requires no vertex-transitivity, no local expansion $\beta > 1/2$, and no hitting-set hypothesis; it covers all sufficiently large cubic $\alpha$-expanders of girth $> 25 \log_2 \log_2 n$ (including all $\Omega(\log n)$-girth cubic expanders, Cayley or non-Cayley).
+
+\subsection*{Self-containment and AI-assistance disclosure}
+Every lemma and theorem in this note is proved completely in the text with no external proof dependencies. A companion script verifying the numerical inequalities across a grid of $\alpha \in (0, 1/3]$ is archived at \url{https://github.com/adoshi-6/cubic-expander-even-cycles}. AI assistance was used to audit the Liu--Montgomery TeX lemmas for $\delta$-independence, draft the verification script, and edit the text; every proof step and inequality was reviewed by the author.
+
+\section{Constant-Rate Expansion and Linking Lemmas at \texorpdfstring{$\Delta = 3$}{Delta = 3}}\label{sec:lemmas}
+
+Fix $0 < \alpha \le 1/3$ and $K_0 := \frac{60}{\alpha}$. Throughout, for $n \ge n_0(\alpha)$, set
+\[
+m := \Bigl\lceil \frac{4000}{\alpha} \log_2 n \Bigr\rceil,
+\qquad
+D := \Bigl\lceil \frac{1000}{\alpha} m^2 \Bigr\rceil = \Theta_\alpha(\log^2 n),
+\]
+\[
+\ell_0 := \Bigl\lceil \frac{10}{\alpha} \log_2(10 m^2 D) \Bigr\rceil = O_\alpha(\log \log n),
+\qquad
+s_0 := \max\Bigl(\Bigl\lceil \frac{100}{\alpha^2} \Bigr\rceil,\; \Bigl\lceil \frac{10}{\alpha}\bigl(K_0 \log_2 n + \tfrac{m}{8}\bigr) \Bigr\rceil\Bigr).
+\]
+Note that $2 K_0 \log_2 n = \frac{120}{\alpha}\log_2 n < m$. Any connected subgraph $F$ of size $\ge D_1$ and radius $\le r$ around $v$ trims to a $(D_1, r)$-expansion of $v$ by repeatedly deleting leaves of a BFS spanning tree of $F$ rooted at $v$; this preserves radius $\le r$ (and hence diameter $\le 2r$).
+
+All lemmas in this section hold for every $n$-vertex $\alpha$-expander $G$ ($0 < \alpha \le 1/3$, $n \ge n_0(\alpha)$) with no lower bound on minimum degree.
+
+\begin{lemma}[Deletion stability and diameter, cf.~\cite{FK2021,MS2022}]\label{lem:delete}
+Let $X \subseteq V(G)$ have $|X| \le \frac{\alpha^2}{16} n$. Then there exists $Y \subseteq V(G) \setminus X$ with $|Y| < \frac{2}{\alpha}|X|$ such that $G' := G - (X \cup Y)$ is an $(\alpha/2)$-expander on $n' = n - |X| - |Y| \ge \frac{3}{4} n$ vertices, $\diam(G') \le \frac{20}{\alpha}\log_2 n$, and $G'$ contains a cycle of length at most $\frac{40}{\alpha}\log_2 n + 1$.
+\end{lemma}
+
+\begin{proof}
+Let $Y \subseteq V(G) \setminus X$ be maximal with $|Y| \le \lceil n/2 \rceil$ and $|N_{G-X}(Y)| < \frac{\alpha}{2}|Y|$. Then $\alpha |Y| \le |N_G(Y)| \le |N_{G-X}(Y)| + |X| < \frac{\alpha}{2}|Y| + |X|$, so $|Y| < \frac{2}{\alpha}|X| \le \frac{\alpha}{8} n$. For any nonempty $U \subseteq V(G')$ with $|U| \le \lceil n'/2 \rceil \le \lceil n/2 \rceil$: if $|Y \cup U| \le \lceil n/2 \rceil$, maximality of $Y$ gives $\frac{\alpha}{2}|Y \cup U| \le |N_{G-X}(Y \cup U)| \le |N_{G-X}(Y)| + |N_{G'}(U)| < \frac{\alpha}{2}|Y| + |N_{G'}(U)|$, whence $|N_{G'}(U)| \ge \frac{\alpha}{2}|U|$; if $|Y \cup U| > \lceil n/2 \rceil$, then $|U| > \frac{n}{2} - |Y|$ and $|N_{G'}(U)| \ge \alpha |U| - |X| - |Y| > \frac{\alpha}{2}|U| + \frac{\alpha}{2}(\frac{n}{2} - |Y|) - |X| - |Y| \ge \frac{\alpha}{2}|U|$ since $|X| \le \frac{\alpha^2}{16} n$ and $|Y| < \frac{2}{\alpha}|X|$. Thus $G'$ is an $(\alpha/2)$-expander.
+
+For any $u, v \in V(G')$, balls of radius $t$ around $u$ and $v$ grow by $(1 + \alpha/2)$ until exceeding $n'/2$; since $\log_2(1 + \alpha/2) > 0.6 \alpha$ for $\alpha \le 1/3$, they intersect within $2t \le \frac{4}{\alpha}\log_2 n < \frac{20}{\alpha}\log_2 n$ steps, giving $\diam(G') \le \frac{4}{\alpha}\log_2 n$. Finally, $G'$ cannot be a tree: every tree on $n'$ vertices has a centroid whose removal leaves components of size $\le n'/2$, giving a set $S$ with $n'/3 \le |S| \le n'/2$ and $|N_{G'}(S)| = 1 < \frac{\alpha}{2}|S|$. Thus $G'$ contains a cycle, and a shortest cycle of $G'$ has length at most $2 \diam(G') + 1 \le \frac{40}{\alpha}\log_2 n + 1$.
+\end{proof}
+
+\begin{lemma}[Short connection]\label{lem:connect}
+Let $X, Y \subseteq V(G)$ have $|X|, |Y| \ge D_1$, and let $W \subseteq V(G) \setminus (X \cup Y)$ have $|W| \le \frac{\alpha}{2} D_1$. Then $G - W$ contains an $X$--$Y$ path of length at most $\frac{4}{\alpha} \log_2 n$.
+\end{lemma}
+
+\begin{proof}
+For every $t \ge 0$ with $|B^t_{G-W}(X)| \le n/2$, we have $|B^t_{G-W}(X)| \ge |X| \ge D_1$, so
+\[
+|N_{G-W}(B^t_{G-W}(X))| \ge |N_G(B^t_{G-W}(X))| - |W| \ge \alpha |B^t_{G-W}(X)| - \frac{\alpha}{2} D_1 \ge \frac{\alpha}{2} |B^t_{G-W}(X)|.
+\]
+Hence $|B^{t+1}_{G-W}(X)| \ge (1 + \frac{\alpha}{2}) |B^t_{G-W}(X)|$. Using $\log_2(1 + \frac{\alpha}{2}) \ge \frac{5\alpha}{12 \ln 2} > 0.6 \alpha$ for $\alpha \le 1/3$, after $t = \lceil \frac{\log_2(n/2)}{\log_2(1 + \alpha/2)} \rceil + 1 \le \frac{2}{\alpha} \log_2 n$ steps (for large $n$), both $|B^t_{G-W}(X)| > n/2$ and $|B^t_{G-W}(Y)| > n/2$. Thus the two balls intersect, giving an $X$--$Y$ path in $G - W$ of length at most $2t \le \frac{4}{\alpha} \log_2 n$.
+\end{proof}
+
+\begin{lemma}[Linear-size small-radius ball, cf.~\cite{LM2023}]\label{lem:egg}
+Set $\ell_{\mathrm{egg}} = \lceil 100/\alpha \rceil$ and $m_0 = \ell_{\mathrm{egg}} \lceil \log_2 n \rceil \le \frac{105}{\alpha} \log_2 n$. For every $W \subseteq V(G)$ with $|W| \le \frac{\alpha}{100} n$, $G - W$ contains a connected set $B$ with $|B| \ge n/25$ and radius at most $m_0$ from some center $v \in B$ (so any leaf-trimmed subtree of $G[B]$ containing $v$ has radius at most $m_0$ and diameter at most $2m_0 \le m/8$).
+\end{lemma}
+
+\begin{proof}
+Let $G' = G - W$. Take the largest integer $r \le \lceil \log_2 n \rceil$ for which there exists $V_r \subseteq V(G')$ with $|V_r| \le 1 + \frac{n}{10 \cdot 4^r}$ and $|B^{\ell_{\mathrm{egg}} r}_{G'}(V_r)| \ge n/25$. Such a set exists at $r = 0$ since $|V(G')| \ge n - \frac{\alpha}{100} n > n/25$. Suppose for contradiction that $|V_r| \ge 2$ (hence $r < \log_2 n$). Set $A = B^{\ell_{\mathrm{egg}} r}_{G'}(V_r)$. Since $|A| \ge n/25$, we have $|W| \le \frac{\alpha}{100} n \le \frac{\alpha}{4} |A|$, so for every $j \ge 0$ with $|B^j_{G'}(A)| \le n/2$,
+\[
+|N_{G'}(B^j_{G'}(A))| \ge \alpha |B^j_{G'}(A)| - |W| \ge \frac{3\alpha}{4} |B^j_{G'}(A)|.
+\]
+Since $(1 + \frac{3\alpha}{4})^{\ell_{\mathrm{egg}}} \ge 1 + \frac{3\alpha}{4}\ell_{\mathrm{egg}} \ge 76 > 25/2$, it follows that $|B^{\ell_{\mathrm{egg}}(r+1)}_{G'}(V_r)| = |B^{\ell_{\mathrm{egg}}}_{G'}(A)| > n/2$. Partitioning $V_r$ into $12$ parts of size at most $\lceil |V_r|/12 \rceil$, averaging gives a part $V_{r+1} \subseteq V_r$ with $|B^{\ell_{\mathrm{egg}}(r+1)}_{G'}(V_{r+1})| > \frac{n}{24} > \frac{n}{25}$ and
+\[
+|V_{r+1}| \le \lceil |V_r|/12 \rceil \le 1 + \frac{|V_r| - 1}{12} \le 1 + \frac{n}{120 \cdot 4^r} < 1 + \frac{n}{10 \cdot 4^{r+1}},
+\]
+contradicting the maximality of $r$. Therefore $|V_r| = 1$, say $V_r = \{v\}$, and $B = B^{\ell_{\mathrm{egg}} r}_{G'}(v)$ has size $\ge n/25$ and radius $\le \ell_{\mathrm{egg}} r \le m_0$ from $v$, so every leaf-trimmed subtree has diameter $\le 2m_0 \le \frac{210}{\alpha} \log_2 n < m/8$.
+\end{proof}
+
+\begin{lemma}[Enlarging two disjoint expansions, cf.~\cite{LM2023}]\label{lem:enlarge}
+Let $A \subseteq V(G)$ have $|A| \le \frac{\alpha}{10} D$, and let $F_1, F_2 \subseteq G - A$ be vertex-disjoint $(D, m)$-expansions of $v_1, v_2$. Then $G - A$ contains vertex-disjoint $(\lfloor n/m^2 \rfloor, 3m)$-expansions $F'_1, F'_2$ of $v_1, v_2$.
+\end{lemma}
+
+\begin{proof}
+Set $W_0 = A \cup V(F_1) \cup V(F_2)$ ($|W_0| \le 3D$). Applying Lemma~\ref{lem:egg} and leaf-trimming $16m$ times (at each step removing at most $3D + 16m \cdot \frac{n}{m^2} = 3D + \frac{16n}{m} \le \frac{\alpha}{100}n$ vertices for large $n$), we obtain pairwise disjoint connected sets $B_1, \dots, B_{16m} \subseteq G - W_0$, each of size $\lfloor n/m^2 \rfloor$ and diameter at most $2m_0 < m$.
+
+Take a maximal $I \subseteq \{1, 2\}$ with paths $P_{i, j}$ ($i \in I$, $j \in [8m]$) from $v_i$ to distinct $B_{k_{i,j}}$ of length at most $2m$, pairwise disjoint outside $V(F_i)$, with an ordering $\sigma$ on $I$ so that $V(P_{i, j})$ is disjoint from $V(F_{i'})$ for all $i' \notin I$ or $\sigma(i') > \sigma(i)$, and disjoint from $V(P_{i'', j'})$ for all $i'' \in I$ with $\sigma(i'') < \sigma(i)$. If $J = \{1, 2\} \setminus I \ne \emptyset$, let $W' = A \cup \bigcup_{i \in I, j \in [8m]} V(P_{i, j})$ and take a maximal $K \subseteq [16m] \setminus \{k_{i,j}\}$ with vertex-disjoint paths $P_k$ ($k \in K$) of length at most $m$ from $\bigcup_{i \in J} V(F_i)$ to $B_k$ avoiding $W'$. For any unused $B_{j'}$, the avoided set $W' \cup \bigcup_{k \in K} V(P_k)$ has size at most $\frac{\alpha}{10}D + 16m(2m + 1) \le \frac{\alpha}{2}D$ (since $D \ge \frac{1000}{\alpha}m^2$), so Lemma~\ref{lem:connect} connects $\bigcup_{i \in J} V(F_i)$ to $B_{j'}$ in length $\le m$. Thus $|K| = 8m|J|$, so some $i' \in J$ receives at least $8m$ paths $P_k$; extending each inside $F_{i'}$ to $v_{i'}$ gives length $\le 2m$, contradicting maximality of $I$.
+
+Hence $I = \{1, 2\}$; relabel so $\sigma(1) < \sigma(2)$. Then $V(P_{1, j})$ is disjoint from $V(P_{2, j'})$ for all $j, j' \in [8m]$, and all $16m$ sets $B_{k_{1, j}}$ and $B_{k_{2, j'}}$ are pairwise disjoint. A pair $(j, j') \in [8m] \times [8m]$ has $(V(P_{1, j}) \cup B_{k_{1, j}}) \cap (V(P_{2, j'}) \cup B_{k_{2, j'}}) \ne \emptyset$ only if $V(P_{1, j})$ meets $B_{k_{2, j'}}$ or $V(P_{2, j'})$ meets $B_{k_{1, j}}$. For each fixed $j$, $|V(P_{1, j})| \le 2m + 1$ meets at most $2m + 1$ of the pairwise disjoint sets $B_{k_{2, j'}}$, and symmetrically each $V(P_{2, j'})$ meets at most $2m + 1$ sets $B_{k_{1, j}}$. Thus at most $2 \cdot 8m(2m + 1) = 32m^2 + 16m < 64m^2 = |[8m] \times [8m]|$ pairs collide. Choosing a disjoint pair $(r_1, r_2)$ and trimming $P_{i, r_i} \cup G[B_{k_{i, r_i}}]$ ($i = 1, 2$) yields vertex-disjoint $(\lfloor n/m^2 \rfloor, 3m)$-expansions $F'_1, F'_2$ of $v_1, v_2$ in $G - A$.
+\end{proof}
+
+\begin{lemma}[Path of approximate length, cf.~\cite{LM2023}]\label{lem:conexp}
+Set $D' = \lfloor n/m^2 \rfloor$ and $m' = 3m$. Let $F_1, F_2 \subseteq G - W$ be vertex-disjoint $(D', m')$-expansions of $v_1, v_2$, where $|W| \le \frac{\alpha}{10} D'$. For every integer $0 \le \ell \le \frac{\alpha}{10} D'$, $G - W$ contains a simple $v_1$--$v_2$ path of length in $[\ell, \ell + 15m]$.
+\end{lemma}
+
+\begin{proof}
+Choose $(P_1, v_3, F_3, P_2, v_4, F_4)$ maximizing $\ell(P_1) + \ell(P_2)$ subject to: (i) $P_i$ is a $v_i$--$v_{i+2}$ path in $G - W$; (ii) $\ell(P_1) + \ell(P_2) \le \ell + 2m'$; (iii) $F_{i+2}$ is a $(D', m')$-expansion of $v_{i+2}$ in $G - W$ meeting $P_i$ only at $v_{i+2}$; and (iv) $V(P_1 \cup F_3) \cap V(P_2 \cup F_4) = \emptyset$. If $\ell(P_1) + \ell(P_2) < \ell$, then $|W \cup V(F_3 \cup F_4 \cup P_1 \cup P_2)| \le 3D' + \ell \le \frac{\alpha}{100} n$ (for large $n$), so Lemma~\ref{lem:egg} and leaf-trimming yield a connected set $B$ of size $D'$ and diameter $\le 2m_0 < m'$ disjoint from them. Since $|W \cup V(P_1 \cup P_2)| \le \frac{\alpha}{5} D' + 2m' \le \frac{\alpha}{2} D'$, Lemma~\ref{lem:connect} gives a path $Q'$ of length $\le m$ from $B$ to $V(F_3 \cup F_4)$ avoiding $(W \cup V(P_1 \cup P_2)) \setminus \{v_3, v_4\}$; truncating $Q'$ at its first vertex in $V(F_3 \cup F_4)$ and last vertex in $B$ and extending inside $F_3$ (say) increases $\ell(P_1) + \ell(P_2)$ by at least $1$ and at most $2m'$, contradicting maximality. Thus $\ell(P_1) + \ell(P_2) \ge \ell$. One final application of Lemma~\ref{lem:connect} connects $F_3$ to $F_4$ avoiding $(W \cup V(P_1 \cup P_2)) \setminus \{v_3, v_4\}$ in length $\le m$, and extending inside $F_3$ and $F_4$ produces a $v_1$--$v_2$ path in $G - W$ of length in $[\ell, \ell + 2m' + 2m' + m] \subseteq [\ell, \ell + 15m]$.
+\end{proof}
+
+\begin{lemma}[Constant-rate pigeonhole expansion]\label{lem:pigeonhole}
+Let $U \subseteq V(G)$ have $|U| \le \frac{\alpha}{16} n$, let $D_1 \le n/4$, and set $\ell_1 = \lceil \frac{10}{\alpha} \log_2 D_1 \rceil$ and $r = \lceil \frac{4}{\alpha}|U| \rceil + 1$. Suppose $(A_i, B_i, C_i)$ ($i \in [r]$) are triples of subsets of $V(G) \setminus U$ such that for every $i \in [r]$:
+\begin{enumerate}
+  \item $|A_i| \ge \frac{100}{\alpha^2}$ and $|B_i| \le \frac{\alpha}{4}|A_i|$;
+  \item $|B^\ell_{G-U-B_i}(A_i) \cap C_i| \le 4\ell$ for all $\ell \ge 1$ ($4$-limited contact);
+  \item the balls $B^{\ell_1}_{G-U-B_i-C_i}(A_i)$ ($i \in [r]$) are pairwise disjoint.
+\end{enumerate}
+Then there exists $i \in [r]$ with $|B^{\ell_1}_{G-U-B_i-C_i}(A_i)| \ge D_1$.
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that $|B^{\ell_1}_{G-U-B_i-C_i}(A_i)| < D_1$ for all $i \in [r]$. Because $(1 + \frac{\alpha}{4})^{\ell_1} > D_1$, each $i \in [r]$ has a smallest $\ell_i \in \{0, \dots, \ell_1 - 1\}$ such that $V_i := B^{\ell_i}_{G-U-B_i-C_i}(A_i)$ satisfies $|N_{G-U-B_i-C_i}(V_i)| < \frac{\alpha}{4}|V_i|$. By minimality of $\ell_i$, $|V_i| \ge (1 + \frac{\alpha}{4})^{\ell_i} |A_i|$. By Bernoulli's inequality and $|A_i| \ge \frac{100}{\alpha^2}$ ($\alpha \le 1/3$),
+\[
+|N_{G-U-B_i}(V_i) \cap C_i| \le 4(\ell_i + 1) \le \frac{25}{\alpha} + \frac{25}{4}\ell_i \le \frac{\alpha}{4}|A_i|\Bigl(1 + \frac{\alpha}{4}\Bigr)^{\ell_i} \le \frac{\alpha}{4}|V_i|.
+\]
+Since $|B_i| \le \frac{\alpha}{4}|A_i| \le \frac{\alpha}{4}|V_i|$, we get $|N_{G-U}(V_i)| < \frac{3\alpha}{4}|V_i|$ for all $i \in [r]$. The sets $V_1, \dots, V_r \subseteq V(G) \setminus U$ are pairwise disjoint and each has size $< D_1 \le n/4$. Let $V^* = \bigcup_{i \in I} V_i$ be either all of $\bigcup_{i=1}^r V_i$ (if its size is $\le n/2$) or a sub-union with $n/4 \le |V^*| \le n/2$. By $\alpha$-expansion of $G$,
+\[
+\alpha |V^*| \le |N_G(V^*)| \le |U| + \sum_{i \in I} |N_{G-U}(V_i)| < |U| + \frac{3\alpha}{4} |V^*|,
+\]
+yielding $|V^*| < \frac{4}{\alpha}|U|$, contradicting $|V^*| \ge r > \frac{4}{\alpha}|U|$ in the first case and $|V^*| \ge n/4 \ge \frac{4}{\alpha}|U|$ in the second.
+\end{proof}
+
+\section{Girth-Driven Adjuster Packing and Proof of Theorem~\texorpdfstring{\ref{thm:main}}{1}}\label{sec:proof}
+
+Set $r_0 := \lceil \log_2(D + 1) \rceil$. Because $D = \Theta_\alpha(\log^2 n)$, we have $r_0 = 2 \log_2 \log_2 n + O_\alpha(1)$, so $10 r_0 + 12 < 25 \log_2 \log_2 n < \girth(G)$ for $n \ge n_0(\alpha)$.
+
+\begin{lemma}[Binary-tree adjuster packing]\label{lem:pack}
+Let $G$ be an $n$-vertex ($n \ge n_0(\alpha)$) $3$-regular $\alpha$-expander with $\girth(G) > 25 \log_2 \log_2 n$, and set $M := \lceil \frac{40}{\alpha} D \rceil$.
+\begin{enumerate}
+  \item If $G$ is non-bipartite, then $G$ contains a simple $(D, r_0, 1)$-adjuster $\mathcal{A}_0$ of step $s = 1$ with $|\bar{A}_0| \le K_0 \log_2 n$.
+  \item Setting $W_0 := B_G^{4\ell_0}(V(\mathcal{A}_0))$ if $G$ is non-bipartite (and $W_0 := \emptyset$ if $G$ is bipartite), $G - W_0$ contains $M$ simple $(s_0, r_0, 1)$-adjusters $\mathcal{A}_1, \dots, \mathcal{A}_M$ of a common step $s \in \{1, 2\}$, each with $|\bar{A}_i| \le K_0 \log_2 n$, such that $\dist_G(V(\mathcal{A}_i), V(\mathcal{A}_j)) \ge 4\ell_0 + 1$ for all $i \ne j$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Part (1).} Let $C_{\mathrm{odd}}$ be a shortest odd cycle of $G$. Since $G$ is an $\alpha$-expander, $\diam(G) \le \frac{4}{\alpha}\log_2 n$ (Lemma~\ref{lem:connect} on singletons), so $g_{\mathrm{odd}} := |V(C_{\mathrm{odd}})| \le 2\diam(G) + 1 \le \frac{10}{\alpha}\log_2 n \le K_0 \log_2 n$. Suppose two distinct vertices $u, w \in V(C_{\mathrm{odd}})$ are joined by a simple path $P_{uw}$ in $G$ of length $L_P \le 2 r_0 + 3$ that is internally disjoint from $V(C_{\mathrm{odd}})$ and not an edge of $C_{\mathrm{odd}}$. Let the two arcs of $C_{\mathrm{odd}}$ between $u$ and $w$ have lengths $r_{\mathrm{odd}}$ (odd) and $r_{\mathrm{even}}$ (even) with $r_{\mathrm{odd}} + r_{\mathrm{even}} = g_{\mathrm{odd}}$. If $L_P$ is even, then $P_{uw}$ plus the odd arc is an odd cycle of length $r_{\mathrm{odd}} + L_P \ge g_{\mathrm{odd}}$ (by minimality of $C_{\mathrm{odd}}$), forcing $r_{\mathrm{even}} \le L_P$, so $P_{uw}$ plus the even arc is a cycle of length $r_{\mathrm{even}} + L_P \le 2L_P \le 4r_0 + 6 < \girth(G)$, a contradiction. If $L_P$ is odd, then $P_{uw}$ plus the even arc is an odd cycle of length $r_{\mathrm{even}} + L_P \ge g_{\mathrm{odd}}$, forcing $r_{\mathrm{odd}} \le L_P$, so $P_{uw}$ plus the odd arc is a cycle of length $\le 2L_P \le 4r_0 + 6 < \girth(G)$, again a contradiction.
+
+Thus $C_{\mathrm{odd}}$ is chordless, and for every $v \in V(C_{\mathrm{odd}})$ the depth-$(r_0 - 1)$ BFS tree $T_v$ rooted at $v$'s unique neighbor $f(v) \notin V(C_{\mathrm{odd}})$ in $G - V(C_{\mathrm{odd}})$ has no internal cycle (since $2r_0 + 1 < \girth(G)$), no edge back to $V(C_{\mathrm{odd}}) \setminus \{v\}$ (which would give a path of length $\le r_0 + 1 \le 2r_0 + 3$), and is disjoint from $T_w$ for every $w \ne v$ (which would give a path of length $\le 2r_0$). Hence each $T_v$ is a complete binary tree of size $2^{r_0} - 1 \ge D$. Choosing $x, y \in V(C_{\mathrm{odd}})$ at distance $(g_{\mathrm{odd}} - 1)/2$ along $C_{\mathrm{odd}}$ and trimming $T_x \cup \{x\}$ and $T_y \cup \{y\}$ to size $D$ yields a $(D, r_0, 1)$-adjuster $\mathcal{A}_0$ of step $1$ with core $\bar{A}_0 = V(C_{\mathrm{odd}}) \setminus \{x, y\}$.
+
+\emph{Part (2).} We pack $2M$ simple $(s_0, r_0, 1)$-adjusters $\mathcal{B}_1, \dots, \mathcal{B}_{2M}$ in $G - W_0$ at pairwise distance $\ge 4\ell_0 + 1$, each of step $s_t \in \{1, 2\}$ and core size $\le K_0 \log_2 n$; by the pigeonhole principle, at least $M$ of them share a common step $s \in \{1, 2\}$.
+
+Suppose $\mathcal{B}_1, \dots, \mathcal{B}_t$ ($t < 2M$) have been packed. Set $W := W_0 \cup \bigcup_{i=1}^t B_G^{4\ell_0}(V(\mathcal{B}_i))$; since $\Delta(G) = 3$, $|W| \le (2D + K_0 \log_2 n + 2M(2s_0 + K_0 \log_2 n)) \cdot 3 \cdot 2^{4\ell_0} = (\log n)^{O_\alpha(1)}$. Set $k_{\max} := \lceil \log_{4/3}(K_0 \log_2 n) \rceil = O(\log \log n)$ and $R := (k_{\max} + 2)(r_0 + 2) = O((\log \log n)^2)$. Then
+\[
+|B_G^R(W)| \le |W| \cdot 3 \cdot 2^R = \exp\bigl(O((\log \log n)^2)\bigr) = n^{o(1)} \le \frac{\alpha^2}{16} n
+\]
+for large $n$. By Lemma~\ref{lem:delete} applied to $X = B_G^R(W)$, $G - B_G^R(W)$ contains a cycle $C_0$ of length $g_0 \le \frac{40}{\alpha}\log_2 n + 1 \le K_0 \log_2 n$ at distance $> R$ from $W$.
+
+We iterate a shortcutting step for $j = 0, 1, \dots$: given a cycle $C_j$ of length $g_j \le (\frac{3}{4})^j g_0$ with $\dist_G(V(C_j), W) > R - j(r_0 + 2)$, if there exist distinct $u, w \in V(C_j)$ joined by a simple path $P_{uw}$ in $G$ of length $L_P \le 2r_0 + 3$ (internally disjoint from $V(C_j)$ and not an edge of $C_j$), let $C_{j+1}$ be $P_{uw}$ plus the shorter arc of $C_j$ between $u$ and $w$. Since $g_j \ge \girth(G) > 10r_0 + 12$, we have $2r_0 + 3 < \frac{1}{4} g_j$, so
+\[
+g_{j+1} \le \lfloor g_j / 2 \rfloor + (2r_0 + 3) < \frac{3}{4} g_j.
+\]
+Every vertex of $P_{uw}$ lies at distance at most $\lceil L_P / 2 \rceil \le r_0 + 2$ from $V(C_j)$, so $\dist_G(V(C_{j+1}), W) > R - (j + 1)(r_0 + 2)$. Because $(\frac{3}{4})^{k_{\max}} g_0 < 1 < \girth(G)$, the loop terminates at some $j \le k_{\max}$ with a chordless cycle $C^* = C_j$ of length $g^* \le K_0 \log_2 n$ at distance $> 2(r_0 + 2)$ from $W$ having no external path of length $\le 2r_0 + 3$ between distinct vertices of $C^*$.
+
+Exactly as in Part~(1), the depth-$(r_0 - 1)$ BFS trees $T_v$ ($v \in V(C^*)$) in $G - V(C^*)$ are pairwise disjoint complete binary trees of size $2^{r_0} - 1 \ge D \ge s_0$, and because $\dist_G(V(C^*), W) > 2r_0$, every $T_v$ is completely disjoint from $W$. Choosing $x, y \in V(C^*)$ at distance $\lfloor (g^* - 1)/2 \rfloor$ along $C^*$ and trimming $T_x \cup \{x\}$ and $T_y \cup \{y\}$ to size $s_0$ gives a simple $(s_0, r_0, 1)$-adjuster $\mathcal{B}_{t+1}$ of step $s_{t+1} \in \{1, 2\}$ (equal to~$1$ if $g^*$ is odd, $2$ if $g^*$ is even), core size $g^* - 2 \le K_0 \log_2 n$, completely disjoint from $W$. Repeating $2M$ times completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $\mathcal{A}_1, \dots, \mathcal{A}_M$ (of common step $s \in \{1, 2\}$), and $\mathcal{A}_0$ (of step $1$, if $G$ is non-bipartite), be the packed adjusters from Lemma~\ref{lem:pack}. Note that $r_0 \le m/8$ for large $n$.
+
+\emph{Step 1: Robust simple adjuster of step $s$ in $G - U$ for any $|U| \le 4D$.}
+Let $U \subseteq V(G)$ satisfy $|U| \le 4D$, and set $r = \lceil \frac{4}{\alpha}|U| \rceil + 1 \le \frac{16}{\alpha}D + 1$. Since $\mathcal{A}_1, \dots, \mathcal{A}_M$ are pairwise vertex-disjoint and $M = \lceil \frac{40}{\alpha} D \rceil$, at most $4D$ of them meet $U$, leaving $\mathbf{A}_1$ of size at least $\frac{36}{\alpha}D \ge 2r$ disjoint from $U$. Let $W_Z = U \cup \bigcup_{\mathcal{A} \in \mathbf{A}_1} B_G^{2\ell_0}(V(\mathcal{A}))$. Since $\Delta(G) = 3$, $|W_Z| \le 4D + M(2s_0 + K_0 \log_2 n) \cdot 3 \cdot 2^{2\ell_0} = (\log n)^{O_\alpha(1)} \le \frac{\alpha}{100} n$ for large $n$. By Lemma~\ref{lem:egg} and leaf-trimming, $G - W_Z$ contains a connected set $Z$ of size $10 m^2 D$ and diameter at most $2m_0 \le m/8$ at distance at least $2\ell_0$ from every $\mathcal{A} \in \mathbf{A}_1$.
+
+Suppose for contradiction that $G - U$ contains no $(D, m/2, 1)$-adjuster of step $s$. Let $\mathbf{A}_2 \subseteq \mathbf{A}_1$ be those adjusters $\mathcal{A} = (v_1, F_1, v_2, F_2, \bar{A})$ with no path of length $\le m/4$ from $V(F_1 \cup F_2)$ to $Z$ in $G - U - \bar{A}$.
+\begin{itemize}
+  \item If $|\mathbf{A}_1 \setminus \mathbf{A}_2| \ge r$, pick $r$ distinct $\mathcal{A}_i = (v_{i,1}, F_{i,1}, v_{i,2}, F_{i,2}, \bar{A}_i) \in \mathbf{A}_1 \setminus \mathbf{A}_2$. Each has a shortest path $P_i$ of length $\le m/4$ from $V(F_{i,1})$ (relabeling if needed) to $Z$ in $G - U - \bar{A}_i$; extend $P_i$ inside $F_{i,1}$ by a path $Q_i$ of length $\le r_0 \le m/8$ to $v_{i,1}$. Apply Lemma~\ref{lem:pigeonhole} with $D_1 = D$ (so $\ell_1 = \lceil \frac{10}{\alpha} \log_2 D \rceil \le \ell_0$) to $A_i = V(F_{i,2})$, $B_i = \bar{A}_i \cup V(Q_i)$, $C_i = V(P_i)$: we have $|A_i| = s_0 \ge \frac{100}{\alpha^2}$, $|B_i| \le K_0 \log_2 n + r_0 + 1 \le \frac{\alpha}{4} s_0$, $2$-limited (hence $4$-limited) contact since $P_i$ is shortest from $V(F_{i,1} \cup F_{i,2})$ to $Z$, and pairwise disjointness of the $\ell_1$-balls (since $\dist_G(V(\mathcal{A}_i), V(\mathcal{A}_j)) \ge 4\ell_0 + 1$). Thus some $j \in [r]$ satisfies $|B^{\ell_1}_{G-U-B_j-C_j}(V(F_{j,2}))| \ge D$. Trimming this ball (disjoint from $Z$ since $\ell_1 \le \ell_0$ and $\dist_G(Z, V(\mathcal{A}_j)) \ge 2\ell_0$) gives a $(D, r_0 + \ell_1)$-expansion $F'_{j,2}$ of $v_{j,2}$ ($r_0 + \ell_1 \le m/2$), and trimming $Q_j \cup P_j \cup G[Z]$ gives a $(D, m/2)$-expansion $F'_{j,1}$ of $v_{j,1}$ (radius $\le r_0 + m/4 + m/8 \le m/2$). Then $(v_{j,1}, F'_{j,1}, v_{j,2}, F'_{j,2}, \bar{A}_j)$ is a $(D, m/2, 1)$-adjuster in $G - U$, contradiction.
+  \item Hence $|\mathbf{A}_2| \ge |\mathbf{A}_1| - r \ge r$. Applying Lemma~\ref{lem:pigeonhole} with $D_1 = 10 m^2 D$ ($\ell_1 = \ell_0$) to $r$ adjusters in $\mathbf{A}_2$ with $A_i = V(F_{i,1} \cup F_{i,2})$, $B_i = \bar{A}_i$, $C_i = \emptyset$ gives $j \in [r]$ with $|B^{\ell_0}_{G-U-\bar{A}_j}(A_j)| \ge 10 m^2 D \ge \frac{2}{\alpha}|U \cup \bar{A}_j|$. By Lemma~\ref{lem:connect}, a path of length $\le \frac{4}{\alpha}\log_2 n \le m/8$ joins this ball to $Z$ in $G - U - \bar{A}_j$, giving a path of length $\le \ell_0 + m/8 \le m/4$ from $V(F_{j,1} \cup F_{j,2})$ to $Z$, contradicting $\mathcal{A}_j \in \mathbf{A}_2$.
+\end{itemize}
+Thus $G - U$ contains a $(D, m/2, 1)$-adjuster of step $s$.
+
+\emph{Step 2: Chaining into a full adjuster $\mathcal{A}$.}
+We build a $(D, m)$-bounded adjuster $\mathcal{A} = (v_1, F_1, v_2, F_2, A)$ with $|A| \le 64m^2$ as follows. Start with $\mathcal{B}^{(0)}$ equal to $\mathcal{A}_0$ (if $G$ is non-bipartite and $s = 2$) or equal to a $(D, m/2, 1)$-adjuster of step $s$ from Step~1 with $U = \emptyset$ (otherwise). Iteratively for $k = 1, \dots, 15m$, given $\mathcal{B}^{(k-1)} = (v_1, F_1, v_2, F_2, A_1)$ with $|A_1| \le 4mk$, set $U' = A_1 \cup V(F_1) \cup V(F_2)$; then $|U'| \le 64m^2 + 2D \le 3D \le 4D$. Step~1 yields a $(D, m/2, 1)$-adjuster $(v_3, F_3, v_4, F_4, A_2)$ of step $s$ in $G - U'$. Since $|A_1 \cup A_2| \le 64m^2 + K_0 \log_2 n \le \frac{\alpha}{2} D$, Lemma~\ref{lem:connect} yields a path $P$ of length $\le \frac{4}{\alpha}\log_2 n \le m/2$ from $V(F_1 \cup F_2)$ to $V(F_3 \cup F_4)$ avoiding $A_1 \cup A_2$. Truncate $P$ to a subpath $P'$ between its last vertex in $V(F_1 \cup F_2)$ and first vertex in $V(F_3 \cup F_4)$; relabeling if needed, $P'$ runs from $V(F_1)$ to $V(F_3)$ and is disjoint from $V(F_2) \cup V(F_4) \cup A_1 \cup A_2$. Extending $P'$ inside $F_1$ and $F_3$ gives a $v_1$--$v_3$ path $Q$ of length $\le 2m$ disjoint from $V(F_2) \cup V(F_4)$. Setting $\mathcal{B}^{(k)} := (v_2, F_2, v_4, F_4, A_1 \cup A_2 \cup V(Q))$ preserves pairwise disjointness and gives core size $\le 4mk + K_0 \log_2 n + 2m + 1 \le 4m(k + 1)$.
+
+After $15m$ steps, $\mathcal{A} = \mathcal{B}^{(15m)} = (v_1, F_1, v_2, F_2, A)$ has $|A| \le 64m^2 \le \frac{\alpha}{10} D$ and $\ell(\mathcal{A}) \le 64m^2 + 1$.
+\begin{itemize}
+  \item If $G$ is non-bipartite and $s = 1$: $G[A \cup \{v_1, v_2\}]$ contains a $v_1$--$v_2$ path of every integer length in $[\ell(\mathcal{A}), \ell(\mathcal{A}) + 15m]$.
+  \item If $G$ is non-bipartite and $s = 2$: $\mathcal{A}_0$ contributes $\{0, 1\}$ and the $15m$ step-$2$ adjusters contribute $\{0, 2, \dots, 30m\}$, so $G[A \cup \{v_1, v_2\}]$ contains a $v_1$--$v_2$ path of every integer length in $[\ell(\mathcal{A}), \ell(\mathcal{A}) + 30m + 1]$.
+  \item If $G$ is bipartite ($s = 2$): $G[A \cup \{v_1, v_2\}]$ contains a $v_1$--$v_2$ path of length $\ell(\mathcal{A}) + 2j$ for every $j \in \{0, 1, \dots, 15m\}$.
+\end{itemize}
+
+\emph{Step 3: Direct cycle closing.}
+By Lemma~\ref{lem:enlarge}, $G - A$ contains vertex-disjoint $(\lfloor n/m^2 \rfloor, 3m)$-expansions $F'_1, F'_2$ of $v_1, v_2$. For any integer $\ell \in [64m^2 + 16m, \frac{\alpha}{10}\lfloor n/m^2 \rfloor]$ (restricted to even $\ell$ if $G$ is bipartite), set $\bar{\ell} = \ell - \ell(\mathcal{A}) - 15m \ge 0$. By Lemma~\ref{lem:conexp}, $G - A$ contains a simple $v_1$--$v_2$ path $Q$ with $\bar{\ell} \le \ell(Q) \le \bar{\ell} + 15m$, so $0 \le \ell - \ell(Q) - \ell(\mathcal{A}) \le 15m$. If $G$ is non-bipartite, Step~2 supplies a $v_1$--$v_2$ path $R$ in $G[A \cup \{v_1, v_2\}]$ of exact length $\ell - \ell(Q)$. If $G$ is bipartite, $Q$ and every $v_1$--$v_2$ path in $G[A \cup \{v_1, v_2\}]$ have the same parity, so $\ell(Q) + \ell(\mathcal{A})$ is even; hence $\ell - \ell(Q) - \ell(\mathcal{A}) \in [0, 15m]$ is even and realized by a path $R$ in $G[A \cup \{v_1, v_2\}]$. In all cases, $Q \cup R$ is a simple cycle of exact length $\ell$. Because $m = \Theta_\alpha(\log n)$, the interval is $[C(\alpha)\log^2 n, c(\alpha) n / \log^2 n]$, which contains $\Omega(\log n)$ powers of~$2$.
+\end{proof}
+
+\begin{remark}[Sharpness and remaining gaps toward Erd\H{o}s--Gy\'{a}rf\'{a}s]
+The girth condition $\girth(G) > 25 \log_2 \log_2 n$ excludes bridge-attached pendants of fixed size (such as the $11$-vertex Petersen-minus-edge pendants in~\cite{Note4}, which have girth~$5$). Two main walls remain toward the full Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture: (i) extending the robust-adjuster engine from constant-rate $\alpha$-expanders down to sublinear expanders of rate $\rho(n) = O(1/\log n)$ (where standard expander decomposition of a general cubic graph lands, facing a $\log \log n$ gap against $2^{2\ell_0} \ll n$); and (ii) handling short-girth ($g \le 25 \log_2 \log_2 n$) $2$-edge-connected cubic graphs without local expansion $\beta > 1/2$.
+\end{remark}
+
+\begin{thebibliography}{10}
+
+\bibitem{DucoffeDumitru2026}
+G.~Ducoffe and B.~Dumitru, \emph{Towards a more structured search for Erd\H{o}s--Gy\'{a}rf\'{a}s counter-examples}, preprint, \texttt{arXiv:2609.28594v1} (2026).
+
+\bibitem{Erdos1997}
+P.~Erd\H{o}s, \emph{Some old and new problems in various branches of combinatorics}, Discrete Math.\ \textbf{165--166} (1997), 227--231.
+
+\bibitem{FK2021}
+L.~Friedman and M.~Krivelevich, \emph{Cycle lengths in expanding graphs}, Combinatorica \textbf{41} (2021), 53--74 (\texttt{arXiv:1912.11011}).
+
+\bibitem{HK2013}
+C.~C.~Heckman and R.~Krakovski, \emph{Erd\H{o}s--Gy\'{a}rf\'{a}s conjecture for cubic planar graphs}, Electron.\ J.\ Combin.\ \textbf{20} (2013), \#P7.
+
+\bibitem{Hegde2024}
+A.~S.~Hegde, R.~B.~Sandeep, and P.~Shashank, \emph{Erd\H{o}s--Gy\'{a}rf\'{a}s conjecture on graphs without long induced paths}, preprint, \texttt{arXiv:2410.22842} (2024).
+
+\bibitem{LM2023}
+H.~Liu and R.~Montgomery, \emph{A solution to Erd\H{o}s and Hajnal's odd cycle problem}, J.\ Amer.\ Math.\ Soc.\ \textbf{36} (2023), 1191--1234 (\texttt{arXiv:2010.15802}).
+
+\bibitem{MS2022}
+A.~Martinsson and R.~Steiner, \emph{Cycle lengths modulo $k$ in expanders}, preprint, \texttt{arXiv:2204.09107} (2022).
+
+\bibitem{MP2006}
+B.~Monien and R.~Preis, \emph{Upper bounds on the bisection width of 3- and 4-regular graphs}, J.\ Discrete Algorithms \textbf{4} (2006), 475--498.
+
+\bibitem{Note4}
+A.~Doshi, \emph{Bounded-Size Cycle Adjusters in Locally Expanding Cubic Graphs}, companion preprint, \url{https://github.com/adoshi-6/cubic-expander-power-of-2-cycles} (tag \texttt{v0.2}, 2026).
+
+\end{thebibliography}
+
+\end{document}

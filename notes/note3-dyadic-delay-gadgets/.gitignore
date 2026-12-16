@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.cnf
+*.lrat
+*.log
+two_att_sat
+three_att_sat
+*.exe
+.DS_Store

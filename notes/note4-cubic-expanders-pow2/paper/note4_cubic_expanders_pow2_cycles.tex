@@ -1,0 +1,243 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\.\do\-\do\:\do\/}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\title[Cycle Adjusters in Locally Expanding Cubic Graphs]{Bounded-Size Cycle Adjusters in Locally Expanding Cubic Graphs}
+\author{Aryan Doshi}
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+Friedman and Krivelevich (2021) proved that every $\alpha$-expander on $n$ vertices contains a cycle in every interval $[\ell, \ell + A]$ with $A = O(1/\alpha)$ and $\ell \in [a_1 \log n, a_2 n]$, leaving an additive window of size $O(1/\alpha)$ before hitting exact powers of~2 as in the Erd\H{o}s--Gy\'arf\'as Conjecture. We study the local mechanism needed to build bounded-size $+1$/$+2$ cycle adjusters in 3-regular expanders. First, we show that global $\alpha$-expansion alone does not force $+1$/$+2$ adjusters even in $C_4$-free cubic expanders: subdividing a cubic expander $k \ge 2$ times (Friedman--Krivelevich, Proposition~1.1) and attaching an 11-vertex Petersen-minus-edge pendant by a single bridge to each subdivision vertex yields a $C_4$-free 3-regular $\Theta(\alpha_0/k)$-expander whose giant 2-connected block has all cycle lengths divisible by $k+1$. Second, we prove that adding local vertex expansion $\beta > 1/2$ on sets of size $C_0(\alpha, \beta) \log_2 n$ guarantees a bounded-size ($O_{\alpha, \beta}(\log n)$) theta-graph adjuster attached by two vertex-disjoint paths to the remaining $(\alpha/2)$-expander, with path-length difference~$1$ (non-bipartite) or~$2$ (bipartite). Third, for 2-connected 2-attachment cubic gadgets, the existence of two $u$--$v$ paths differing by~$1$ or~$2$ follows from Fan (2002) and Theorem~1.2 of Gao, Huo, Liu, and Ma (IMRN~2022); we report exhaustive isomorphism-class counts ($1, 3, 13, 83$ for $n \le 10$, extended to $76{,}794$ gadgets through $n \le 16$ via \texttt{nauty-geng}) as consistency checks. Finally, we isolate the two remaining technical bottlenecks preventing a series chain of $O(1/\alpha)$ adjusters from closing Friedman and Krivelevich's additive window in cubic graphs.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+The Erd\H{o}s--Gy\'arf\'as Conjecture (c.\ 1994--95;~\cite{Erdos1993,Erdos1997}, Erd\H{o}s Problem~\#64) asserts that every finite simple graph with minimum degree at least~3 contains a simple cycle of length $2^k$ for some integer $k \ge 2$. The conjecture is proved for 3-connected cubic planar graphs~\cite{HK2013} and $P_{13}$-free graphs~\cite{Hegde2024}, and verified for all graphs on $n \le 40$ vertices, all cubic graphs on $n \le 48$, and all bipartite graphs on $n \le 66$~\cite{DucoffeDumitru2026}, where Ducoffe and Dumitru also show that any minimal counterexample is $2$-edge-connected (either biconnected or a $1$-clique-sum of two biconnected graphs) and has more than $2n/3$ vertices of degree~3 (improving Carr's $4n/7$~\cite{Carr2026}). Liu and Montgomery~\cite{LM2023} proved that every graph of sufficiently large average degree contains a power-of-2 cycle, leaving the cubic ($\delta = 3$) regime open. For expanders, Friedman and Krivelevich~\cite{FK2021} proved two main results: their Theorem~3 guarantees exact cycle lengths in $\beta$-graphs ($\beta < 1/20$), which excludes cubic graphs because every 3-regular graph on $n \ge 5$ vertices has an independent set of size at least $n/4$ (and Lemma~4.1 of~\cite{FK2021} extracts a large subgraph of minimum degree at least~9). Their Theorem~1 applies to all $\alpha$-expanders, including 3-regular ones, giving a cycle in $[\ell, \ell + A]$ with $A = O(1/\alpha)$ for $\ell \in [a_1 \log n, a_2 n]$.
+
+Closing that $O(1/\alpha)$ additive window in cubic expanders requires bounded-size $+1$/$+2$ path adjusters attached to the remaining expander. Here we prove when a single bounded-size adjuster exists, exhibit a $C_4$-free cubic obstruction showing why global $\alpha$-expansion alone does not suffice for this method, record how 2-connectivity already forces $+1$/$+2$ path differences in 2-attachment gadgets by~\cite{Fan2002,GHLM2022} (alongside exact small-$n$ counts), and state the two remaining routing bottlenecks explicitly.
+
+\begin{definition}[Global and local vertex expansion]
+For a graph $G = (V, E)$ and $S \subseteq V$, let $N_G(S) = \{v \in V \setminus S : v \text{ has a neighbor in } S\}$. A graph $G$ on $n$ vertices is an \emph{$\alpha$-expander} if $|N_G(S)| \ge \alpha |S|$ for all $S \subseteq V$ with $|S| \le \lceil n/2 \rceil$, and a \emph{$(k, \alpha)$-expander} if $|N_G(S)| \ge \alpha |S|$ for all $|S| \le k$. We say $G$ is a \emph{$(C_0 \log_2 n, \beta)$-local expander} if $|N_G(S)| \ge \beta |S|$ for all $|S| \le C_0 \log_2 n$.
+\end{definition}
+
+By Monien and Preis~\cite{MP2006}, every large 3-regular graph has a bisection of width at most $(1/6 + o(1))n$, so global vertex expansion satisfies $\alpha \le 1/3 + o(1)$. Local expansion $\beta > 1/2$ at the $O(\log n)$ scale is typical of random 3-regular graphs (where sets of size $O(\log n)$ induce almost acyclic subgraphs with high probability) and excludes 1-bridge pendants and $K_4 - e$ 2-edge-cut pieces ($\beta \le 1/2$).
+
+\begin{theorem}[Single bounded-size $+1$/$+2$ adjuster]\label{thm:adjuster}
+For every $0 < \alpha \le 1/3$ and $\beta > 1/2$, set $C_0 = \max\bigl(\frac{60}{\alpha^2} + \frac{2}{\alpha} + 1,\; \frac{420}{\alpha(\beta - 1/2)}\bigr)$. There exists $n_0 = n_0(\alpha, \beta)$ such that every $C_4$-free 3-regular graph $G$ on $n \ge n_0$ vertices that is both an $\alpha$-expander and a $(C_0 \log_2 n, \beta)$-local expander contains a theta-graph $\Theta$ and two vertex-disjoint paths $R_a, R_b$ such that:
+\begin{enumerate}
+\item $|V(\Theta \cup R_a \cup R_b)| = O_{\alpha, \beta}(\log n)$;
+\item $R_a$ and $R_b$ join two distinct internal vertices of one branch of $\Theta$ to two distinct vertices $a', b' \in U'$, where $G[U']$ is the $(\lceil n/2 \rceil, \alpha/2)$-expander obtained by deleting $V(\Theta)$ via Lemma~\ref{lem:fk22}; and
+\item $\Theta \cup R_a \cup R_b$ contains two simple $a'$--$b'$ paths whose lengths differ by~$1$ if $G$ is non-bipartite, and by~$2$ if $G$ is bipartite.
+\end{enumerate}
+\end{theorem}
+
+\begin{proposition}[$C_4$-free pendant $k$-subdivision obstruction]\label{prop:pendant}
+For every integer $k \ge 2$ and every 3-regular $\alpha_0$-expander $H$ on $m$ vertices of girth at least~5, there exists a $C_4$-free 3-regular $\Omega(\alpha_0 / k)$-expander $G$ on $n = m(1 + 18k)$ vertices whose unique giant 2-connected block has all cycle lengths divisible by $k+1$.
+\end{proposition}
+
+Proposition~\ref{prop:pendant} extends the $k$-subdivision example of Friedman and Krivelevich~\cite{FK2021} (Proposition~1.1, credited to Krivelevich's survey) by attaching 11-vertex Petersen-minus-edge pendants to restore 3-regularity without introducing a $C_4$. It shows that our adjuster-in-giant-block method cannot work from global $\alpha$-expansion alone; the construction gives an obstruction at $\beta \le 1/11$, while Theorem~\ref{thm:adjuster} requires $\beta > 1/2$ (whether the true threshold lies at $1/2$ or lower remains open).
+
+\subsection*{Self-containment and AI-assistance disclosure}
+\begin{sloppypar}
+Every mathematical result in this note (Theorem~\ref{thm:adjuster} and Proposition~\ref{prop:pendant}) is proved completely in the text, citing only two auxiliary lemmas from Friedman and Krivelevich~\cite{FK2021} (recalled in Section~\ref{sec:prelim}). Computational checks (Sections~\ref{sec:pendant} and~\ref{sec:diag}) state the exact constructions, algorithms, and seeds so any reader can reproduce them. The companion repository at \url{https://github.com/adoshi-6/cubic-expander-power-of-2-cycles} (code release tag \texttt{v0.2}, commit \texttt{a920e247a3d6cba13628\allowbreak 7e9458f010989aa3727f}) holds the scripts, JSON outputs, SHA-256 manifest, and continuous-integration workflow. AI assistance was used in drafting the verification scripts, checking proof steps, and editing the manuscript; every theorem statement, proof step, and computational output was audited by hand and against primary sources.
+\end{sloppypar}
+
+\section{Preliminaries from Friedman and Krivelevich}\label{sec:prelim}
+
+We recall two standard lemmas from Friedman and Krivelevich~\cite{FK2021} (Section~2.1), including the two inequalities established inside the proof of their Lemma~2.2.
+
+\begin{lemma}[Diameter, Lemma~2.1 of~\cite{FK2021}]\label{lem:fk21}
+If $G$ is a $(\delta n, \alpha)$-expander ($0 < \delta < 1$, $0 < \alpha \le 1$) and $C$ is a connected component of $G$, then $\operatorname{diam}(G[C]) \le \frac{7}{\delta \alpha} \log_2 n$.
+\end{lemma}
+
+\begin{lemma}[Deletion stability, Lemma~2.2 of~\cite{FK2021}]\label{lem:fk22}
+Let $0 < \alpha \le 1$ and let $G = (V, E)$ be a $(k, \alpha)$-expander on $n$ vertices. If $V_0 \subseteq V$ has size $|V_0| \le \epsilon n$ with $0 < \epsilon \le \frac{\alpha^2 k}{8n}$, then $G[V \setminus V_0]$ contains a vertex set $U \subseteq V \setminus V_0$ of size $|U| \ge (1 - \frac{3\epsilon}{\alpha})n$ such that $G[U]$ is a $(k, \alpha/2)$-expander, and the deleted set $Z = V \setminus (V_0 \cup U)$ satisfies both $|Z| < 2|V_0|/\alpha$ and $|N_G(Z) \setminus V_0| < \frac{\alpha}{2}|Z|$.
+\end{lemma}
+
+\section{Proof of Proposition~\texorpdfstring{\ref{prop:pendant}}{1}}\label{sec:pendant}
+
+\begin{proof}[Proof of Proposition~\ref{prop:pendant}]
+Let $H$ be a 3-regular $\alpha_0$-expander on $m$ vertices ($3m/2$ edges) of girth at least~5. Subdivide every edge of $H$ exactly $k \ge 2$ times to obtain $H_k$ on $m_k = m(1 + \frac{3}{2}k)$ vertices. By Proposition~1.1 of~\cite{FK2021}, $H_k$ is an $\alpha_1$-expander with $\alpha_1 = \Omega(\alpha_0 / k)$.
+
+For each of the $3mk/2$ subdivision vertices $s \in V(H_k) \setminus V(H)$, construct an 11-vertex pendant $B_s$ by taking a copy of the Petersen graph (10 vertices, 3-regular, girth~5), subdividing one edge with a new vertex $p_0$, and adding the bridge $s p_0$. Every original vertex of $H$, every subdivision vertex $s$, and every vertex of $B_s$ has degree~3, so $G$ is 3-regular on $n = m + \frac{3mk}{2}(1 + 11) = m(1 + 18k)$ vertices. Every cycle lies either inside some $B_s$ (girth~5) or inside $H_k$ (girth $\ge 5(k+1)$), so $G$ has girth~5 and is $C_4$-free. Each bridge $s p_0$ separates $B_s$ from $H_k$, so the unique giant 2-connected block of $G$ is $H_k$, in which every cycle has length divisible by $k+1$.
+
+It remains to verify directly that $G$ is an $\Omega(\alpha_1)$-expander for all nonempty $S \subseteq V(G)$ with $|S| \le \lceil n/2 \rceil$. Partition $V(G)$ into connected units: $U_v = \{v\}$ (size~1) for $v \in V(H)$, and $U_s = \{s\} \cup V(B_s)$ (size~12) for $s \in V(H_k) \setminus V(H)$. Let $P = \{x \in V(H_k) : 0 < |S \cap U_x| < |U_x|\}$ be the partial units and $F = \{x \in V(H_k) : U_x \subseteq S\}$ be the full units. Write $S_{\mathrm{part}} = \bigcup_{x \in P} (S \cap U_x)$ and $S_{\mathrm{full}} = \bigcup_{x \in F} U_x$, so $|S| = |S_{\mathrm{part}}| + |S_{\mathrm{full}}|$.
+
+Because each unit $U_x$ is connected and pairwise disjoint from all other units, every $x \in P$ contributes at least one vertex to $N_G(S) \cap U_x$, giving $|N_G(S)| \ge |P| \ge \frac{1}{11} |S_{\mathrm{part}}|$. If $|S_{\mathrm{part}}| \ge \frac{1}{2}|S|$, then $|N_G(S)| \ge \frac{1}{22}|S|$.
+
+Assume now that $|S_{\mathrm{full}}| > \frac{1}{2}|S|$. We bound $|N_{H_k}(F)|$ from below:
+\begin{itemize}
+\item If $|F| \le \lceil m_k / 2 \rceil$, then $|N_{H_k}(F)| \ge \alpha_1 |F|$ by $\alpha_1$-expansion of $H_k$.
+\item If $|F| > \lceil m_k / 2 \rceil$, since each subdivision vertex in $F$ contributes~12 vertices to $S_{\mathrm{full}}$ and $|S_{\mathrm{full}}| \le \lceil n/2 \rceil \le \frac{m}{2} + 9mk + 1$, at most $\frac{m}{24} + \frac{3mk}{4} + 1$ subdivision vertices lie in $F$. For $k \ge 2$ and $m \ge 10$ (forced by $\operatorname{girth}(H) \ge 5$), at least $\frac{3mk}{4} - \frac{m}{24} - 1 \ge \frac{1}{4} m_k$ vertices lie in $V(H_k) \setminus F$. Applying $\alpha_1$-expansion of $H_k$ to $V(H_k) \setminus F$ (which has size $\le m_k/2$) gives $|N_{H_k}(V(H_k) \setminus F)| \ge \frac{\alpha_1}{4} m_k \ge \frac{\alpha_1}{4} |F|$. Because $\Delta(H_k) \le 3$, the number of edges between $F$ and $V(H_k) \setminus F$ is at least $\frac{\alpha_1}{4}|F|$, so $|N_{H_k}(F)| \ge \frac{\alpha_1}{12}|F|$.
+\end{itemize}
+Thus $|N_{H_k}(F)| \ge \frac{\alpha_1}{12}|F|$ in both cases. Every $y \in N_{H_k}(F)$ lies either in a partial unit (yielding a vertex in $U_y \setminus S \subseteq N_G(S)$) or in an empty unit (so $y \in N_G(S)$ directly). Since the units $U_y$ are pairwise disjoint,
+\[
+|N_G(S)| \ge |N_{H_k}(F)| \ge \frac{\alpha_1}{12}|F| \ge \frac{\alpha_1}{144}|S_{\mathrm{full}}| > \frac{\alpha_1}{288}|S|.
+\]
+Hence $G$ is a $\min(\frac{1}{22}, \frac{\alpha_1}{288})$-expander, i.e., an $\Omega(\alpha_0 / k)$-expander.
+\end{proof}
+
+Applying Proposition~\ref{prop:pendant} to the Petersen graph ($m = 10$, girth~5) with $k = 2$ gives a verified 3-regular graph on $n = 370$ vertices of girth~5 ($C_4$-free), whose giant 2-connected block has 40 vertices and all cycle lengths divisible by~3.
+
+\section{Proof of Theorem~\texorpdfstring{\ref{thm:adjuster}}{1}}\label{sec:proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:adjuster}]
+Let $C$ be a shortest odd cycle of $G$ if $G$ is non-bipartite, and a shortest cycle of $G$ if $G$ is bipartite. Let $g = |V(C)|$. Because $G$ is an $\alpha$-expander, $\operatorname{diam}(G) \le \frac{14}{\alpha} \log_2 n$ (Lemma~\ref{lem:fk21} with $\delta = 1/2$), so $g \le 2\operatorname{diam}(G) + 1 \le \frac{28}{\alpha}\log_2 n + 1 \le \frac{30}{\alpha}\log_2 n$ for large $n$. Since $G$ is $C_4$-free, either $g = 3$ or $g \ge 5$.
+
+\emph{Step 1: Distinct outside neighbors for $g \ge 5$.}
+Because $C$ is chordless and $G$ is 3-regular, every $v \in V(C)$ has a unique neighbor $f(v) \notin V(C)$. Suppose $v_1 \ne v_2 \in V(C)$ share a neighbor $w \notin V(C)$ when $g \ge 5$:
+\begin{itemize}
+\item If $C$ is a shortest cycle (bipartite case), $v_1 w v_2$ plus the shorter arc of $C$ gives a cycle of length at most $\lfloor g/2 \rfloor + 2 < g$, contradiction.
+\item If $C$ is a shortest odd cycle (non-bipartite case), the two arcs of $C$ between $v_1, v_2$ have lengths $r_{\mathrm{odd}}$ (odd) and $r_{\mathrm{even}}$ (even) with $r_{\mathrm{odd}} + r_{\mathrm{even}} = g$. Then $v_1 w v_2$ plus the odd arc is an odd cycle of length $r_{\mathrm{odd}} + 2 \ge g$, forcing $r_{\mathrm{even}} \le 2$, hence $r_{\mathrm{even}} = 2$. Then $v_1 w v_2$ plus the length-2 arc forms a $C_4$, contradicting $C_4$-freeness.
+\end{itemize}
+Thus all $f(v)$ ($v \in V(C)$) are pairwise distinct whenever $g \ge 5$.
+
+\emph{Step 2: Unique giant 2-connected block $U^*$ of $G[U]$.}
+Apply Lemma~\ref{lem:fk22} to $V_0 = V(C)$ (with $k = \lceil n/2 \rceil$) to obtain $U = V \setminus (V(C) \cup Z)$, where $G[U]$ is a $(\lceil n/2 \rceil, \alpha/2)$-expander, $|Z| < 2g/\alpha \le \frac{60}{\alpha^2}\log_2 n$, and $|N_G(Z) \setminus V(C)| < \frac{\alpha}{2}|Z|$. Because $|Z| \le C_0 \log_2 n$, local $\beta$-expansion applies to $Z$:
+\[
+\beta |Z| \le |N_G(Z)| \le g + |N_G(Z) \setminus V(C)| < g + \frac{\alpha}{2}|Z| \implies |Z| < \frac{g}{\beta - \alpha/2} < 3g,
+\]
+since $\beta > 1/2$ and $\alpha/2 \le 1/6$.
+
+Now let $c$ be any cut-vertex of $G[U]$, and let $D_1, \dots, D_r$ be the connected components of $G[U] - c$. We first show the largest component has size strictly greater than $|U|/2$. Suppose for contradiction that $|D_j| \le |U|/2$ for all $j$. If some $|D_j| > |U|/4$, set $W = D_j$; otherwise greedily add components until the union $W$ first reaches size at least $|U|/4$, so $|W| \le |U|/4 + |U|/4 = |U|/2$. In either case $|U|/4 \le |W| \le |U|/2 \le \lceil n/2 \rceil$ and $|N_{G[U]}(W)| = 1$, contradicting $(\alpha/2)$-expansion of $G[U]$ for large $n$ ($\frac{\alpha}{2} \cdot \frac{|U|}{4} > 1$). Hence the largest component $D_{\max}$ has size $> |U|/2$, and the union $W_c = U \setminus (\{c\} \cup D_{\max})$ of all other components satisfies $|W_c| < |U|/2 \le \lceil n/2 \rceil$ and $|N_{G[U]}(W_c)| = 1$, giving $|W_c| \le 2/\alpha$.
+
+Orienting every edge of the block-cut tree of $G[U]$ toward the unique side of size $> |U| - 2/\alpha - 1$ produces an acyclic orientation with a unique sink, which is a unique giant 2-connected block $U^*$. Let $B_1, \dots, B_t$ be the components of $G[U] - U^*$. Each $B_j$ satisfies $|B_j| \le 2/\alpha \le C_0 \log_2 n$ and $|N_{G[U]}(B_j)| = 1$. Let $e_j$ be the number of edges from $B_j$ to $V(C) \cup Z$. If $|B_j| = 1$, 3-regularity gives $e_j \ge 2$; if $|B_j| = 2$, local $\beta$-expansion gives $|N_G(B_j)| > 1$, so $e_j \ge 1$; if $|B_j| \ge 3$, local $\beta$-expansion gives $e_j \ge \beta |B_j| - 1 \ge (\beta - 1/2)|B_j|$. Since $\beta \le 1$ implies $\frac{1}{\beta - 1/2} \ge 2$, we have $|B_j| \le \frac{1}{\beta - 1/2} e_j$ in all cases. Summing over $j$ gives
+\[
+|U \setminus U^*| = \sum_{j=1}^t |B_j| \le \frac{3}{\beta - 1/2}|V(C) \cup Z| < \frac{12}{\beta - 1/2} g.
+\]
+Set $Z^* = Z \cup (U \setminus U^*)$; then $|V(C) \cup Z^*| < \frac{14}{\beta - 1/2} g \le \frac{420}{\alpha(\beta - 1/2)} \log_2 n \le C_0 \log_2 n$.
+
+\emph{Step 3: Menger routing from $V(C)$ to $U^*$.}
+Let $K_{\mathrm{cut}} = K_C \cup K_{\mathrm{out}}$ be a minimum vertex cut separating $V(C)$ from $U^*$ in $G$, where $K_C = K_{\mathrm{cut}} \cap V(C)$ and $K_{\mathrm{out}} = K_{\mathrm{cut}} \setminus V(C)$. If $V(C) \subseteq K_{\mathrm{cut}}$, then $|K_{\mathrm{cut}}| \ge g > g/2$. Otherwise, let $S'$ be the union of components of $G - K_{\mathrm{cut}}$ meeting $V(C) \setminus K_C$. Since $S' \subseteq V(C) \cup Z^*$, local $\beta$-expansion applies to $S'$:
+\begin{itemize}
+\item If $g = 3$: $|K_{\mathrm{cut}}| \le 1$ gives $|S'| \ge 2$ and $|K_{\mathrm{cut}}| \ge |N_G(S')| \ge \beta |S'| > 1$, contradiction. Thus $|K_{\mathrm{cut}}| \ge 2$.
+\item If $g \ge 5$: by Step~1, each $v \in V(C) \setminus K_C$ has its distinct outside neighbor $f(v)$ in $K_{\mathrm{out}}$ or $S' \setminus V(C)$, so $|S'| \ge 2(g - |K_C|) - |K_{\mathrm{out}}|$. Local $\beta$-expansion gives
+\[
+|K_C| + |K_{\mathrm{out}}| \ge \beta(2g - 2|K_C| - |K_{\mathrm{out}}|) \implies |K_{\mathrm{cut}}| \ge \frac{2\beta}{1 + 2\beta} g > \frac{g}{2}.
+\]
+\end{itemize}
+By Menger's theorem, there exist $> g/2$ vertex-disjoint paths from $V(C)$ to $U^*$ (or $\ge 2$ when $g = 3$). Set $d = \lfloor (g - 1)/2 \rfloor$. The graph on $\mathbb{Z}_g$ joining $i$ to $i + d \pmod g$ is a union of cycles whose independence number is at most $\lfloor g/2 \rfloor$. By the pigeonhole principle, two path-starting vertices $x, y \in V(C)$ lie at distance $d$ along $C$, so the two $x$--$y$ arcs $P_1, P_2$ of $C$ satisfy $||P_2| - |P_1|| = g - 2d \in \{1, 2\}$ (equal to~$1$ if $g$ is odd, $2$ if $g$ is even), with vertex-disjoint paths $Q_x$ ($x \to u_x \in U^*$) and $Q_y$ ($y \to u_y \in U^*$) internally in $Z^*$ and $u_x \ne u_y$.
+
+\emph{Step 4: Shortest path $P_{\mathrm{mid}}$ and 2-disjoint escape to $U'$.}
+Let $P_{\mathrm{mid}}$ be a shortest $u_x$--$u_y$ path in $G[U^*]$. Since $u_x \ne u_y$, $|V(P_{\mathrm{mid}})| \ge 2$. Because $U^*$ is a 2-connected block of $G[U]$, every shortest $u_x$--$u_y$ path in $G[U]$ lies inside $U^*$, so $|V(P_{\mathrm{mid}})| \le \operatorname{diam}(G[U]) + 1 \le \frac{28}{\alpha} \log_2 n + 1$. Set $P_3 = Q_x \cup P_{\mathrm{mid}} \cup Q_y$ and $\Theta = C \cup P_3$; then $|V(\Theta)| = O_{\alpha, \beta}(\log n)$.
+
+Apply Lemma~\ref{lem:fk22} to $V_0 = V(\Theta)$ in $G$ to obtain the $(\lceil n/2 \rceil, \alpha/2)$-expander $U'$ and deleted set $Z'$ ($|Z'| = O_{\alpha, \beta}(\log n)$). Then $|U' \cap U^*| = n - O_{\alpha, \beta}(\log n) \ge 2$. Because $G[U^*]$ is 2-connected, deleting any single vertex $w \in U^*$ leaves $G[U^*] - \{w\}$ connected, so no 1-vertex cut separates $V(P_{\mathrm{mid}})$ from $U' \cap U^*$ in $G[U^*]$. By Menger's theorem in $G[U^*]$, there exist two vertex-disjoint paths $R_a, R_b$ from $V(P_{\mathrm{mid}})$ to $U' \cap U^*$. Truncate each at its last vertex in $V(P_{\mathrm{mid}})$ (giving distinct $a, b \in V(P_{\mathrm{mid}})$, which are internal vertices of the branch $P_3$ since $u_x, u_y \notin V(C)$) and its first vertex in $U'$ (giving distinct $a', b' \in U'$). All internal vertices of $R_a, R_b$ lie in $Z'$, so $|V(R_a) \cup V(R_b)| \le |Z'| + 4 = O_{\alpha, \beta}(\log n)$. Relabel $x \leftrightarrow y$ if needed so that $a$ precedes $b$ along $P_{\mathrm{mid}}$ from $u_x$ to $u_y$. Then the two simple $a'$--$b'$ paths
+\[
+a' \xrightarrow{R_a} a \xrightarrow{P_{\mathrm{mid}}[a, u_x]} u_x \xrightarrow{Q_x} x \xrightarrow{P_1 \text{ or } P_2} y \xrightarrow{Q_y} u_y \xrightarrow{P_{\mathrm{mid}}[u_y, b]} b \xrightarrow{R_b} b'
+\]
+are vertex-disjoint from each other except at their shared segments and differ in length by $||P_2| - |P_1|| \in \{1, 2\}$.
+\end{proof}
+
+\section{Computational Diagnostics}\label{sec:diag}
+
+\subsection{2-connected 2-attachment cubic gadgets (exact up to isomorphism)}
+A 2-attachment cubic gadget $J$ has two non-adjacent attachment vertices $u, v$ of degree~2 and $n - 2$ internal vertices of degree~3. Let $S_J(u, v)$ be the set of simple $u$--$v$ path lengths in $J$, and $g(J) = \gcd\{s - s' : s, s' \in S_J(u, v)\}$. If a 2-connected gadget existed with $g(J) \ge 3$, replacing edges of a cubic expander by copies of $J$ would yield a 2-connected cubic $\alpha$-expander with all cross-gadget cycle lengths congruent modulo $g(J)$.
+
+We exhaustively enumerated all unlabeled isomorphism classes of 2-connected 2-attachment cubic gadgets (fixing $\{u, v\}$ as an unordered pair) for $n \in \{4, 6, 8, 10\}$ via canonical-form deduplication, and sampled larger orders $n \in \{12, 14, 16\}$ via the configuration model ($3{,}000$ trials per order, seeds $512, 514, 516$, rejecting loops, multi-edges, edge $uv$, and non-2-connected graphs).
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$n$ & Mode & Count (classes / valid trials) & $\max g(J)$ & Lacking both $+1$ and $+2$ \\
+\midrule
+4 & Exact (unlabeled) & 1 & 1 & 0 \\
+6 & Exact (unlabeled) & 3 & 2 & 0 \\
+8 & Exact (unlabeled) & 13 & 2 & 0 \\
+10 & Exact (unlabeled) & 83 & 2 & 0 \\
+12 & Sampled ($3{,}000$ trials) & 344 & 2 & 0 \\
+14 & Sampled ($3{,}000$ trials) & 340 & 1 & 0 \\
+16 & Sampled ($3{,}000$ trials) & 392 & 2 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Exact unlabeled isomorphism-class counts ($n \le 10$, total 100 classes) and accepted valid configuration-model trials ($n \in \{12, 14, 16\}$, total 1,076 trials, not deduplicated up to isomorphism) of 2-connected 2-attachment cubic gadgets. Every tested gadget contains two $u$--$v$ paths differing by~1 or~2.}
+\label{tab:gadgets}
+\end{table}
+
+The exact unlabeled counts $1, 3, 13, 83$ match the edge-orbit bounds from connected cubic graphs ($1, 2, 5, 19$ graphs on $4, 6, 8, 10$ vertices; at $n = 6$, $K_{3,3}$ has 1 edge orbit and the triangular prism has 2, totaling 3). An independent \texttt{nauty-geng} (\texttt{nauty 2.8.9}, flags \texttt{-q -c -d2 -D3}) cross-check confirmed the exact non-adjacent 2-connected gadget counts $1, 3, 13, 83, 639, 6{,}127, 69{,}928$ ($76{,}794$ total for $n \le 16$, $2.67$\,s) with zero gadgets lacking both $+1$ and $+2$. In addition, the minimum 20-vertex $\{C_4, C_8\}$-free 2-attachment gadget from our companion gadget census (\url{https://github.com/adoshi-6/dyadic-delay-cubic-gadgets}, tag \texttt{v0.2}) has $S(0, 1) = \{5, 6, \dots, 19\}$, which contains step $+1$ (note that this witness contains $C_{16}$, so it tests the $+1$/$+2$ path-difference property here and is not an all-powers-of-2-free example for Garcia's Conjecture).
+
+The general statement for all $n$ is already a theorem in the literature: by Theorem~1.2 of Gao, Huo, Liu, and Ma~\cite{GHLM2022} (whose $k = 2$ case already follows from Fan~\cite{Fan2002}, extending Bondy and Vince~\cite{BV1998}), every 2-connected graph $G$ with distinct vertices $x, y$ such that every vertex outside $\{x, y\}$ has degree at least $k + 1$ contains $k$ admissible $x$--$y$ paths (lengths $\ge 2$ forming an arithmetic progression with common difference~$1$ or~$2$). Setting $k = 2$ immediately gives two $u$--$v$ paths differing by~$1$ or~$2$ in every 2-connected 2-attachment cubic gadget; Table~\ref{tab:gadgets} and our \texttt{nauty-geng} sweep serve as consistency checks. Note two boundaries of~\cite{Fan2002,GHLM2022}: the theorem requires 2-connectivity (it does not exclude bridges or cut vertices, whereas Ducoffe and Dumitru~\cite{DucoffeDumitru2026} establish only 2-edge-connectedness for minimal Erd\H{o}s--Gy\'arf\'as counterexamples), and it does not bound the ratio $\max S / \min S$ (Garcia's Conjecture).
+
+\section{Open Bottlenecks to Closing Friedman--Krivelevich}\label{sec:open}
+
+Theorem~\ref{thm:adjuster} provides a single $O_{\alpha, \beta}(\log n)$ adjuster attached to the remaining $(\alpha/2)$-expander $U'$. Converting this into a proof of the Erd\H{o}s--Gy\'arf\'as Conjecture for cubic $(\alpha, \beta > 1/2)$-expanders by closing Friedman and Krivelevich's $O(1/\alpha)$ additive window remains open at two specific points:
+
+\begin{enumerate}
+\item \textbf{Short vertex-disjoint linking of $M = O(1/\alpha)$ pairs in $\Delta = 3$ expanders:} Linking $M$ prescribed single-vertex pairs $(b'_i, a'_{i+1})$ by pairwise vertex-disjoint $O_\alpha(\log n)$ paths does not follow from Lemma~\ref{lem:fk22} with equal-size guard sets (deleting $2M - 2$ sets of size $K$ yields a deleted set bound $\Omega(MK/\alpha) \gg K$), and standard $k$-linkedness requires vertex connectivity $\ge 10k$, which is impossible in a 3-regular graph.
+\item \textbf{Non-circular attachment to Friedman--Krivelevich's external tree $T_0$ and internal expander $U_1$:} Even for a single adjuster with fixed endpoints $a'_1, b'_1$, growing $T_0$ (of linear size $\epsilon n_0$) from $a'_1$ and running Friedman and Krivelevich's $Z$-absorption loop can place $b'_1$ inside $V(T_0^{\mathrm{abs}}) \cup Z_1$; conversely, absorbing a connecting path $P_a$ into $T_0$ after fixing $U_1$ can alter $U_1$ and remove the target root $y$.
+\end{enumerate}
+
+\section*{Claims Ladder}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}p{7.1cm}ll@{}}
+\toprule
+Claim & Status & Basis \\
+\midrule
+Theorem~\ref{thm:adjuster} (single $+1$/$+2$ adjuster, $\alpha > 0, \beta > 1/2$) & Proved & Section~\ref{sec:proof} + \cite{FK2021} \\
+Proposition~\ref{prop:pendant} ($C_4$-free Petersen pendant) & Proved + verified & Section~\ref{sec:pendant} ($n = 370$, $g = 5$) \\
+Unlabeled 2-conn.\ 2-att.\ gadgets have $+1$ or $+2$ ($n \le 16$) & Exhaustive & Table~\ref{tab:gadgets} + \texttt{nauty} ($76{,}794$) \\
+Same property for all $n$ (edge-rooted Bondy--Vince) & Proved (lit.) & \cite{Fan2002}, \cite[Thm.~1.2]{GHLM2022} \\
+Closing FK's $O(1/\alpha)$ window to hit $2^k$ in cubic expanders & Open & Section~\ref{sec:open} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{12}
+\bibitem{BV1998}
+J.~A. Bondy and A.~Vince, \emph{Cycles in a graph whose lengths differ by one or two}, J.~Graph Theory \textbf{27} (1998), 11--15.
+
+\bibitem{Carr2026}
+A.~Carr, \emph{Every Minimal Counterexample to the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture is Predominantly Cubic}, preprint, \texttt{arXiv:2605.22844v1} (2026).
+
+\bibitem{DucoffeDumitru2026}
+G.~Ducoffe and B.~Dumitru, \emph{Towards a more structured search for Erd\H{o}s--Gy\'{a}rf\'{a}s counter-examples}, preprint, \texttt{arXiv:2609.28594v1} (2026).
+
+\bibitem{Erdos1993}
+P.~Erd\H{o}s, \emph{On some of my favourite theorems}, Quaestiones Math.\ \textbf{16} (1993), 333--350.
+
+\bibitem{Erdos1997}
+P.~Erd\H{o}s, \emph{Some old and new problems in various branches of combinatorics}, Discrete Math.\ \textbf{165--166} (1997), 227--231.
+
+\bibitem{Fan2002}
+G.~Fan, \emph{Distribution of cycle lengths in graphs}, J.~Combin.\ Theory Ser.~B \textbf{84} (2002), 187--202.
+
+\bibitem{FK2021}
+L.~Friedman and M.~Krivelevich, \emph{Cycle lengths in expanding graphs}, Combinatorica \textbf{41} (2021), 53--74 (\texttt{arXiv:1912.11011}).
+
+\bibitem{GHLM2022}
+J.~Gao, Q.~Huo, C.-H.~Liu, and J.~Ma, \emph{A unified proof of conjectures on cycle lengths in graphs}, Int.\ Math.\ Res.\ Not.\ IMRN (2022), 7615--7653 (\texttt{arXiv:1904.08126}).
+
+\bibitem{HK2013}
+C.~C.~Heckman and R.~Krakovski, \emph{Erd\H{o}s--Gy\'{a}rf\'{a}s conjecture for cubic planar graphs}, Electron.\ J.\ Combin.\ \textbf{20} (2013), \#P7.
+
+\bibitem{Hegde2024}
+A.~S.~Hegde, R.~B.~Sandeep, and P.~Shashank, \emph{Erd\H{o}s--Gy\'{a}rf\'{a}s conjecture on graphs without long induced paths}, preprint, \texttt{arXiv:2410.22842} (2024).
+
+\bibitem{LM2023}
+H.~Liu and R.~Montgomery, \emph{A solution to Erd\H{o}s and Hajnal's odd cycle problem}, J.~Amer.\ Math.\ Soc.\ \textbf{36} (2023), 1191--1234 (\texttt{arXiv:2010.15802}).
+
+\bibitem{MP2006}
+B.~Monien and R.~Preis, \emph{Upper bounds on the bisection width of 3- and 4-regular graphs}, J.~Discrete Algorithms \textbf{4} (2006), 475--498.
+\end{thebibliography}
+
+\end{document}

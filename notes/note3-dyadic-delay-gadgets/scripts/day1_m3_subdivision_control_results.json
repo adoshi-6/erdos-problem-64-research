@@ -1,0 +1,155 @@
+{
+  "date_utc": "2026-12-11T11:03:39Z",
+  "experiment": "Day 1 control: M_3(Q) == 1-subdivision of 4-regular H",
+  "bases": {
+    "PG(2,3)": {
+      "W": 13,
+      "M3_vertices": 39,
+      "M3_edges": 52,
+      "M3_density": 1.333333,
+      "H_vertices": 13,
+      "H_edges": 26,
+      "H_simple": true,
+      "H_loops": 0,
+      "H_parallel": 0,
+      "H_bipartite": false,
+      "H_girth": 3,
+      "M3_girth": 6,
+      "girth_exact_2x": true,
+      "full_cycle_lengths_H": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "full_cycle_lengths_M3": [
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26
+      ],
+      "full_cycle_set_exact_2x": true,
+      "first_pow2_H": 4,
+      "first_pow2_M3": 8,
+      "first_pow2_over_girth_H": 1.3333,
+      "first_pow2_over_girth_M3": 1.3333
+    },
+    "GQ(3,3)": {
+      "W": 40,
+      "M3_vertices": 120,
+      "M3_edges": 160,
+      "M3_density": 1.333333,
+      "H_vertices": 40,
+      "H_edges": 80,
+      "H_simple": true,
+      "H_loops": 0,
+      "H_parallel": 0,
+      "H_bipartite": false,
+      "H_girth": 4,
+      "M3_girth": 8,
+      "girth_exact_2x": true,
+      "short_cycle_range_checked_H": "3..10",
+      "short_cycle_exact_2x_match": true,
+      "checked_lengths": {
+        "3": {
+          "H_has_l": false,
+          "M3_has_2l": false
+        },
+        "4": {
+          "H_has_l": true,
+          "M3_has_2l": true
+        },
+        "5": {
+          "H_has_l": true,
+          "M3_has_2l": true
+        },
+        "6": {
+          "H_has_l": true,
+          "M3_has_2l": true
+        },
+        "7": {
+          "H_has_l": true,
+          "M3_has_2l": true
+        },
+        "8": {
+          "H_has_l": true,
+          "M3_has_2l": true
+        },
+        "9": {
+          "H_has_l": true,
+          "M3_has_2l": true
+        },
+        "10": {
+          "H_has_l": true,
+          "M3_has_2l": true
+        }
+      },
+      "first_pow2_H": 4,
+      "first_pow2_M3": 8,
+      "first_pow2_over_girth_H": 1.0,
+      "first_pow2_over_girth_M3": 1.0
+    },
+    "Levi(H(3))": {
+      "W": 364,
+      "M3_vertices": 1092,
+      "M3_edges": 1456,
+      "M3_density": 1.333333,
+      "H_vertices": 364,
+      "H_edges": 728,
+      "H_simple": true,
+      "H_loops": 0,
+      "H_parallel": 0,
+      "H_bipartite": false,
+      "H_girth": 6,
+      "M3_girth": 12,
+      "girth_exact_2x": true,
+      "short_cycle_range_checked_H": "3..8",
+      "short_cycle_exact_2x_match": true,
+      "checked_lengths": {
+        "3": {
+          "H_has_l": false,
+          "M3_has_2l": false
+        },
+        "4": {
+          "H_has_l": false,
+          "M3_has_2l": false
+        },
+        "5": {
+          "H_has_l": false,
+          "M3_has_2l": false
+        },
+        "6": {
+          "H_has_l": true,
+          "M3_has_2l": true
+        },
+        "7": {
+          "H_has_l": true,
+          "M3_has_2l": true
+        },
+        "8": {
+          "H_has_l": true,
+          "M3_has_2l": true
+        }
+      },
+      "first_pow2_H": 8,
+      "first_pow2_M3": 16,
+      "first_pow2_over_girth_H": 1.3333,
+      "first_pow2_over_girth_M3": 1.3333
+    }
+  },
+  "elapsed_sec": 1.929
+}

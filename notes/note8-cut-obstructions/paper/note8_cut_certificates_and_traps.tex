@@ -1,0 +1,222 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\.\do\-\do\:\do\/}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\title[Small-Cut Certificates and Obstructions for Erd\H{o}s--Gy\'{a}rf\'{a}s]{Small-Cut Certificates, Parity Impossibility, and Exhaustive \texorpdfstring{$3$}{3}-Edge-Cut Classification for Minimal Erd\H{o}s--Gy\'{a}rf\'{a}s Counterexamples}
+
+\author{Aryan Doshi}
+
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+Let $G$ be a minimum-order (and among those, minimum-size) counterexample to the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture ($\delta(G) \ge 3 \implies \exists C_{2^k}$, $k \ge 2$). Building on the structural restrictions of Ducoffe and Dumitru~\cite{DucoffeDumitru2026}, we establish four non-asymptotic results governing small cuts and $2$- or $3$-attachment cubic pieces in $G$, valid for every finite order $n$:
+(1)~\emph{Unconditional $2$-edge-cut certificates:} for every $2$-edge-cut $\{e_1, e_2\}$ with four distinct endpoints separating $G$ into sides $H_1$ and $H_2$, each shifted spectrum $A_i := S_{H_i} + 1$ contains $2^{r_i}$ ($r_i \ge 1$) with $r_1 \ne r_2$, and the sumset $A_1 + A_2$ contains both $2^k + 1$ ($k \ge 2$) and $2^m + 2$ ($m \ge 2$) while avoiding all powers of~$2$;
+(2)~\emph{Bipartite parity impossibility:} no bipartite $2$-attachment cubic gadget has both degree-$2$ attachments in the same color class;
+(3)~\emph{Ring implication:} if a power-of-$2$-free $2$-attachment cubic gadget $H$ satisfies $\max S_H \le 2\min S_H$, then a ring of copies of $H$ disproves the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture, so the conjecture implies $\max S_H \ge 2\min S_H + 1$ for every power-of-$2$-free gadget; and
+(4)~\emph{Left-endpoint parity exclusion:} any $C_{2^K+1}$ ($K \ge 2$) traversing a $2$- or $3$-attachment subgraph $H$ along a path of length $\ell$ satisfies $\ell - 1 \notin S_H(u, v)$; consequently, no minimal counterexample is a vertex-expansion of a cubic base graph by $C_3$, $H_{15}$, or any $3$-attachment gadgets whose left-endpoints are all odd; and
+(5)~\emph{Exhaustive $3$-edge-cut classification ($n \le 15$) and residue-trap census:} via \texttt{nauty-geng}, among all $6{,}368$ $C_4$-free $3$-attachment cubic subgraphs on $n \le 15$ vertices, exactly four avoid $\{C_4, C_8\}$ ($C_3$, two graphs on $7$ vertices, and the unique $15$-vertex gadget $H_{15}$), with zero spectrum-dominated reductions among them. In addition, single-gadget residue-window traps for $S + 1 \pmod q$ ($3 \le q \le 30$) exist at $n = 6, 10$ ($q = 4$) and $n = 14$ ($C_4$-free, $q = 12$).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+The Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture (proposed in the mid-1990s; see~\cite{Erdos1997}) asserts that every finite simple graph with minimum degree at least~$3$ contains a simple cycle of length $2^k$ ($k \ge 2$). Ducoffe and Dumitru~\cite{DucoffeDumitru2026} verified the conjecture for all graphs of order $n \le 40$, all cubic graphs of order $n \le 48$, and all bipartite graphs of order $n \le 66$, and proved that a minimal counterexample $G$ is $2$-edge-connected, has at least $2n/3 + 1$ vertices of degree~$3$, has at most $2n - 2$ edges, contains no $2^j$-subdivision of a multigraph of minimum degree at least~$3$, and has every edge on a cycle of length $2^k + 1$ ($k \ge 1$).
+
+While~\cite{DucoffeDumitru2026} eliminates bridges and classifies cut-vertices, $2$-edge-cuts and $3$-edge-cuts remain open. This note records four elementary, non-asymptotic results on $2$- and $3$-attachment cubic pieces in a minimal counterexample, together with two computational falsification checks via \texttt{nauty-geng}~\cite{McKayPiperno2014}.
+
+\begin{definition}[$q$-attachment cubic gadget and path spectrum]
+For $q \in \{2, 3\}$, a \emph{$q$-attachment cubic gadget} is a finite simple connected graph $H$ having exactly $q$ vertices $t_1, \dots, t_q$ of degree~$2$ (the \emph{attachments}) and all other vertices of degree~$3$. For $q = 2$, write $S_H := S_H(t_1, t_2) \subseteq \mathbb{N}$ for the set of lengths of all simple $t_1$--$t_2$ paths in $H$. A gadget $H$ is \emph{power-of-$2$-free} if $H$ contains no simple cycle of length $2^k$ ($k \ge 2$).
+\end{definition}
+
+\subsection*{Reproducibility and AI-assistance disclosure}
+Every theorem in Section~\ref{sec:theorems} is proved directly in the text. The exhaustive \texttt{nauty-geng} computations in Section~\ref{sec:comp} are reproduced by \texttt{scripts/verify\_note8\_cuts.py} in the companion repository \url{https://github.com/adoshi-6/erdos-gyarfas-cut-obstructions}. AI assistance was used to draft the manuscript, write the \texttt{nauty-geng} verification script, and check the enumerations; the author directed the research and reviewed the results.
+
+\section{Small-Cut Certificates, Parity Impossibility, and the Ring Lemma}\label{sec:theorems}
+
+Throughout this section, let $G$ be a counterexample to the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture minimizing $|V(G)|$, and subject to that minimizing $|E(G)|$.
+
+\begin{proposition}[Unconditional $2$-edge-cut certificate]\label{prop:2cut}
+Let $\{e_1, e_2\}$ be a $2$-edge-cut of $G$ separating $G$ into two nonempty components $H_1$ and $H_2$, with four distinct endpoints $e_1 = u_1 u_2$ and $e_2 = v_1 v_2$ ($u_i, v_i \in V(H_i)$, $u_1 \ne v_1$, $u_2 \ne v_2$). Then there exist integers $r_1, r_2 \ge 1$ with $r_1 \ne r_2$ such that $H_i$ contains a simple $u_i$--$v_i$ path of length $2^{r_i} - 1$ for $i = 1, 2$.
+\end{proposition}
+
+\begin{proof}
+For each $i \in \{1, 2\}$:
+\begin{itemize}
+  \item If $u_i v_i \in E(H_i)$, then the edge $u_i v_i$ is a simple $u_i$--$v_i$ path in $H_i$ of length $1 = 2^1 - 1$, so we take $r_i := 1$.
+  \item If $u_i v_i \notin E(H_i)$, then $H_i' := H_i + u_i v_i$ is a simple graph with $|V(H_i')| < |V(G)|$ and $\delta(H_i') \ge 3$ (every vertex of $H_i$ other than $u_i, v_i$ retains its full degree in $G$, and $u_i, v_i$ each lost one cut edge and gained $u_i v_i$). By minimality of $G$, $H_i'$ contains a simple cycle $C$ of length $2^{r_i}$ for some $r_i \ge 2$. Because $H_i \subseteq G$ is power-of-$2$-free, $C$ must contain the edge $u_i v_i$. Deleting $u_i v_i$ from $C$ leaves a simple $u_i$--$v_i$ path $P_i$ in $H_i$ of length $2^{r_i} - 1$.
+\end{itemize}
+Combining $P_1$, $P_2$, $e_1$, and $e_2$ produces a simple cycle in $G$ of length $(2^{r_1} - 1) + (2^{r_2} - 1) + 2 = 2^{r_1} + 2^{r_2}$. If $r_1 = r_2 = r$, this cycle has length $2^{r+1}$ ($r + 1 \ge 2$), contradicting that $G$ is power-of-$2$-free. Hence $r_1 \ne r_2$.
+\end{proof}
+
+\begin{proposition}[Double-contraction certificate across a $2$-edge-cut]\label{prop:2cut-double}
+Under the hypotheses of Proposition~\ref{prop:2cut}, set $A_i := \{s + 1 : s \in S_{H_i}(u_i, v_i)\}$ ($i = 1, 2$). Then:
+\begin{enumerate}
+  \item $(A_1 + A_2) \cap \{2^k : k \ge 2\} = \emptyset$;
+  \item $2^{r_1} \in A_1$ and $2^{r_2} \in A_2$ for some $r_1, r_2 \ge 1$ with $r_1 \ne r_2$;
+  \item $2^k + 1 \in A_1 + A_2$ for some $k \ge 2$;
+  \item $2^m + 2 \in A_1 + A_2$ for some $m \ge 2$.
+\end{enumerate}
+In particular, if both $A_1$ and $A_2$ are integer intervals $[a_i, b_i]$ satisfying $b_i \ge 2a_i$, then no such $2$-edge-cut can exist in $G$.
+\end{proposition}
+
+\begin{proof}
+Items~(1) and~(2) follow from Proposition~\ref{prop:2cut} (any crossing cycle has length $s_1 + s_2 + 2 = (s_1 + 1) + (s_2 + 1) \in A_1 + A_2$). For~(3), since $e_1$ belongs to a $2$-edge-cut, $e_1$ lies in no triangle; contracting $e_1$ preserves simplicity and $\delta \ge 3$, so minimality forces a $C_{2^k}$ ($k \ge 2$) in $G / e_1$ lifting to a $C_{2^k + 1}$ in $G$ crossing both $e_1$ and $e_2$, giving $2^k + 1 \in A_1 + A_2$.
+
+For~(4), contract both $e_1 = u_1 u_2$ to a vertex $w_1$ and $e_2 = v_1 v_2$ to a vertex $w_2$ to form $G' := G / \{e_1, e_2\}$ on $|V(G)| - 2$ vertices. Every vertex in $G'$ has degree at least~$3$ (in particular $d_{G'}(w_i) \ge 4$). Because $u_1$ and $u_2$ lie on opposite sides of the cut, they have no common neighbor in $G$; the same holds for $v_1$ and $v_2$. A parallel edge between $w_1$ and $w_2$ would require both $u_1 v_1 \in E(H_1)$ and $u_2 v_2 \in E(H_2)$, forming a $4$-cycle $u_1 v_1 v_2 u_2 u_1$ in $G$, impossible. Thus $G'$ is simple with $\delta(G') \ge 3$. By minimality of $G$, $G'$ contains a simple cycle $C'$ of length $2^m$ ($m \ge 2$). Since $H_1$ and $H_2$ are power-of-$2$-free, $C'$ cannot stay inside one side, and because $\{w_1, w_2\}$ separates $H_1 - \{u_1, v_1\}$ from $H_2 - \{u_2, v_2\}$, $C'$ must visit both $w_1$ and $w_2$. Thus $C'$ decomposes into a simple $u_1$--$v_1$ path in $H_1$ of length $s_1 \in S_{H_1}(u_1, v_1)$ and a simple $u_2$--$v_2$ path in $H_2$ of length $s_2 \in S_{H_2}(u_2, v_2)$ with $s_1 + s_2 = 2^m$, yielding $(s_1 + 1) + (s_2 + 1) = 2^m + 2 \in A_1 + A_2$.
+
+Finally, if $A_i = [a_i, b_i]$ with $b_i \ge 2a_i$, then $A_1 + A_2 = [a_1 + a_2, b_1 + b_2]$ satisfies $b_1 + b_2 \ge 2(a_1 + a_2)$ and therefore contains a power of~$2$, contradicting~(1).
+\end{proof}
+
+\begin{remark}[Arithmetic satisfiability with gaps]
+Items~(1)--(4) of Proposition~\ref{prop:2cut-double} do not by themselves rule out $2$-edge-cuts when $A_1, A_2$ have internal gaps: $A_1 = \{4, 5, 9\}$ and $A_2 = \{6, 8, 13\}$ satisfy~(1)--(4), $b_i \ge 2a_i$, and step-$1$/step-$2$ differences simultaneously ($4 \in A_1$, $8 \in A_2$, $17 = 2^4 + 1 \in A_1 + A_2$, $10 = 2^3 + 2 \in A_1 + A_2$, and $A_1 + A_2 = \{10, 11, 12, 13, 15, 17, 18, 21, 22\}$ avoids all powers of~$2$).
+\end{remark}
+
+\begin{proposition}[Bipartite parity impossibility]\label{prop:parity}
+Let $H$ be a bipartite $2$-attachment cubic gadget with bipartition $(X, Y)$ and attachments $u, v$. Then $u$ and $v$ lie in opposite color classes of $(X, Y)$. In particular, every simple $u$--$v$ path in $H$ has odd length, and $H + uv$ (when $uv \notin E(H)$) is bipartite.
+\end{proposition}
+
+\begin{proof}
+Suppose for contradiction that $u, v \in X$. Counting edges of $H$ by summing degrees on each side of the bipartition gives
+\[
+\sum_{x \in X} d_H(x) = 3|X| - 2 = |E(H)| = \sum_{y \in Y} d_H(y) = 3|Y|,
+\]
+so $3(|X| - |Y|) = 2$, which is impossible modulo~$3$. Hence $u$ and $v$ lie in opposite color classes, so every $u$--$v$ path has odd length.
+\end{proof}
+
+\begin{proposition}[Ring implication for Garcia's Conjecture]\label{prop:ring}
+Let $H$ be a power-of-$2$-free $2$-attachment cubic gadget with $a := \min S_H$ and $b := \max S_H$. If $b \le 2a$, then there exists $t \ge 2$ such that the cubic graph $R_t(H)$ formed by joining $t$ disjoint copies of $H$ in a cyclic ring by $t$ connecting edges is a counterexample to the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture. Consequently, the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture implies $\max S_H \ge 2\min S_H + 1$ for every power-of-$2$-free $2$-attachment cubic gadget $H$.
+\end{proposition}
+
+\begin{proof}
+Because $H$ is a $2$-attachment cubic gadget, $R_t(H)$ is $3$-regular and simple for every $t \ge 2$. Every simple cycle in $R_t(H)$ either lies inside a single copy of $H$ (hence is not of power-of-$2$ length, since $H$ is power-of-$2$-free) or traverses all $t$ copies of $H$ and all $t$ connecting edges, so its length lies in the interval $[t(a + 1),\, t(b + 1)]$.
+
+Assume $b \le 2a$, so $b + 1 < 2(a + 1)$. Choose an integer $k \ge 2$ large enough that
+\[
+\frac{2^{k+1}}{b + 1} - \frac{2^k}{a + 1} = 2^k \cdot \frac{2(a + 1) - (b + 1)}{(a + 1)(b + 1)} > 2.
+\]
+Then the open interval $\bigl(\frac{2^k}{a+1},\, \frac{2^{k+1}}{b+1}\bigr)$ has width strictly greater than~$2$, so it contains an integer $t \ge 2$. For this $t$, we have $2^k < t(a + 1) \le t(b + 1) < 2^{k+1}$, so $[t(a+1), t(b+1)]$ contains no power of~$2$. Thus $R_t(H)$ is a $3$-regular graph with no power-of-$2$ cycle.
+\end{proof}
+
+\begin{lemma}[Left-Endpoint Lemma for $2$- and $3$-attachment subgraphs]\label{lem:left}
+Let $H \subseteq G$ be an induced subgraph separated from $G - H$ by $q \in \{2, 3\}$ attachment terminals. Suppose $C$ is a simple cycle in $G$ of length $2^K + 1$ ($K \ge 2$) that enters $H$ at terminal $u$, traverses $H$ along a path $P$ of length $\ell \in S_H(u, v)$, and exits at terminal $v$. Then $\ell - 1 \notin S_H(u, v)$. (Similarly, if $|E(C)| = 2^m + 2$ with $m \ge 2$, then $\ell - 2 \notin S_H(u, v)$.)
+\end{lemma}
+
+\begin{proof}
+Because $H$ has at most $3$ terminals, $C$ can traverse $H$ at most once, so $C \setminus V(P)$ lies strictly outside $H$ and avoids any third terminal $w \in V(H)$. If $\ell - 1 \in S_H(u, v)$, let $P' \subseteq H$ be any simple $u$--$v$ path of length $\ell - 1$. Then $P'$ is internally vertex-disjoint from $C \setminus V(P)$, so replacing $P$ by $P'$ yields a simple cycle of length $2^K$ in $G$, a contradiction. The identical argument gives $\ell - 2 \notin S_H(u, v)$ when $|E(C)| = 2^m + 2$.
+\end{proof}
+
+\begin{theorem}[Odd-Left-Endpoint Parity Theorem for $3$-attachment expansions]\label{thm:odd-left}
+No minimal counterexample $G$ can be formed by replacing every vertex $v$ of a finite simple $3$-regular base graph $B$ with a $3$-attachment cubic gadget $H_v$ (connecting its three attachments to the three incident edges of $v$ in $B$) such that for every $v \in V(B)$ and every pair of distinct attachments $t_i, t_j$ of $H_v$, every left-endpoint $\ell \in S_{H_v}(t_i, t_j)$ (meaning $\ell - 1 \notin S_{H_v}(t_i, t_j)$) is odd.
+\end{theorem}
+
+\begin{proof}
+Pick any base edge $e \in E(B)$ joining distinct gadgets $H_u$ and $H_v$. Since $e$ joins distinct attachments of disjoint $3$-attachment subgraphs, $e$ lies in no triangle of $G$. Contracting $e$ therefore preserves simplicity and $\delta(G / e) \ge 3$, so minimality of $G$ yields a simple cycle $C$ in $G$ of length $2^K + 1$ ($K \ge 2$) containing $e$. Let $H_{w_1}, \dots, H_{w_k}$ be the sequence of gadgets visited by $C$, traversed along terminal-to-terminal paths of lengths $\ell_1, \dots, \ell_k$. By Lemma~\ref{lem:left}, each $\ell_i$ is a left-endpoint of $S_{H_{w_i}}$, hence odd by hypothesis. Because $C$ traverses $k$ gadgets and $k$ base edges, its total length is
+\[
+|E(C)| = \sum_{i=1}^k (\ell_i + 1),
+\]
+which is a sum of even integers and therefore even, contradicting $|E(C)| = 2^K + 1$.
+\end{proof}
+
+\begin{corollary}[No $C_3$- or $H_{15}$-expanded minimal counterexample]\label{cor:c3h15}
+No minimal counterexample $G$ has a vertex partition into $3$-attachment subgraphs each isomorphic to $C_3$ (unique left-endpoint $1$) or $H_{15}$ (left-endpoints $3$ and $5$). In particular, no minimal counterexample is the truncation of a cubic graph or an $H_{15}$-expansion of any cubic base graph.
+\end{corollary}
+
+\section{Computational Census: Residue-Window Traps and \texorpdfstring{$3$}{3}-Edge-Cut Classification}\label{sec:comp}
+
+All enumerations below were executed via \texttt{nauty-geng}~\cite{McKayPiperno2014} and are reproduced by \texttt{scripts/verify\_note8\_cuts.py}.
+
+\subsection{Edge-rooted residue-window traps (\texorpdfstring{$q = 2$}{q = 2})}
+By Gao, Huo, Liu, and Ma~\cite[Theorem~1.2]{GHLM2022}, every $2$-connected $2$-attachment cubic gadget $H$ contains two simple $u$--$v$ paths whose lengths differ by $1$ or~$2$, ruling out single-residue obstructions modulo any $m \ge 3$. To test whether \emph{residue-window} traps exist, we checked for every $2$-connected $2$-attachment cubic gadget $H$ and every modulus $q \in \{3, \dots, 30\}$ whether $(S_H + 1) \bmod q$ is disjoint from $P_q := \{2^k \bmod q : k \ge 2\}$. Table~\ref{tab:n3} summarizes the results.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Edge-rooted residue-window traps ($3 \le q \le 30$) among $2$-connected $2$-attachment cubic gadgets.}\label{tab:n3}
+\begin{tabular}{@{}lcrrp{6.2cm}@{}}
+\toprule
+$n$ & Filter & $2$-conn.\ & Traps & Representative trap $(q,\; S_H)$ \\
+\midrule
+$4$  & all        & $1$   & $0$  & --- \\
+$6$  & all        & $4$   & $1$  & $q = 4$, $S_H = \{1, 4, 5\}$ ($S_H + 1 \equiv \{1, 2\} \pmod 4$) \\
+$8$  & all        & $17$  & $0$  & --- \\
+$10$ & all        & $101$ & $3$  & $q = 4$, $S_H = \{4, 5\}$ ($S_H + 1 \equiv \{1, 2\} \pmod 4$) \\
+$12$ & $C_4$-free & $74$  & $0$  & --- \\
+$14$ & $C_4$-free & $669$ & $10$ & $q = 12$, $S_H = \{4, 5, 6, 8, 9, 10, 11, 12, 13\}$ ($P_{12} = \{4, 8\}$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Single-gadget residue-window traps occur at small $n$ because a gadget of order $n \le 14$ can omit $3$ and $7$ from $S_H$. Because~\cite[Theorem~1.2]{GHLM2022} forces a $+1$ or $+2$ step in $S_H$, chaining $t \ge q$ copies in series immediately covers all residues (or all even residues) modulo~$q$ and breaks the window trap.
+
+\subsection{Exhaustive \texorpdfstring{$3$}{3}-edge-cut classification (\texorpdfstring{$n \le 15$}{n <= 15}) and reducibility test}
+For $q = 3$, any simple cycle in a graph $G$ crossing a $3$-edge-cut separating off a $3$-attachment cubic subgraph $K$ can traverse $K$ at most once (crossing twice requires four distinct terminals). Consequently, if a strictly smaller power-of-$2$-free $3$-attachment cubic gadget $K'$ satisfies $S_{K'}(t_i, t_j) \subseteq S_K(t_i, t_j)$ for all $1 \le i < j \le 3$ (under some bijection of the three terminals), then replacing $K$ by $K'$ preserves $\delta \ge 3$ and lifts every power-of-$2$ cycle back to $G$, forbidding $K$ in any minimal counterexample.
+
+We exhaustively enumerated all $C_4$-free $3$-attachment cubic gadgets on odd orders $n \in \{3, 5, 7, 9, 11, 13, 15\}$ (even orders are impossible by handshaking since $3(n - 3) + 6 = 3n - 3$ must be even) and filtered for $\{C_4, C_8\}$-freeness (equivalent to power-of-$2$-freeness for $n \le 15$).
+
+\begin{theorem}[Exhaustive $3$-edge-cut classification for $n \le 15$]\label{thm:3cut}
+Among all $6{,}368$ $C_4$-free $3$-attachment cubic gadgets on $n \le 15$ vertices, exactly four are $\{C_4, C_8\}$-free (Table~\ref{tab:n4}): the triangle $C_3$ ($n = 3$), two $7$-vertex gadgets (\texttt{FCptO} and \texttt{FCZTO}), and a unique $15$-vertex gadget (\texttt{N?AA@AODAOP\_KGGoGH?}, matching $H_{15}$ of~\cite{Garcia2026}). In particular, no minimal counterexample to the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture contains a $3$-edge-cut separating off a cubic side of order $5, 9, 11,$ or $13$. Moreover, none of the four gadgets has its pairwise path spectra dominated by a strictly smaller power-of-$2$-free $3$-attachment gadget.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Exhaustive \texttt{nauty-geng} census of $3$-attachment cubic gadgets ($n \le 15$).}\label{tab:n4}
+\begin{tabular}{@{}rrrp{7.2cm}@{}}
+\toprule
+$n$ & $C_4$-free & $\{C_4, C_8\}$-free & Graph6 ID and pairwise spectra $(S(t_1,t_2), S(t_1,t_3), S(t_2,t_3))$ \\
+\midrule
+$3$  & $1$     & $1$ & \texttt{Bw}: $\{1,2\},\; \{1,2\},\; \{1,2\}$ \\
+$5$  & $0$     & $0$ & --- \\
+$7$  & $2$     & $2$ & \texttt{FCptO}: $\{2..6\},\; \{2..6\},\; \{2..6\}$; \texttt{FCZTO}: $\{2..6\},\; \{2..6\},\; \{3..6\}$ \\
+$9$  & $10$    & $0$ & --- \\
+$11$ & $57$    & $0$ & --- \\
+$13$ & $525$   & $0$ & --- \\
+$15$ & $5{,}775$ & $1$ & \texttt{N?AA@AODAOP\_KGGoGH?}: $\{3..14\},\; \{3..14\},\; \{5..14\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Negative verdict on small-$n$ spectrum-dominated reducibility]
+For $q = 2$, no $\{C_4, C_8, C_{16}\}$-free replacement $K'$ exists below $n = 26$~\cite{Note3}. For $q = 3$, Theorem~\ref{thm:3cut} shows that $H_{15}$ is the only power-of-$2$-free gadget in $7 < n \le 15$, and its third terminal pair has $\min S = 5$ (missing $2, 3, 4$), so $C_3$ and the $7$-vertex gadgets fail to embed in its spectrum. Thus naive spectrum-dominated reducibility yields zero reductions through $n = 15$ for $q = 3$ and $n = 24$ for $q = 2$.
+\end{remark}
+
+\begin{thebibliography}{10}
+
+\bibitem{DucoffeDumitru2026}
+G.~Ducoffe and B.~Dumitru, \emph{Towards a more structured search for Erd\H{o}s--Gy\'{a}rf\'{a}s counter-examples}, preprint, \texttt{arXiv:2609.28594v1} (2026).
+
+\bibitem{Erdos1997}
+P.~Erd\H{o}s, \emph{Some old and new problems in various branches of combinatorics}, Discrete Math.\ \textbf{165--166} (1997), 227--231.
+
+\bibitem{GHLM2022}
+J.~Gao, Q.~Huo, C.-H.~Liu, and J.~Ma, \emph{A unified proof of conjectures on cycle lengths in graphs}, Int.\ Math.\ Res.\ Not.\ IMRN (2022), no.~10, 7615--7653.
+
+\bibitem{Garcia2026}
+F.~Garc\'{i}a, \emph{Power-of-2 cycles in cubic graphs}, preprint, \texttt{arXiv:2609.04686} (2026).
+
+\bibitem{McKayPiperno2014}
+B.~D.~McKay and A.~Piperno, \emph{Practical graph isomorphism, II}, J.\ Symbolic Comput.\ \textbf{60} (2014), 94--112.
+
+\bibitem{Note3}
+A.~Doshi, \emph{Dyadic Delay and Certified Lower Bounds for $\{C_4, C_8, C_{16}\}$-Free Cubic Gadgets}, companion repository, \url{https://github.com/adoshi-6/dyadic-delay-cubic-gadgets} (tag \texttt{v0.2}, 2026).
+
+\end{thebibliography}
+
+\end{document}

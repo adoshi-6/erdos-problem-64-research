@@ -1,0 +1,89 @@
+{
+  "date_utc": "2026-12-11T22:16:00Z",
+  "experiment": "LRAT-certified 3-attachment cubic gadget bounds extending Garcia Prop 6.2(1) (arXiv:2609.04686v1)",
+  "toolchain": {
+    "encoder": "three_attachment_gadgets.cpp (g++ 14.2.0 -O3 -std=c++17, libcadical 1.7.4)",
+    "solver": "cadical -q --lrat --no-binary (CaDiCaL 1.7.3)",
+    "checker": "lrat-check (Debian Trixie drat-trim 0.0~git20240428.effa1dc-2, commit effa1dc)",
+    "independent_cnf_audit": "audit_static_cnfs.py (all 14 two-att and three-att static CNFs passed with bad=0)"
+  },
+  "lrat_verified_unsat": [
+    {
+      "n": 5,
+      "min_dist": 1,
+      "forbidden": ["C4", "C8"],
+      "vars": 81,
+      "clauses": 245,
+      "blocked_c8": 0,
+      "cnf_bytes": 2537,
+      "lrat_bytes": 2318,
+      "verdict": "c VERIFIED",
+      "cnf_sha256": "bc58a9edde904cc406044b3951a35cd3d53f75b47f9ada34922f06f5c4fb4145",
+      "lrat_sha256": "79ac2bc07c6139b81227adf4d432a71b352b0a5333c756039f33ab6812f7af5d"
+    },
+    {
+      "n": 9,
+      "min_dist": 1,
+      "forbidden": ["C4", "C8"],
+      "vars": 335,
+      "clauses": 1478,
+      "blocked_c8": 74,
+      "cnf_bytes": 21673,
+      "lrat_bytes": 33125,
+      "verdict": "c VERIFIED",
+      "cnf_sha256": "646a09965373db3d31113b3552658986110fb0bde699cd86c142db441487c504",
+      "lrat_sha256": "b29dfe97bddc93c954324d2f9814bddfb13188c164a99c4d9d80a4756cb67928"
+    },
+    {
+      "n": 11,
+      "min_dist": 1,
+      "forbidden": ["C4", "C8"],
+      "vars": 528,
+      "clauses": 3194,
+      "blocked_c8": 564,
+      "cnf_bytes": 57201,
+      "lrat_bytes": 186261,
+      "verdict": "c VERIFIED",
+      "cnf_sha256": "fb4167ce3dcf7016ebd5824a2e65c78ef4932832fb7a9dd3a2b6a3ed094ed861",
+      "lrat_sha256": "71f0b2da2ccfc5279dd72ae765b33259b7c72cdade3612e16b13db83708c1986"
+    },
+    {
+      "n": 13,
+      "min_dist": 1,
+      "forbidden": ["C4", "C8"],
+      "vars": 765,
+      "clauses": 8044,
+      "blocked_c8": 3500,
+      "cnf_bytes": 186812,
+      "lrat_bytes": 900086,
+      "verdict": "c VERIFIED",
+      "cnf_sha256": "9b8018ac627b3441f5e525e54f4ba7ad21d4e930b81aab61b1f25eaadee1bd0f",
+      "lrat_sha256": "3c55efac53b7483d4a47d037ededfb04a7e3f64cb182fb0e7e882306402eafc9"
+    }
+  ],
+  "positive_controls": {
+    "n7_H7_prime": {
+      "n": 7,
+      "S01": [2, 3, 4, 5, 6],
+      "S02": [2, 3, 4, 5, 6],
+      "S12": [2, 3, 4, 5, 6],
+      "C": [3, 5, 6],
+      "edges": "0-3 0-4 1-3 1-5 2-3 2-6 4-5 4-6 5-6"
+    },
+    "n15_H15": {
+      "n": 15,
+      "S01": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
+      "S02": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
+      "S12": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
+      "C": [3, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15],
+      "edges": "0-3 0-4 1-5 1-6 2-7 2-8 3-5 3-9 4-10 4-11 5-9 6-7 6-12 7-12 8-13 8-14 9-10 10-11 11-13 12-14 13-14"
+    }
+  },
+  "explicit_two_att_c4c8c16_free_upper_bound": {
+    "source": "Exoo/Garcia G_78 minus edge (0, 1)",
+    "n": 78,
+    "min_S": 16,
+    "verified_max_S_lower_bound": 47,
+    "ratio_lower_bound": 2.9375
+  }
+}

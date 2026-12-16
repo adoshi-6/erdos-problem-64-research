@@ -1,0 +1,63 @@
+{
+  "date_utc": "2026-12-12T03:52:38Z",
+  "elapsed_sec": 3.523,
+  "unlabeled_2conn_2att": [
+    {
+      "n": 4,
+      "unlabeled_2conn_2att": 1,
+      "max_gcd": 1,
+      "missing_diff_1_or_2": 0
+    },
+    {
+      "n": 6,
+      "unlabeled_2conn_2att": 3,
+      "max_gcd": 2,
+      "missing_diff_1_or_2": 0
+    },
+    {
+      "n": 8,
+      "unlabeled_2conn_2att": 13,
+      "max_gcd": 2,
+      "missing_diff_1_or_2": 0
+    },
+    {
+      "n": 10,
+      "unlabeled_2conn_2att": 83,
+      "max_gcd": 2,
+      "missing_diff_1_or_2": 0
+    }
+  ],
+  "sampled_2conn_2att": [
+    {
+      "n": 12,
+      "trials": 3000,
+      "seed": 512,
+      "accepted_2conn": 344,
+      "max_gcd": 2,
+      "missing_diff_1_or_2": 0
+    },
+    {
+      "n": 14,
+      "trials": 3000,
+      "seed": 514,
+      "accepted_2conn": 340,
+      "max_gcd": 1,
+      "missing_diff_1_or_2": 0
+    },
+    {
+      "n": 16,
+      "trials": 3000,
+      "seed": 516,
+      "accepted_2conn": 392,
+      "max_gcd": 2,
+      "missing_diff_1_or_2": 0
+    }
+  ],
+  "c4free_pendant_obstruction": {
+    "n": 370,
+    "cubic": true,
+    "girth": 5,
+    "c4_free": true,
+    "giant_2conn_block_size": 40
+  }
+}
