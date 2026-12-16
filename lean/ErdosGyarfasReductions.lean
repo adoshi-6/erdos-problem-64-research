@@ -495,4 +495,103 @@ theorem two_c4_expansion_hits_pow2 (a b S0 S1 S2 : Nat)
     rw [Nat.pow_succ, Nat.mul_comm]
   omega
 
+/-- Theorem 25 (Bipartite 4-Attachment Color-Balance Lemma):
+    In any bipartite 4-attachment cubic graph F (4 terminals of degree 2, all other vertices
+    of degree 3), the 4 terminals must split 2 + 2 across the bipartition (X, Y). -/
+theorem bipartite_4att_split_2_2 (x y a b : Nat)
+    (hab : a + b = 4)
+    (hbal : 3 * x + b = 3 * y + a) :
+    a = 2 ∧ b = 2 := by
+  omega
+
+/-- Minimal abstract group structure (zero Mathlib imports) for formalizing the
+    Normal-Sylow-2 Cubic Cayley Theorem (Proposition 6). -/
+structure SimpleGroup (G : Type) where
+  mul : G → G → G
+  one : G
+  inv : G → G
+  mul_assoc : ∀ x y z, mul (mul x y) z = mul x (mul y z)
+  one_mul : ∀ x, mul one x = x
+  mul_one : ∀ x, mul x one = x
+  mul_left_inv : ∀ x, mul (inv x) x = one
+  mul_right_inv : ∀ x, mul x (inv x) = one
+
+def gpow {G : Type} (grp : SimpleGroup G) (x : G) : Nat → G
+  | 0 => grp.one
+  | n + 1 => grp.mul (gpow grp x n) x
+
+theorem gpow_add {G : Type} (grp : SimpleGroup G) (x : G) (m n : Nat) :
+    gpow grp x (m + n) = grp.mul (gpow grp x m) (gpow grp x n) := by
+  induction n with
+  | zero => simp [gpow, grp.mul_one]
+  | succ k ih =>
+    rw [Nat.add_succ]
+    simp only [gpow]
+    rw [ih, grp.mul_assoc]
+
+/-- Key algebraic core of Proposition 6 (Normal-Sylow-2 Cubic Cayley Theorem):
+    If a and a' are involutions with w = a * a' of order 2^r (r >= 1), then w^k != a
+    for every k < 2^r. Indeed, w^k = a forces a * w^k * a = a, whereas a * w * a = w^-1
+    implies w^(2k) = 1, so k = 0 (contradicting a != 1) or 2k = 2^r (forcing w^k to be the
+    unique involution in <w> and hence a = a', contradicting w != 1).
+    Wait: even simpler! If a = w^k, then a' = a * w = w^(k+1), so a and a' commute
+    (since powers of w commute!), giving w^2 = a a' a a' = a^2 a'^2 = 1, and in fact
+    if a = w^k then w = a * a' implies a' = w^(k+1) and a^2 = 1 => w^(2k) = 1,
+    while a'^2 = 1 => w^(2k+2) = 1 => w^2 = 1 => r = 1, k = 1 => a = w = a * a' => a' = 1! -/
+theorem involution_not_in_cyclic_product {G : Type} (grp : SimpleGroup G)
+    (a a' : G)
+    (ha_ne1 : a ≠ grp.one)
+    (ha'_ne1 : a' ≠ grp.one)
+    (ha2 : grp.mul a a = grp.one)
+    (ha'2 : grp.mul a' a' = grp.one)
+    (w : G) (hw : w = grp.mul a a')
+    (ord_w : Nat)
+    (hord_min : ∀ d, 0 < d → d < ord_w → gpow grp w d ≠ grp.one)
+    (hord_gt1 : 1 < ord_w)
+    (k : Nat) (hk : k < ord_w) :
+    gpow grp w k ≠ a := by
+  intro heq
+  -- If w^k = a, then a' = a * w = w^(k+1)
+  have ha'_eq : a' = gpow grp w (k + 1) := by
+    simp only [gpow]
+    rw [heq, hw, ← grp.mul_assoc, ha2, grp.one_mul]
+  -- From a^2 = 1 we get w^(2k) = 1
+  have h2k : gpow grp w (k + k) = grp.one := by
+    rw [gpow_add, heq, ha2]
+  -- From a'^2 = 1 we get w^(2k+2) = 1
+  have h2k2 : gpow grp w ((k + 1) + (k + 1)) = grp.one := by
+    rw [gpow_add, ← ha'_eq, ha'2]
+  -- Hence w^2 = 1!
+  have hw2 : gpow grp w 2 = grp.one := by
+    have hsplit : (k + 1) + (k + 1) = (k + k) + 2 := by omega
+    rw [hsplit, gpow_add, h2k, grp.one_mul] at h2k2
+    exact h2k2
+  -- Since ord_w > 1 and w^2 = 1, we must have ord_w = 2 (else 0 < 2 < ord_w contradicts hord_min)
+  have hord2 : ord_w = 2 := by
+    by_cases h2lt : 2 < ord_w
+    · exact False.elim (hord_min 2 (by omega) h2lt hw2)
+    · omega
+  -- Thus k < 2, so k = 0 or k = 1
+  have hk01 : k = 0 ∨ k = 1 := by omega
+  rcases hk01 with rfl | rfl
+  · simp [gpow] at heq
+    exact ha_ne1 heq.symm
+  · simp [gpow, grp.one_mul] at heq
+    -- w = a => a * a' = a => a' = 1
+    rw [hw] at heq
+    have : a' = grp.one := by
+      have hmul := congrArg (grp.mul a) heq
+      rw [← grp.mul_assoc, ha2, grp.one_mul] at hmul
+      exact hmul
+    exact ha'_ne1 this
+
+/-- Theorem 27 (Girth-10 Bottleneck Diameter Arithmetic Core, Proposition 7(2)):
+    If q disjoint 9-layer windows each hold >= 46 vertices inside an n-vertex graph
+    and diam <= 9*q + 8, then 46 * diam <= 9 * n + 368. -/
+theorem girth10_bottleneck_bound (n diam q : Nat)
+    (hpack : 46 * q ≤ n)
+    (hdiam : diam ≤ 9 * q + 8) :
+    46 * diam ≤ 9 * n + 368 := by
+  omega
+
 end ErdosGyarfas
