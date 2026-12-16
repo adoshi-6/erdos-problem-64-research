@@ -482,4 +482,17 @@ theorem theorem_tw3_2connected_cubic :
     (k4MinusEKillsAll && k33MinusEKillsAll) = true := by
   decide
 
+/-- Theorem 24 (Two-C4 Expansion Arithmetic Core):
+    For any S0, S1, S2 : Nat with S0 + S1 = 2^a - 3 and S0 + S2 = 2^b - 3 (2 <= a <= b),
+    the outer C6 interval [6 + (S0 + S1 + S2), 6 + 2*(S0 + S1 + S2)] always contains 2^(b + 1). -/
+theorem two_c4_expansion_hits_pow2 (a b S0 S1 S2 : Nat)
+    (hab : a ≤ b)
+    (h1 : S0 + S1 + 3 = 2 ^ a)
+    (h2 : S0 + S2 + 3 = 2 ^ b) :
+    6 + (S0 + S1 + S2) ≤ 2 ^ (b + 1) ∧ 2 ^ (b + 1) ≤ 6 + 2 * (S0 + S1 + S2) := by
+  have hpow_le : 2 ^ a ≤ 2 ^ b := Nat.pow_le_pow_right (by omega) hab
+  have hnext : 2 ^ (b + 1) = 2 * 2 ^ b := by
+    rw [Nat.pow_succ, Nat.mul_comm]
+  omega
+
 end ErdosGyarfas
