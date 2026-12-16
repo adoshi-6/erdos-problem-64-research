@@ -706,4 +706,39 @@ theorem frobenius_type2_inversion_c4 {G : Type} (grp : SimpleGroup G)
     grp.mul (grp.mul a b) (grp.mul a b) = grp.one := by
   rw [← grp.mul_assoc, hinv, grp.mul_left_inv]
 
+/-- Theorem 31 (IC3 Shift-Closure Impossibility Barrier):
+    No nonempty spectral predicate Phi on sets of natural numbers that is closed under
+    arbitrary +0/+1 shifts can ever imply that a set contains a Mersenne number 2^r - 1 (r >= 2). -/
+def IsMersenne (x : Nat) : Prop :=
+  ∃ r : Nat, r ≥ 2 ∧ x = 2 ^ r - 1
+
+def ShiftedBy01 (S S' : Nat → Prop) : Prop :=
+  ∃ δ : Nat → Nat, (∀ x, δ x ≤ 1) ∧ ∀ y, S' y ↔ ∃ x, S x ∧ y = x + δ x
+
+theorem shift_closed_cannot_imply_mersenne
+    (Phi : (Nat → Prop) → Prop)
+    (hnonempty : ∃ S0, Phi S0)
+    (hclosed : ∀ S S', Phi S → ShiftedBy01 S S' → Phi S') :
+    ¬ (∀ S, Phi S → ∃ x, S x ∧ IsMersenne x) := by
+  intro himp
+  rcases hnonempty with ⟨S0, hPhi0⟩
+  -- Define δ(x) = 1 if x is odd, 0 if x is even: maps every element to an EVEN number!
+  let δ : Nat → Nat := fun x => x % 2
+  let S' : Nat → Prop := fun y => ∃ x, S0 x ∧ y = x + δ x
+  have hshift : ShiftedBy01 S0 S' := ⟨δ, fun x => by dsimp [δ]; omega, fun y => Iff.rfl⟩
+  have hPhi' : Phi S' := hclosed S0 S' hPhi0 hshift
+  rcases himp S' hPhi' with ⟨y, ⟨x, _, hy⟩, ⟨r, hr, hmer⟩⟩
+  have hpow : 2 ^ r = 2 * 2 ^ (r - 1) := by
+    cases r with
+    | zero => omega
+    | succ j =>
+      simp only [Nat.add_sub_cancel]
+      rw [Nat.pow_succ, Nat.mul_comm]
+  have hge4 : 2 ^ r ≥ 4 := by
+    have : 2 ^ 2 ≤ 2 ^ r := Nat.pow_le_pow_right (by omega) hr
+    omega
+  -- y = x + (x % 2) is even, whereas 2^r - 1 is odd!
+  dsimp [δ] at hy
+  omega
+
 end ErdosGyarfas

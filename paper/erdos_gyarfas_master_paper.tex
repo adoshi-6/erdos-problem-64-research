@@ -459,6 +459,23 @@ Explicitly, the ten non-backtracking witness words are $(a,c,a,c)$, $(a,b,a,b)$,
 (2)~Choosing lengths independently inside each pocket lifts the quotient cycle to every integer in $[A, B]$, where $A = s + \sum_{i=1}^r a_i \ge 2$ and $B = s + \sum_{i=1}^r b_i$. The hypothesis $\sum_{i=1}^r (b_i - 2 a_i) \ge s$ is equivalent to $B \ge 2 A$, so $[A, B]$ contains a power of~$2$ ($2^k \ge 4$, Lean~4 Theorem~28).
 \end{proof}
 
+\begin{proposition}[$3$-Connected $K_5$-Minor-Free Cubic Graphs, Width-$4$ Layer Exclusion, and $4$-Rail Rung Closure]\label{prop:k5_w4_rung}
+\leavevmode
+\begin{enumerate}
+  \item Every finite simple $3$-connected $K_5$-minor-free $3$-regular graph $G$ contains a simple cycle of length $2^m$ for some $2 \le m \le 7$.
+  \item In every finite simple $\{C_4, C_8\}$-free bipartite $3$-regular graph $B$ (allowing arbitrary $C_6$'s, with no periodicity assumption), no five consecutive BFS layers $L_t, L_{t+1}, L_{t+2}, L_{t+3}, L_{t+4}$ can all have size~$4$.
+  \item Every finite simple $3$-regular graph obtained by gluing two rung-generated $4$-attachment cubic gadgets across all four ports contains $C_4$, $C_8$, $C_{16}$, or~$C_{32}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1)~By Wagner's decomposition theorem, every $3$-connected $K_5$-minor-free graph is built from planar graphs and the Wagner graph $V_8$ via $3$-clique-sums. Since $V_8$ is triangle-free, no $3$-clique-sum attaches to $V_8$. In a $3$-regular graph, a $3$-clique-sum of planar $3$-regular graphs replaces a triangle by a $3$-edge-cut into a planar $3$-regular graph, preserving planarity. Thus $G$ is either $V_8$ (which contains $C_4$ and $C_8$) or a $3$-connected planar $3$-regular graph (which contains $C_{2^m}$ for some $2 \le m \le 7$ by~\cite{HK2013}).
+
+(2)~Exhaustive $S_4 \times S_4$ symmetry-reduced backtracking over all seven degree-balanced edge-count pairs $(e_0, e_1) \in \{(3,9),(9,3),(4,8),(8,4),(5,7),(7,5),(6,6)\}$ (\texttt{scripts/prove\_c4c8\_bottleneck\_cpp.cpp}, $24{,}133$ total DFS nodes) establishes that every non-periodic $\{C_4, C_8\}$-free width-$4$ bipartite $3$-regular layer sequence terminates at most at $3$ transition matrices ($2$ internal degree-$3$ layers), ruling out five consecutive layers of size~$4$.
+
+(3)~Iterating the $4$-port rung extension from the base edge-gadget over $\{C_4, C_8, C_{16}, C_{32}\}$-free $9$-channel spectra reaches an exact fixed point of $7$ canonical states in $5$ rounds, and all $672$ oriented $4$-port gluings of pairs from these $7$ states realize a cycle in $\{4, 8, 16, 32\}$ (\texttt{scripts/test\_tw4\_series\_closure.py}).
+\end{proof}
+
 \section{Master Reduction and Remaining Open Regimes}\label{sec:reduction}
 
 Combining~(DD1)--(DD4) of~\cite{DucoffeDumitru2026}, \cite{LM2023}, and Theorems~\ref{thm:highgirth}--\ref{thm:mixed} yields an exact reduction of the full Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture.
