@@ -594,4 +594,116 @@ theorem girth10_bottleneck_bound (n diam q : Nat)
     46 * diam ≤ 9 * n + 368 := by
   omega
 
+/-- Theorem 28 (Weighted Pocket-Quotient Doubling Lemma, Proposition 9(2)):
+    If a quotient cycle has s uncontracted edges and pocket-interval sums sumA, sumB
+    with s + sumA >= 2 and sumB >= 2 * sumA + s, then [s + sumA, s + sumB] contains 2^k (k >= 2). -/
+theorem pocket_quotient_doubling_hits_pow2 (s sumA sumB : Nat)
+    (hlo : s + sumA ≥ 2)
+    (hdbl : sumB ≥ 2 * sumA + s) :
+    ∃ k : Nat, k ≥ 2 ∧ s + sumA ≤ 2 ^ k ∧ 2 ^ k ≤ s + sumB := by
+  -- Find unique k >= 2 with 2^(k-1) < s + sumA <= 2^k, or if s + sumA = 2^m choose k = m
+  suffices h : ∀ A : Nat, A ≥ 2 → ∃ k : Nat, k ≥ 2 ∧ A ≤ 2 ^ k ∧ 2 ^ k ≤ 2 * A by
+    rcases h (s + sumA) hlo with ⟨k, hk, h1, h2⟩
+    exact ⟨k, hk, h1, by omega⟩
+  intro A
+  induction A with
+  | zero => intro h; omega
+  | succ j ih =>
+    intro h
+    by_cases hj : j < 2
+    · refine ⟨2, by omega, by omega, by omega⟩
+    · rcases ih (by omega) with ⟨k, hk, h1, h2⟩
+      by_cases hle : j + 1 ≤ 2 ^ k
+      · exact ⟨k, hk, hle, by omega⟩
+      · have hpow : 2 ^ (k + 1) = 2 * 2 ^ k := by
+          rw [Nat.pow_succ, Nat.mul_comm]
+        exact ⟨k + 1, by omega, by omega, by omega⟩
+
+/-- Helpers for Theorem 29 (Proposition 8: Generalized Dihedral Dih(A) = A rtimes Z_2):
+    Verify W_16 and all 10 nontrivial collision-relation C_4 / C_8 witness words in Z^2. -/
+def dihStep (pt : Int × Int) (ch : Nat) : Int × Int :=
+  let (kx, ky) : Int × Int :=
+    if ch == 0 then (0, 0) else if ch == 1 then (1, 0) else (0, 1)
+  (kx - pt.1, ky - pt.2)
+
+def dihWalkPts : List Nat → Int × Int → List (Int × Int)
+  | [], _ => []
+  | c :: cs, pt =>
+    let nxt := dihStep pt c
+    nxt :: dihWalkPts cs nxt
+
+def dihNonBacktrack (w : List Nat) : Bool :=
+  match w with
+  | [] => false
+  | h :: _ =>
+    let rec go : List Nat → Bool
+      | [] => true
+      | [last] => last != h
+      | a :: b :: rest => (a != b) && go (b :: rest)
+    go w
+
+def dihSameCoset (p q : Int) (a b : Int × Int) : Bool :=
+  let dx := a.1 - b.1
+  let dy := a.2 - b.2
+  if p == 0 then dx == 0 && dy % q == 0
+  else if q == 0 then dy == 0 && dx % p == 0
+  else dx * q == dy * p && dx % p == 0
+
+def dihWalkValidMod (p q : Int) (w : List Nat) : Bool :=
+  let pts := (0, 0) :: dihWalkPts w (0, 0)
+  let lastPt := pts.getLast!
+  dihNonBacktrack w &&
+  (w.length == 4 || w.length == 8) &&
+  dihSameCoset p q lastPt (0, 0)
+
+def dihW16 : List Nat := [0, 1, 0, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 2, 1, 2]
+
+def dihCollisionWitnesses : List ((Int × Int) × List Nat) :=
+  [ ((0, 2),  [0, 2, 0, 2]),
+    ((2, 0),  [0, 1, 0, 1]),
+    ((2, -2), [1, 2, 1, 2]),
+    ((1, 1),  [0, 1, 0, 2]),
+    ((1, -2), [0, 2, 1, 2]),
+    ((2, -1), [0, 1, 2, 1]),
+    ((1, 2),  [0, 1, 0, 1, 0, 2, 1, 2]),
+    ((2, 1),  [0, 1, 2, 1, 0, 2, 0, 2]),
+    ((3, -1), [0, 1, 2, 1, 2, 1, 0, 2]),
+    ((3, 0),  [0, 1, 0, 1, 2, 1, 0, 2]) ]
+
+def dihCheckAll : Bool :=
+  let pts := (0, 0) :: dihWalkPts dihW16 (0, 0)
+  let closes := pts.getLast! == (0, 0)
+  let ev := [0, 2, 4, 6, 8, 10, 12, 14].map (fun i => pts[i]!)
+  let od := [1, 3, 5, 7, 9, 11, 13, 15].map (fun i => pts[i]!)
+  let distinct (xs : List (Int × Int)) : Bool :=
+    xs.eraseDups.length == xs.length
+  let relCovered (a b : Int × Int) : Bool :=
+    let dx := a.1 - b.1
+    let dy := a.2 - b.2
+    let (px, py) := if dx < 0 || (dx == 0 && dy < 0) then (-dx, -dy) else (dx, dy)
+    (px == 0 && py == 1) || (px == 1 && py == 0) || (px == 1 && py == -1) ||
+    dihCollisionWitnesses.any (fun ((p, q), _) => p == px && q == py)
+  let allPairsCovered (xs : List (Int × Int)) : Bool :=
+    (List.range xs.length).all fun i =>
+      (List.range xs.length).all fun j =>
+        if i < j then relCovered xs[i]! xs[j]! else true
+  let allWitnessesOk : Bool :=
+    dihCollisionWitnesses.all (fun ((p, q), w) => dihWalkValidMod p q w)
+  dihNonBacktrack dihW16 && closes && distinct ev && distinct od &&
+  allPairsCovered ev && allPairsCovered od && allWitnessesOk
+
+/-- Theorem 29 (Generalized Dihedral Dih(A) Type-I C4/C8/C16 Core, Proposition 8):
+    Kernel-verified check that W_16 is simple in Z^2, closes to (0,0), and every one
+    of its nontrivial pairwise collision relations forces a valid C_4 or C_8 witness. -/
+theorem dih_w16_and_collisions_verified : dihCheckAll = true := by
+  decide
+
+/-- Theorem 30 (Frobenius / Dihedral Type-II Inversion C_4 Core, Proposition 9(1)):
+    In any group where involution a inverts b (a * b * a = b^-1), (a * b) * (a * b) = 1. -/
+theorem frobenius_type2_inversion_c4 {G : Type} (grp : SimpleGroup G)
+    (a b : G)
+    (hinv : grp.mul (grp.mul a b) a = grp.inv b) :
+    grp.mul (grp.mul a b) (grp.mul a b) = grp.one := by
+  rw [← grp.mul_assoc, hinv, grp.mul_left_inv]
+
 end ErdosGyarfas
