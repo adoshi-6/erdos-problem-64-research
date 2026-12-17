@@ -49,7 +49,7 @@ This file summarizes our verified unconditional results (proved in full in `pape
 
 Any minimal counterexample $G$ ($n \ge 41$, non-bipartite, $2$-edge-connected, $3 \le d(G) < 4$) lies in one of three open regimes:
 1. **Regime 1 (Mixed-degree, $H \ne \emptyset$):** General components of $G[L]$ with overloaded hubs ($c(G[L]) \le 2|H_4| + |H_{\ge 5}|$).
-2. **Regime 2 ($2$-edge-cut cubic, $\lambda(G) = 2$, $n \ge 49$):** Non-bipartite $2$-attachment cubic sides $H_1, H_2$ of order $\ge 20$ ($\ge 22$ for girth $\ge 5$) with sparse gapped spectra.
+2. **Regime 2 ($2$-edge-cut cubic, $\lambda(G) = 2$, $n \ge 49$):** Non-bipartite $2$-attachment cubic sides $H_1, H_2$ of order $\ge 20$ ($\ge 22$ for girth $\ge 5$; $\ge 26$ LRAT-verified and $\ge 28$ by exhaustive `geng_c8` enumeration for $\{C_4, C_8, C_{16}\}$-free sides, `0 / 9,769` survivors at $n = 26$) with sparse gapped spectra.
 3. **Regime 3 ($3$-connected cubic, $\kappa(G) = 3$, $n \ge 49$):** Non-bipartite $3$-connected cubic graphs with either $49 \le n < n_0$ or ($n \ge n_0$ and $\operatorname{girth}(G) \le C_0(\log_2\log_2 n)^3$).
 
 **Core mathematical bottleneck:** We have no non-asymptotic mechanism that forces an exact multiplicative length $2^k$ at $\delta = 3$ without $+1 / +2$ shift loss, high girth, or large average degree. Stripped to its smallest atomic form, the central open lemma is:
