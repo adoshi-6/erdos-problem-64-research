@@ -99,7 +99,7 @@ Let $G$ be a minimum-order, minimum-size counterexample with $H = \{v : d(v) \ge
 \end{theorem}
 
 \subsection*{Reproducibility and AI-assistance disclosure}
-Every theorem in Sections~\ref{sec:highgirth}--\ref{sec:reduction} is proved in full in this text, citing only Alon--Hoory--Linial~\cite{AHL2002}, Liu--Montgomery~\cite{LM2023}, Heckman--Krakovski~\cite{HK2013}, and Ducoffe--Dumitru~\cite{DucoffeDumitru2026}. All companion notes (Notes~1--7), numerical and \texttt{nauty-geng} verification scripts, and Lean~4 algebraic-core formalizations (\texttt{lean/ErdosGyarfasReductions.lean}, \texttt{lean/BacktrackBridge.lean}, \texttt{lean/CyclicSylow2.lean}) are consolidated at \url{https://github.com/adoshi-6/erdos-problem-64-research}. AI assistance was used to draft proofs, audit inequalities, run falsification experiments, and edit the manuscript; the author directed the research program and reviewed the manuscript.
+Every theorem in Sections~\ref{sec:highgirth}--\ref{sec:reduction} is proved in full in this text, citing only Alon--Hoory--Linial~\cite{AHL2002}, Liu--Montgomery~\cite{LM2023}, Heckman--Krakovski~\cite{HK2013}, Carr~\cite{Carr2026}, and Ducoffe--Dumitru~\cite{DucoffeDumitru2026}. All companion notes (Notes~1--7), a full claim ledger (\texttt{docs/CLAIM\_LEDGER.md}), numerical and \texttt{nauty-geng} verification scripts, and Lean~4 algebraic-core formalizations (\texttt{lean/ErdosGyarfasReductions.lean}, \texttt{lean/BacktrackBridge.lean}, \texttt{lean/CyclicSylow2.lean}) are consolidated at \url{https://github.com/adoshi-6/erdos-problem-64-research}. AI assistance was used to draft proofs, audit inequalities, run falsification experiments, and edit the manuscript; the author directed the research program and reviewed the manuscript.
 
 \section{Proof of Theorem~\texorpdfstring{\ref{thm:highgirth}}{1}: High-Girth Regular Graphs}\label{sec:highgirth}
 
@@ -304,7 +304,7 @@ Part~(1) follows directly from~(DD2). Part~(2) follows directly from Theorem~\re
 \end{proof}
 
 \begin{proposition}[Even-order cubic Cayley graphs and all-hexagonal toroidal cubic graphs]\label{prop:cayley}
-Complementing Burkhart's theorem for odd-order and nilpotent Cayley graphs~\cite{Burkhart2026}, let $G = \operatorname{Cay}(\Gamma, S)$ be any finite simple cubic Cayley graph ($|S| = 3$, $S = S^{-1}$, $1 \notin S$, so $|\Gamma|$ is even).
+Complementing the prior Cayley-graph results of Ghaffari--Mostaghim~\cite{GM2018} (dihedral, generalized quaternion, semidihedral, and order-$p^3$ groups), Ghasemi--Varmazyar~\cite{GV2021} (orders $2p^2$ and $4p$), and Burkhart~\cite{Burkhart2026} (all odd-order and finite nilpotent groups), let $G = \operatorname{Cay}(\Gamma, S)$ be any finite simple cubic Cayley graph ($|S| = 3$, $S = S^{-1}$, $1 \notin S$, so $|\Gamma|$ is even).
 \begin{enumerate}
   \item \emph{(All Abelian-by-$C_2$ cubic Cayley graphs, both Type~I and Type~II)} If $\Gamma$ has an abelian subgroup $A$ of index~$2$, then $G$ contains $C_4$, $C_8$, or $C_{16}$ (regardless of whether $S = \{a, b, b^{-1}\}$ or $S = \{a, b, c\}$). More generally, if $S = \{a, b, b^{-1}\}$ ($a^2 = 1, b^2 \ne 1$) with $[b, aba] = 1$ or $[a, bab^{-1}] = 1$, then $G$ contains $C_4$ or $C_8$; and if $S = \{a, b, c\}$ ($a^2 = b^2 = c^2 = 1$) with $\langle ab, ac \rangle$ abelian, then $G$ contains $C_4$, $C_8$, or $C_{16}$.
   \item \emph{(All-hexagonal toroidal cubic graphs)} Every $3$-regular graph embedded on the torus with all faces of length at least~$6$ contains $C_4$, $C_8$, or $C_{16}$.
@@ -401,7 +401,7 @@ To prove the edge-deleted statement for an arbitrary $3$-connected $3$-regular g
 \end{proof}
 
 \begin{proposition}[Normal-Sylow-$2$ Cubic Cayley Graphs]\label{prop:sylow2cayley}
-Let $\Gamma$ be any finite group with a normal Sylow $2$-subgroup $P_2 \trianglelefteq \Gamma$ (in particular, any finite nilpotent group, any $2$-group, or any $2$-closed semidirect product $P_2 \rtimes O$ with $|O|$ odd), and let $S = S^{-1} \subseteq \Gamma \setminus \{1\}$ be any generating set of size~$3$. Then the connected cubic Cayley graph $\operatorname{Cay}(\Gamma, S)$ contains a simple cycle of length $2^k$ for some $k \ge 2$.
+Let $\Gamma$ be any finite group with a normal Sylow $2$-subgroup $P_2 \trianglelefteq \Gamma$ (overlapping the finite nilpotent case of~\cite{Burkhart2026}, and extending it to non-nilpotent $2$-closed semidirect products $P_2 \rtimes O$ with $|O|$ odd), and let $S = S^{-1} \subseteq \Gamma \setminus \{1\}$ be any generating set of size~$3$. Then the connected cubic Cayley graph $\operatorname{Cay}(\Gamma, S)$ contains a simple cycle of length $2^k$ for some $k \ge 2$.
 \end{proposition}
 
 \begin{proof}
@@ -427,7 +427,7 @@ Since $|S| = 3$ and $S = S^{-1}$, either $S$ consists of three involutions or $S
 \end{proof}
 
 \begin{proposition}[Generalized Dihedral and Regular Hexagonal Toroidal Cubic Graphs]\label{prop:dihedral}
-Let $A$ be any finite abelian group and let $\operatorname{Dih}(A) = A \rtimes \mathbb{Z}_2$ be its generalized dihedral group (with inversion $s x s = -x$ for $x \in A$). Then every connected cubic Cayley graph $\operatorname{Cay}(\operatorname{Dih}(A), S)$ (in particular, every regular hexagonal honeycomb quotient on the torus) contains a simple cycle of length $4$, $8$, or~$16$.
+Let $A$ be any finite abelian group and let $\operatorname{Dih}(A) = A \rtimes \mathbb{Z}_2$ be its generalized dihedral group (with inversion $s x s = -x$ for $x \in A$). Extending the classical cyclic-dihedral case of~\cite{GM2018}, every connected cubic Cayley graph $\operatorname{Cay}(\operatorname{Dih}(A), S)$ (in particular, every regular hexagonal honeycomb quotient on the torus) contains a simple cycle of length $4$, $8$, or~$16$.
 \end{proposition}
 
 \begin{proof}
@@ -484,7 +484,7 @@ Let $\Gamma$ be any finite group whose Sylow $2$-subgroup $P_2 \cong C_{2^m}$ ($
   \item For $m = 2$ ($\Gamma = O \rtimes C_4$), every Type-I generating set $S = \{a, b, b^{-1}\}$ yields $C_4$, $C_8$, or $C_{16}$ via the universal word $W_{16} = (a b)^4 (a b^{-1})^4 = 1$.
   \item For every $m \ge 3$ ($\Gamma = O \rtimes C_{2^m}$, $h := 2^{m-1}$, $q := 2^{m-2}$), every Type-I generating set $S = \{a, b, b^{-1}\}$ yields $C_4$, $C_{2^m}$, or $C_{2^{m+1}}$ via the universal length-$2^{m+1}$ word $W_{2^{m+1}} = (a b)^q (a b^{h-1}) (a b^{-1})^{q-1} (a b^{-q})^2 = 1$.
 \end{enumerate}
-The algebraic core of Parts~(2)--(4) (Type-II projection impossibility, word identities, prefix-collision certificates for $m \in \{2, 3, 4\}$, and the cyclotomic-GCD lemma for all $m \ge 3$) is formalized in \texttt{lean/CyclicSylow2.lean}. The non-abelian odd-complement case ($O$ non-abelian, e.g.\ $\Gamma = F(7,3) \rtimes C_2$) remains open.
+The algebraic core of Parts~(2)--(4) (Type-II projection impossibility, word identities, prefix-collision certificates for $m \in \{2, 3, 4\}$, and the cyclotomic-GCD lemma for all $m \ge 3$) is formalized in \texttt{lean/CyclicSylow2.lean}. Note that $m = 1$ with cyclic $O$ overlaps~\cite{GM2018} and $m = 2$ with $O = C_p$ overlaps the order-$4p$ case of~\cite{GV2021}; Proposition~\ref{prop:cyclic_sylow2} extends these uniformly to arbitrary finite abelian odd-order $O$ and arbitrary $m \ge 2$. The non-abelian odd-complement case ($O$ non-abelian, e.g.\ $\Gamma = F(7,3) \rtimes C_2$) remains open.
 \end{proposition}
 
 \begin{proof}
@@ -518,7 +518,7 @@ By~(DD1)--(DD3), $n \ge 41$ and $d(G) < 4$; by Corollary~\ref{cor:bipartite3ec},
 
 \begin{remark}[Verified falsifications ruling out naive shortcuts]
 Our computational checks (\texttt{nauty-geng} and CaDiCaL) established five sharp boundaries that any proof closing Regimes~(1)--(3) must bypass:
-(i)~\emph{Gapped $2$-edge-cut arithmetic and copy-substitution:} even with Theorem~\ref{thm:mixed}(5) dual-parity ($2^{r_i}, 2^{m_i}+1 \in A_i$), Garc\'{i}a's bound ($\max A_i \ge 2\min A_i$), and maximum internal gap~$2$, the pair $A_1 = \{4, 6, 7, 9\}$ and $A_2 = \{11, 13, 15, 16, 17, 18, 19, 21, 22, 24\}$ avoids all powers of~$2$ in $A_1 + A_2$ (whereas maximum gap~$1$ is UNSAT for all $t \in \{2, 3, 4\}$); moreover, adding all proper subset-sum and size-asymmetric copy-substitution constraints ($\sum c_j W_j$ hits a power of~$2$ whenever $\sum c_j n_j < n$, which forces $\max W_1 / \min W_1 \ge 4/3$ for $n_2 > 2 n_1$ and $\ge 3/2$ for $n_2 > 4 n_1$) remains Z3-satisfiable for $t \in \{3, 4\}$ via sparse gapped spectra (e.g., $W_1 = \{4, 5, 7, 13, 19, 25, 31\}$, $W_2 = \{4, 10, 11, 16, 17, 22\}$, $W_3 = \{4, 13, 19, 20, 27, 33\}$); exhaustively via \texttt{nauty-geng}, zero $\{C_4, C_8\}$-free $2$-attachment cubic gadgets $H = K - e$ exist on $n \le 18$ ($C_4$-free $K$, $3{,}030$ graphs at $n \in \{16, 18\}$) or $n = 20$ (girth-$\ge 5$ $K$, $5{,}783$ graphs), pushing every $C_4$-free $2$-edge-cut side with $u_i v_i \notin E(H_i)$ to $|V(H_i)| \ge 20$ (and $\ge 22$ for girth $\ge 5$), while $H_{15}$ already exhibits a gap of~$2$ at the bottom of its spectrum ($3 \to 5$), showing that closing Regime~(2) requires a graph-theoretic long solid sub-interval theorem rather than pure necklace arithmetic;
+(i)~\emph{Gapped $2$-edge-cut arithmetic and copy-substitution:} even with Theorem~\ref{thm:mixed}(5) dual-parity ($2^{r_i}, 2^{m_i}+1 \in A_i$), Garc\'{i}a's bound ($\max A_i \ge 2\min A_i$), and maximum internal gap~$2$, the pair $A_1 = \{4, 6, 7, 9\}$ and $A_2 = \{11, 13, 15, 16, 17, 18, 19, 21, 22, 24\}$ avoids all powers of~$2$ in $A_1 + A_2$ (whereas maximum gap~$1$ is UNSAT for all $t \in \{2, 3, 4\}$); moreover, adding all proper subset-sum and size-asymmetric copy-substitution constraints ($\sum c_j W_j$ hits a power of~$2$ whenever $\sum c_j n_j < n$, which forces $\max W_1 / \min W_1 \ge 4/3$ for $n_2 > 2 n_1$ and $\ge 3/2$ for $n_2 > 4 n_1$) remains Z3-satisfiable for $t \in \{3, 4\}$ via sparse gapped spectra (e.g., $W_1 = \{4, 5, 7, 13, 19, 25, 31\}$, $W_2 = \{4, 10, 11, 16, 17, 22\}$, $W_3 = \{4, 13, 19, 20, 27, 33\}$); exhaustively via \texttt{nauty-geng}, zero $\{C_4, C_8\}$-free $2$-attachment cubic gadgets $H = K - e$ exist on $n \le 18$ ($C_4$-free $K$, $3{,}030$ graphs at $n \in \{16, 18\}$) or $n = 20$ (girth-$\ge 5$ $K$, $5{,}783$ graphs), pushing every $C_4$-free $2$-edge-cut side with $u_i v_i \notin E(H_i)$ to $|V(H_i)| \ge 20$ (and $\ge 22$ for girth $\ge 5$); moreover, our $C_8$-pruned \texttt{geng} enumeration (\texttt{c8prune.c} + \texttt{filter\_2att\_c16.cpp}) confirms $0 / 533$ at $n = 24$ (cross-checking our $1.73$\,GB Note~3 LRAT proof) and $0 / 9{,}769$ $\{C_4, C_8, C_{16}\}$-free $2$-attachment cubic gadgets at $n = 26$, moving the exhaustive bracket to $[28, 78]$; while $H_{15}$ already exhibits a gap of~$2$ at the bottom of its spectrum ($3 \to 5$), showing that closing Regime~(2) requires a graph-theoretic long solid sub-interval theorem rather than pure necklace arithmetic;
 (ii)~\emph{Small-$n$ spectrum-dominated reducibility:} among all $6{,}368$ $C_4$-free $3$-attachment cubic gadgets on $n \le 15$, only four ($C_3$, \texttt{FCptO}, \texttt{FCZTO}, $H_{15}$) avoid $\{C_4, C_8\}$, with zero spectrum-dominated reductions; and
 (iii)~\emph{Pairwise-XOR cycle covers:} on the $14$-vertex $C_4$-free cubic graph \texttt{M??CBBOQcWAgM?H\_?}, a $6$-cycle detour-free $2^j + 1$ edge-cover exists whose pairwise symmetric differences decompose strictly into components of lengths in $\{6, 7, 10, 12\}$; and
 (iv)~\emph{Non-planar peripheral gluing, DFS back-edges, and $2$-attachment path intervals:} across all $772$ tested $3$-connected $C_4$-free cubic graphs ($n \in \{10, 12, 14, 16\}$, all $455$ girth-$\ge 5$ graphs at $n = 18$, McGee $n = 24$, Coxeter $n = 28$), every graph contains a power-of-$2$ cycle realized by $1$ induced cycle or the XOR of $2$ induced cycles, yet Theorem~\ref{thm:cuts}(5) admits realizable external-distance solutions in $(2^{m-1} - 2, 2^m - \ell - 2)$; in $K_{3,3}(H_{15})$ ($n = 90$), $8$ vertices per $H_{15}$ copy have all three incident edges avoiding $\{C_4, C_8, C_{16}\}$; CaDiCaL SAT produces $3$-connected Hamiltonian-path DFS-spine cubic graphs ($n = 10..36$) avoiding all $1$- and $2$-back-edge power-of-$2$ cycles; and across all $754$ $2$-connected $C_4$-free $2$-attachment cubic graphs on $n \in \{10, 12, 14\}$, $\max S_H \ge 2\min S_H$ holds universally while a unique graph at each order attains equality $\max S_H = 2\min S_H = n - 2$ (showing power-of-$2$-freeness beyond $C_4$ is necessary for Garc\'{i}a's bound $\max S_H \ge 2\min S_H + 1$); and
@@ -537,11 +537,20 @@ H.~Bass, \emph{The Ihara--Selberg zeta function of a tree lattice}, Internat.\ J
 \bibitem{Burkhart2026}
 M.~C.~Burkhart, \emph{Odd-ordered Cayley graphs satisfy Erd\H{o}s--Gy\'{a}rf\'{a}s}, preprint, \texttt{arXiv:2611.05060} (2026).
 
+\bibitem{Carr2026}
+A.~Carr, \emph{Every minimal counterexample to the Erd\H{o}s--Gy\'{a}rf\'{a}s conjecture is predominantly cubic}, preprint, \texttt{arXiv:2605.22844} (2026).
+
 \bibitem{DucoffeDumitru2026}
 G.~Ducoffe and B.~Dumitru, \emph{Towards a more structured search for Erd\H{o}s--Gy\'{a}rf\'{a}s counter-examples}, preprint, \texttt{arXiv:2609.28594v1} (2026).
 
 \bibitem{Erdos1997}
 P.~Erd\H{o}s, \emph{Some old and new problems in various branches of combinatorics}, Discrete Math.\ \textbf{165--166} (1997), 227--231.
+
+\bibitem{GM2018}
+M.~H.~Ghaffari and Z.~Mostaghim, \emph{Erd\H{o}s--Gy\'{a}rf\'{a}s conjecture for some families of Cayley graphs}, Aequationes Math.\ (2018).
+
+\bibitem{GV2021}
+M.~Ghasemi and R.~Varmazyar, \emph{On the Erd\H{o}s--Gy\'{a}rf\'{a}s conjecture for some Cayley graphs}, Mat.\ Vesnik \textbf{73} (2021), no.~1, 37--42.
 
 \bibitem{HK2013}
 C.~C.~Heckman and R.~Krakovski, \emph{Erd\H{o}s--Gy\'{a}rf\'{a}s conjecture for cubic planar graphs}, Electron.\ J.\ Combin.\ \textbf{20} (2013), \#P7.
