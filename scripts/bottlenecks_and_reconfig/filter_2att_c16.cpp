@@ -107,15 +107,13 @@ int main() {
         int t[4], tc = 0;
         for (int i = 0; i < n; ++i) if (deg[i] == 2) { if (tc < 4) t[tc] = i; tc++; }
         if (tc != 2) continue;
-        // Note: allow uv in E or not? For 2-attachment gadget, uv not in E(H) (Wait: geng -d2 -D3 e=(3n-2)/2 can have uv in E(H) or not; check both!)
         bool uv_edge = (adj_mask[t[0]] & (1u << t[1])) != 0;
-        if (uv_edge) continue;
         if (!is_2conn()) continue;
         if (is_bipartite()) continue;
         valid_2att++;
         if (!has_c16()) {
             c16_free++;
-            cout << "SURVIVOR_C16_FREE n=" << n << " g6=" << line << "\n" << flush;
+            cout << "SURVIVOR_C16_FREE n=" << n << " uv_edge=" << (uv_edge ? 1 : 0) << " g6=" << line << "\n" << flush;
         }
     }
     cout << "SUMMARY n=" << n << " raw=" << raw << " valid_2conn_nonbip_2att=" << valid_2att << " c16_free=" << c16_free << "\n";
