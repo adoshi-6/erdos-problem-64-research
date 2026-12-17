@@ -11,13 +11,15 @@ erdos-problem-64-research/
 ├── README.md                              # Overview, proved theorems, and verification commands
 ├── RESEARCH_STATUS.md                     # Exact open gaps and complete log of falsified approaches
 ├── paper/
-│   ├── erdos_gyarfas_master_paper.tex     # Unified 21-page amsart manuscript (Theorems 1-4, Propositions 1-11)
+│   ├── erdos_gyarfas_master_paper.tex     # Unified 22-page amsart manuscript (Theorems 1-4, Propositions 1-11)
 │   └── erdos_gyarfas_master_paper.pdf     # Compiled PDF (0 LaTeX errors)
 ├── lean/
 │   ├── ErdosGyarfasReductions.lean        # 32 kernel-verified theorems (Lean 4.37.0-rc2, 0 sorry, 0 warnings)
 │   ├── BacktrackBridge.lean               # Meet-in-the-middle backward bridge B1-B5 (0 sorry, 0 warnings)
-│   └── CyclicSylow2.lean                  # Metabelian cyclic Sylow-2 Cayley theorem (Prop 11, 0 sorry, 0 warnings)
+│   └── CyclicSylow2.lean                  # Metabelian cyclic Sylow-2 Cayley core (Prop 11, 0 sorry, 0 warnings)
 ├── docs/
+│   ├── CLAIM_LEDGER.md                    # Complete novelty classification and literature cross-check
+│   ├── TRANSFER_TEST.md                   # 4-question transfer audit of Propositions 5, 6, and 11
 │   └── MATHOVERFLOW_PUBLIC_QUESTIONS.md   # Ready-to-post MathOverflow / Erdos Problems forum questions
 ├── notes/                                 # Standalone companion notes (papers, scripts, JSON data, LRAT logs)
 │   ├── note1-3core-critical-girth/        # Note 1: Cubic density and 3-core critical girth
@@ -69,6 +71,7 @@ All three general regimes remain open in full generality ($\operatorname{tw}(G) 
 ```bash
 lean lean/ErdosGyarfasReductions.lean
 lean lean/BacktrackBridge.lean
+lean lean/CyclicSylow2.lean
 ```
 
 ### Master Paper PDF
