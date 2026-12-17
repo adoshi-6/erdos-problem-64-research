@@ -11,11 +11,12 @@ erdos-problem-64-research/
 ├── README.md                              # Overview, proved theorems, and verification commands
 ├── RESEARCH_STATUS.md                     # Exact open gaps and complete log of falsified approaches
 ├── paper/
-│   ├── erdos_gyarfas_master_paper.tex     # Unified 21-page amsart manuscript (Theorems 1-4, Propositions 1-10)
+│   ├── erdos_gyarfas_master_paper.tex     # Unified 21-page amsart manuscript (Theorems 1-4, Propositions 1-11)
 │   └── erdos_gyarfas_master_paper.pdf     # Compiled PDF (0 LaTeX errors)
 ├── lean/
 │   ├── ErdosGyarfasReductions.lean        # 32 kernel-verified theorems (Lean 4.37.0-rc2, 0 sorry, 0 warnings)
-│   └── BacktrackBridge.lean               # Meet-in-the-middle backward bridge B1-B5 (0 sorry, 0 warnings)
+│   ├── BacktrackBridge.lean               # Meet-in-the-middle backward bridge B1-B5 (0 sorry, 0 warnings)
+│   └── CyclicSylow2.lean                  # Metabelian cyclic Sylow-2 Cayley theorem (Prop 11, 0 sorry, 0 warnings)
 ├── docs/
 │   └── MATHOVERFLOW_PUBLIC_QUESTIONS.md   # Ready-to-post MathOverflow / Erdos Problems forum questions
 ├── notes/                                 # Standalone companion notes (papers, scripts, JSON data, LRAT logs)
@@ -54,6 +55,7 @@ All theorems below are proved in [paper/erdos_gyarfas_master_paper.pdf](paper/er
 | **Proposition 8** | Generalized dihedral Cayley | Every connected cubic Cayley graph on $\operatorname{Dih}(A) = A \rtimes \mathbb{Z}_2$ contains $C_4, C_8,$ or $C_{16}$ via word $W_{16}$ (Lean Theorem 29). |
 | **Proposition 9** | Type-II Frobenius $O \rtimes P_2$ & pocket quotients | Type-II Frobenius cubic Cayley graphs contain $C_4$ (Lean Theorem 30) or $C_{\operatorname{ord}(b)}$; pocket-quotient doubling lifts to $C_{2^k}$ (Lean Theorem 28). |
 | **Proposition 10** | $K_5$-minor-free, $\{C_4,C_8\}$-free bottleneck, rung-$\operatorname{tw} 4$ | (1) Every $3$-connected $K_5$-minor-free cubic graph contains $C_{2^m}$ ($2 \le m \le 7$); (2) no $5$ consecutive BFS layers of size $4$ exist in any $\{C_4,C_8\}$-free bipartite cubic graph; (3) gluing two rung-generated $4$-attachment cubic gadgets forces $C_4, C_8, C_{16},$ or $C_{32}$. |
+| **Proposition 11** | Metabelian cyclic-Sylow-2 Cayley | Every connected cubic Cayley graph on any finite group $\Gamma = O \rtimes C_{2^m}$ ($O$ finite abelian of odd order, $m \ge 1$) contains $C_4, C_8, C_{16}, C_{2^m},$ or $C_{2^{m+1}}$ (zero girth condition, kernel-verified in `lean/CyclicSylow2.lean`). |
 | **Lean Theorem 31** | Spectral-predicate barrier | `shift_closed_cannot_imply_mersenne`: no nonempty predicate closed under arbitrary $+0/+1$ shifts implies a Mersenne hit. |
 | **Theorem 4** | Master Reduction | Reduces any minimal counterexample to three explicit non-bipartite open regimes ($\operatorname{tw} \ge 4$ for cubic). |
 

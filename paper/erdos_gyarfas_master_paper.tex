@@ -473,7 +473,30 @@ Explicitly, the ten non-backtracking witness words are $(a,c,a,c)$, $(a,b,a,b)$,
 
 (2)~Exhaustive $S_4 \times S_4$ symmetry-reduced backtracking over all seven degree-balanced edge-count pairs $(e_0, e_1) \in \{(3,9),(9,3),(4,8),(8,4),(5,7),(7,5),(6,6)\}$ (\texttt{scripts/prove\_c4c8\_bottleneck\_cpp.cpp}, $24{,}133$ total DFS nodes) establishes that every non-periodic $\{C_4, C_8\}$-free width-$4$ bipartite $3$-regular layer sequence terminates at most at $3$ transition matrices ($2$ internal degree-$3$ layers), ruling out five consecutive layers of size~$4$.
 
-(3)~Iterating the $4$-port rung extension from the base edge-gadget over $\{C_4, C_8, C_{16}, C_{32}\}$-free $9$-channel spectra reaches an exact fixed point of $7$ canonical states in $5$ rounds, and all $672$ oriented $4$-port gluings of pairs from these $7$ states realize a cycle in $\{4, 8, 16, 32\}$ (\texttt{scripts/test\_tw4\_series\_closure.py}).
+(3)~Iterating the $4$-port rung extension from the base edge-gadget over $\{C_4, C_8, C_{16}, C_{32}\}$-free $9$-channel spectra reaches an exact fixed point of $7$ canonical states in $5$ rounds, and all $672$ oriented $4$-port gluings of pairs from these $7$ states realize a cycle in $\{4, 8, 16, 32\}$ (\texttt{scripts/treewidth/test\_tw4\_series\_closure.py}). (By contrast, adding $2$-port series composition even under $S_4$-canonical inclusion-dominance pruning grows as $1 \to 3 \to 32 \to 2{,}313$ minimal antichain states in Rounds~$0$--$3$, triggering the $72.28\times$ super-exponential kill-switch in \texttt{scripts/treewidth/tw4\_dominance\_closure.cpp}.)
+\end{proof}
+
+\begin{proposition}[Metabelian Cyclic-Sylow-$2$ Cubic Cayley Graphs]\label{prop:cyclic_sylow2}
+Let $\Gamma$ be any finite group whose Sylow $2$-subgroup $P_2 \cong C_{2^m}$ ($m \ge 1$) is cyclic and whose normal odd-order $2$-complement $O \trianglelefteq \Gamma$ (guaranteed by Burnside's transfer theorem, so $\Gamma = O \rtimes C_{2^m}$) is abelian. Then every connected $3$-regular Cayley graph $\operatorname{Cay}(\Gamma, S)$ contains a simple cycle of length in $\{4, 8, 16, 2^m, 2^{m+1}\}$ (with zero girth assumption). In particular:
+\begin{enumerate}
+  \item For $m = 1$, $\Gamma$ has an abelian subgroup $O$ of index~$2$, so Proposition~\ref{prop:cayley}(1) yields $C_4$, $C_8$, or $C_{16}$.
+  \item For $m \ge 2$, no Type-II generating set ($S = \{a, b, c\}$ of three involutions) can generate $\Gamma$.
+  \item For $m = 2$ ($\Gamma = O \rtimes C_4$), every Type-I generating set $S = \{a, b, b^{-1}\}$ yields $C_4$, $C_8$, or $C_{16}$ via the universal word $W_{16} = (a b)^4 (a b^{-1})^4 = 1$.
+  \item For every $m \ge 3$ ($\Gamma = O \rtimes C_{2^m}$, $h := 2^{m-1}$, $q := 2^{m-2}$), every Type-I generating set $S = \{a, b, b^{-1}\}$ yields $C_4$, $C_{2^m}$, or $C_{2^{m+1}}$ via the universal length-$2^{m+1}$ word $W_{2^{m+1}} = (a b)^q (a b^{h-1}) (a b^{-1})^{q-1} (a b^{-q})^2 = 1$.
+\end{enumerate}
+The non-abelian odd-complement case ($O$ non-abelian, e.g.\ $\Gamma = F(7,3) \rtimes C_2$) remains open.
+\end{proposition}
+
+\begin{proof}
+(1)~Immediate from Proposition~\ref{prop:cayley}(1).
+
+(2)~Let $\pi : \Gamma \to \Gamma / O \cong C_{2^m}$ be the quotient map. Since $|O|$ is odd, every involution $x \in \Gamma$ satisfies $x \notin O$ and $\pi(x)^2 = 1$, forcing $\pi(x) = t^{2^{m-1}}$ (the unique involution of $C_{2^m}$, Lean~4 \texttt{CyclicSylow2.type2\_imposs\_cyclic\_sylow2}). Thus three involutions project into $\{1, t^{2^{m-1}}\} \subsetneq C_{2^m}$ for $m \ge 2$ and cannot generate $\Gamma$.
+
+(3)--(4)~For Type~I ($S = \{a, b, b^{-1}\}$, $a^2 = 1$, $b^2 \ne 1$) with $m \ge 2$, $\pi(a) = t^{2^{m-1}}$ lies in the Frattini subgroup of $C_{2^m}$, so $\pi(b)$ generates $C_{2^m}$. Let $\phi \in \operatorname{Aut}(O)$ be conjugation by $b$ ($\phi^{2^m} = \mathrm{id}$); then conjugation by $a$ is $\phi^{2^{m-1}}$. Since $|O|$ is odd, $O$ decomposes as $O = O_+ \oplus O_-$ with $O_+ = \ker(\phi^{2^{m-1}} - 1)$ and $O_- = \ker(\phi^{2^{m-1}} + 1)$. Writing $a = (a_+, a_-, t^{2^{m-1}})$, $a^2 = 1$ gives $2 a_+ = 0$, hence $a_+ = 0$ and $a$ commutes with $b$ on $O_+$. Also $b^{2^m}$ has $O_-$-coordinate $(1 + \phi + \dots + \phi^{2^{m-1}-1})(1 + \phi^{2^{m-1}}) b_- = 0$, so $b^{2^m} = 1$ iff $(1 + \phi + \dots + \phi^{2^{m-1}-1}) b_+ = 0$ (which immediately yields the simple cycle $1, b, \dots, b^{2^m - 1}$ of length $2^m$).
+
+For $m = 2$, $W_{16} = (a b)^4 (a b^{-1})^4 = 1$ identically on $O_+ \oplus O_- \rtimes C_4$, and every same-$\pi$ prefix collision has cyclic distance $4$ (giving $C_4$), cyclic distance $8$ (giving $C_8$ when $G$ is $C_4$-free), or forces $(1 + \phi) b_+ = 0$ (giving $b^4 = 1$, hence $C_4$; kernel-verified in Lean~4 \texttt{CyclicSylow2.m2\_W16\_identity\_and\_all\_collisions\_forced}).
+
+For $m \ge 3$, $W_{2^{m+1}} = (a b)^q (a b^{h-1}) (a b^{-1})^{q-1} (a b^{-q})^2$ has exact length $2^{m+1}$ (\texttt{general\_m\_word\_length\_is\_pow2}) and equals $1$ identically in $\Gamma$. Every same-$\pi$ prefix collision $(i, j)$ either has $O_+$-difference $\pm (1 + \phi + \dots + \phi^{h-1}) b_+$ (forcing $b^{2^m} = 1$, hence simple $C_{2^m}$) or has $O_+$-difference $0$ and $O_-$-difference $\pm \phi^r (1 + \phi^2 + \dots + \phi^{2k-2}) u = 0$ for some $1 \le k \le q = 2^{m-2}$ where $u := a b a b^{-1} \in O_-$. Multiplying by $(\phi^2 - 1)$ yields $\phi^{2k} u = u$; since $\phi^{2^{m-1}} u = -u$ implies $\phi^{2^m} u = u$, we obtain $\phi^{\gcd(2k, 2^m)} u = u$. Because $2k \le 2^{m-1}$, $\gcd(2k, 2^m)$ divides $2^{m-1}$, forcing $\phi^{2^{m-1}} u = u = -u$, hence $2 u = 0$ and $u = 0$ as $|O_-|$ is odd (\texttt{odd\_order\_cyclotomic\_kill}). Thus $a b a b^{-1} = 1$, yielding a simple $C_4$. If no collision occurs, all $2^{m+1}$ prefixes are distinct, yielding a simple $C_{2^{m+1}}$ (explicit certificates verified by \texttt{decide} for $m = 3, 4$ in \texttt{lean/CyclicSylow2.lean} and in Python through $m = 6$).
 \end{proof}
 
 \section{Master Reduction and Remaining Open Regimes}\label{sec:reduction}
