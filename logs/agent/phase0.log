@@ -1,0 +1,8 @@
+[2026-12-21T02:17:11-05:00] PHASE 0 VERIFIED: lean ErdosGyarfas.lean exited 0
+ErdosGyarfas.lean:56:8: warning: declaration uses `sorry`
+'AgentErdosGyarfas.K4_has_C4' does not depend on any axioms
+'AgentErdosGyarfas.K33_has_C4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentErdosGyarfas.Petersen_has_C8' does not depend on any axioms
+'AgentErdosGyarfas.C5_minDegree_eq_two' does not depend on any axioms
+'AgentErdosGyarfas.C5_no_C4' depends on axioms: [propext]
+'AgentErdosGyarfas.C5_no_C8' depends on axioms: [propext, Classical.choice, Quot.sound]
