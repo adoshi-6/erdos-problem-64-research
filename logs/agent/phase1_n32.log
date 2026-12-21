@@ -1,0 +1,8 @@
+[2026-12-21T07:12:53-05:00] PHASE 1c k=2 n=32 UNSAT:
+Built /root/sms_runs/phase1/k2_lean_n32.cnf: n=32, maxL=32, vars=3410, cls=11374, workers=3
+Proofix cubing: rc=0, cubes=95 in 390.94s
+Cube completeness test: ok=True (rc=20)
+worker 2 [65..95]: rc=0, sols=0, time=5001.48s
+worker 0 [1..32]: rc=0, sols=0, time=9778.08s
+worker 1 [33..64]: rc=0, sols=0, time=17138.21s
+=== k=2 n=32 (maxL=32, 3 cores, 95 cubes, complete=True): total_sols=0, wall=17577.22s ===

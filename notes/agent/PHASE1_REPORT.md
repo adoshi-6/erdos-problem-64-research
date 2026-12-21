@@ -5,15 +5,18 @@
   - Control 1 (`k = 2` `{C_4, C_8}`-free connected counts): `0, 0, 3, 32, 533` for `n = 16, 18, 20, 22, 24`, matching `geng_c8` identically (`0.25s` to `21.15s`).
   - Control 2 (`Cubic n = 24` `{C_4, C_8}`-free, no girth restriction): found **exactly `4` graphs** (Markstrom's) in `1.72s`; independent brute-force cycle DFS confirmed `C4 = False, C8 = False, C16 = True` on all `4 / 4`.
   - Control 3 (`Cubic n = 24, 26, 28, 30, 32` with vs without `girth >= 5`): `5 / 5` agree (`UNSAT`).
-- **Completed `k = 2` Rung Results (`n <= 30`, all-powers-of-2-free):**
-  - `n = 28`: `UNSAT` (`1,323.81s`, 1 core, `Pow2CyclePropagator`).
-  - `n = 30`: `UNSAT` (`10,386.14s`, 4 cores, `366` cubes with `--cube-file-test` completeness `Result: 20`).
-- **Currently Running (`n = 32`, `--pow2-max-len 32`):** Running on `3` cores of `eq-server-ts` (`1` core free, 24h kill-switch) via `scripts/agent/run_phase1_k2_n32.py`. This report will be updated when `n = 32` completes or hits the 24h kill-switch.
+- **Completed `k = 2` Rung Results (`n <= 32`, all-powers-of-2-free):**
+  - `n = 28` (`maxL = 16`): `UNSAT` (`1,323.81s`, `1` core).
+  - `n = 30` (`maxL = 16`): `UNSAT` (`10,386.14s`, `4` cores, `366` completeness-verified cubes).
+  - **`n = 32` (`maxL = 32`, `{C_4, C_8, C_{16}, C_{32}}`-free):** **`UNSAT` (`total_sols = 0`) in `17,577.22s` (`4.88h` wall on `3` cores, `95` completeness-verified `proofix` cubes).**
+- **Consequence:** Zero power-of-2-free $2$-attachment cubic gadgets exist on $n \le 32$ vertices (bracket `[34, 78]`), forcing every minimal cubic counterexample on $n \le 66$ vertices to be $3$-connected.
+- **Next:** Launching `n = 34` (`maxL = 32`) on `3` cores of `eq-server-ts` (`1` core free, `24h` kill-switch).
 
 ---
 
-## Exact Commands and Raw Outputs (Controls)
+## Exact Commands and Raw Outputs
 
+### 1. Phase 1b Controls
 Command:
 ```bash
 ssh eq-server-ts "wsl -d Debian /root/sms/.venv/bin/python3 -u run_phase1_controls.py"
@@ -40,4 +43,20 @@ Raw output (`exit code 0`):
   Cubic n=28 (maxL=16): no_g5=0 (  4.33s, rc=20) | g5=0 (  2.05s, rc=20) | agree=True
   Cubic n=30 (maxL=16): no_g5=0 ( 11.25s, rc=20) | g5=0 (  4.57s, rc=20) | agree=True
   Cubic n=32 (maxL=32): no_g5=0 ( 44.69s, rc=20) | g5=0 ( 11.94s, rc=20) | agree=True
+```
+
+### 2. Phase 1c `k = 2` at `n = 32` (`maxL = 32`, `3` cores)
+Command:
+```bash
+ssh eq-server-ts "wsl -d Debian /root/sms/.venv/bin/python3 -u run_phase1_k2_n32.py 32 3"
+```
+Raw output (`exit code 0`):
+```text
+[2026-12-21 02:19:55] Built /root/sms_runs/phase1/k2_lean_n32.cnf: n=32, maxL=32, vars=3410, cls=11374, workers=3
+[2026-12-21 02:26:26] Proofix cubing: rc=0, cubes=95 in 390.94s
+Cube completeness test: ok=True (rc=20)
+[2026-12-21 03:50:36] worker 2 [65..95]: rc=0, sols=0, time=5001.48s
+[2026-12-21 05:10:12] worker 0 [1..32]: rc=0, sols=0, time=9778.08s
+[2026-12-21 07:12:53] worker 1 [33..64]: rc=0, sols=0, time=17138.21s
+=== k=2 n=32 (maxL=32, 3 cores, 95 cubes, complete=True): total_sols=0, wall=17577.22s ===
 ```
