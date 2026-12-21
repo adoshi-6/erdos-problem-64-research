@@ -1,0 +1,4 @@
+[2026-12-21T02:18:54-05:00] PHASE 2 PILOT COMPLETE: 3/3 SOLVED (lean Pilot.lean exited 0)
+'AgentPilot.bipartite_4att_split_2_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentPilot.gcd_divides_two_pow_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentPilot.shift_closed_cannot_imply_mersenne' depends on axioms: [propext, Classical.choice, Quot.sound]
