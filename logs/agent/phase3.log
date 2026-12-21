@@ -1,0 +1,7 @@
+[2026-12-21T02:23:34-05:00] PHASE 3 VERIFIED: lean NonAbelianProp11.lean exited 0
+'AgentNonAbelianProp11.F73_dir_C2_unique_central_invol' does not depend on any axioms
+'AgentNonAbelianProp11.F73_dir_C4_unique_central_invol' does not depend on any axioms
+'AgentNonAbelianProp11.F73_twist_C4_unique_central_invol' does not depend on any axioms
+'AgentNonAbelianProp11.F73_twist_C2_all_invols_have_y0' does not depend on any axioms
+'AgentNonAbelianProp11.F73_twist_C2_every_cubic_cayley_has_C16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentNonAbelianProp11.frobenius_semidirect_quotient_abelian' does not depend on any axioms
