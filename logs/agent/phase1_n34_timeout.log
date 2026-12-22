@@ -1,0 +1,11 @@
+# Phase 1c k=2 n=34 SMS Run Log (24h kill-switch)
+Command: ssh eq-server-ts "wsl -d Debian timeout 86400 /root/sms/.venv/bin/python3 -u run_phase1_k2_n32.py 34 3"
+Started: 2026-12-21T12:12:57Z
+Ended: 2026-12-22T12:13:02Z (24h kill-switch, exit code 1)
+Output:
+  [2026-12-21 07:13:27] Built /root/sms_runs/phase1/k2_lean_n34.cnf: n=34, maxL=32, vars=3861, cls=12900, workers=3
+  [2026-12-21 07:17:38] Proofix cubing: rc=0, cubes=95 in 250.88s
+  Cube completeness test: ok=True (rc=20)
+  [2026-12-22 01:41:54] worker 2 [65..95]: rc=0, sols=0, time=66232.94s
+Status: INCONCLUSIVE (24h kill-switch fired; 31/95 cubes completed UNSAT with 0 solutions, 64/95 cubes unfinished).
+Verified exhaustive k=2 lower bound remains n <= 32 (bracket [34, 78]).
