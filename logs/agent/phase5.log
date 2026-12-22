@@ -1,0 +1,91 @@
+# Phase 5 Raw Log (2026-12-21 / 2026-12-22 UTC)
+
+## Task A: HeisenbergTau2.lean + lean4checker --fresh
+Command:
+  lean -o HeisenbergNonMetabelian.olean HeisenbergNonMetabelian.lean
+  lean -o HeisenbergFidelityAudit.olean HeisenbergFidelityAudit.lean
+  lean -o HeisenbergTau2.olean HeisenbergTau2.lean
+  LEAN_PATH=/root/phase5_check /root/lean4checker/.lake/build/bin/lean4checker --fresh HeisenbergNonMetabelian
+  LEAN_PATH=/root/phase5_check /root/lean4checker/.lake/build/bin/lean4checker --fresh HeisenbergFidelityAudit
+  LEAN_PATH=/root/phase5_check /root/lean4checker/.lake/build/bin/lean4checker --fresh HeisenbergTau2
+
+Raw output:
+  'AgentHeisenbergNonMetabelian.heisenberg_semidirect_has_C16' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'AgentHeisenbergAudit.tau1_is_hom' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'AgentHeisenbergAudit.tau1_invol' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'AgentHeisenbergAudit.heisMul_one_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'AgentHeisenbergAudit.heisMul_one_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'AgentHeisenbergAudit.heisMul_assoc' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'AgentHeisenbergAudit.g0_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'AgentHeisenbergAudit.g1_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'AgentHeisenbergAudit.g2_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'AgentHeisenbergAudit.heisCayley_three_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'AgentHeisenbergAudit.w16_product_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'AgentHeisenbergTau2.tau2_is_hom' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'AgentHeisenbergTau2.tau2_invol' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'AgentHeisenbergTau2.heisMulT2_one_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'AgentHeisenbergTau2.heisMulT2_one_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'AgentHeisenbergTau2.heisMulT2_assoc' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'AgentHeisenbergTau2.tau2_conj_transitive_on_invols' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'AgentHeisenbergTau2.heisTau2_class1_has_C16' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'AgentHeisenbergTau2.heisTau2_class2_has_C16' depends on axioms: [propext, Classical.choice, Quot.sound]
+  CHECK_HeisenbergNonMetabelian=0
+  CHECK_HeisenbergFidelityAudit=0
+  CHECK_HeisenbergTau2=0
+
+## Task B: Class-2 Odd p-Group Census (|N| in [27, 81, 125, 243, 343])
+Command:
+  gap -q -m 1G -c 'TARGET_CLASS:=2; TARGET_ORDERS:=[27,81,125,243,343]; Read("phase5_enum_cayley.g"); QuitGap();' | ./phase5_cycle_checker
+Runtime: 47s (04:36:03 - 04:36:50 UTC)
+Metadata:
+  # ORDER_N=27 ORDER_G=54 NrSmallGroups=15 TARGET_CLASS=2
+  # DONE_ORDER_N=27 matching_groups=5 TypeI_reps=6 TypeII_reps=1
+  # ORDER_N=81 ORDER_G=162 NrSmallGroups=55 TARGET_CLASS=2
+  # DONE_ORDER_N=81 matching_groups=21 TypeI_reps=12 TypeII_reps=4
+  # ORDER_N=125 ORDER_G=250 NrSmallGroups=15 TARGET_CLASS=2
+  # DONE_ORDER_N=125 matching_groups=5 TypeI_reps=10 TypeII_reps=1
+  # ORDER_N=243 ORDER_G=486 NrSmallGroups=261 TARGET_CLASS=2
+  # SKIP_RANK SG_486_251_c2 .. SG_486_255_c2
+  # DONE_ORDER_N=243 matching_groups=110 TypeI_reps=18 TypeII_reps=13
+  # ORDER_N=343 ORDER_G=686 NrSmallGroups=15 TARGET_CLASS=2
+  # DONE_ORDER_N=343 matching_groups=5 TypeI_reps=14 TypeII_reps=1
+Alerts: NONE
+Summary:
+  SUMMARY total=80 C4=0 C8=12 C16=80 C32=80 no_4_8_16=0 no_4_8_16_32=0
+
+Universal Word Check (phase5_universal_words.g):
+  CLASS2_WORDS TypeI: total=60 W_c1=30 W_c2=30 either=60 miss=0
+  CLASS2_WORDS TypeII: total=20 W16_T2=20 miss=0
+
+## Task C: Class-3, Class-4, Class-5 Odd p-Group Census
+Class 3 (|N| in [81, 243], SmallGroups):
+  # DONE_ORDER_N=81 matching_groups=14 TypeI_reps=12 TypeII_reps=36
+  # DONE_ORDER_N=243 matching_groups=101 TypeI_reps=54 TypeII_reps=225
+  ALERT_NO_C4_C8_C16 SG_486_5_c3 N=486 TypeI T1_1_ord3 C4=0 C8=0 C16=0 C32=1
+  SUMMARY total=327 C4=0 C8=16 C16=326 C32=327 no_4_8_16=1 no_4_8_16_32=0
+
+Class 3 (|N| = 625, SemidirectProduct via Aut(N)):
+  # DONE_SEMIDIRECT ORDER_N=625 matching_groups=14 TypeI_reps=20 TypeII_reps=150
+  Alerts: NONE
+  SUMMARY total=170 C4=0 C8=0 C16=170 C32=170 no_4_8_16=0 no_4_8_16_32=0
+
+Class 4 (|N| = 243, SmallGroups):
+  # DONE_ORDER_N=243 matching_groups=14 TypeI_reps=24 TypeII_reps=4
+  ALERT_NO_C4_C8_C16 SG_486_39_c4 N=486 TypeI T1_1_ord3 C4=0 C8=0 C16=0 C32=1
+  ALERT_NO_C4_C8_C16 SG_486_39_c4 N=486 TypeI T1_3_ord3 C4=0 C8=0 C16=0 C32=1
+  SUMMARY total=28 C4=0 C8=8 C16=26 C32=28 no_4_8_16=2 no_4_8_16_32=0
+
+Class 5 (|N| = 729, SemidirectProduct via Aut(N)):
+  # DONE_SEMIDIRECT ORDER_N=729 matching_groups=20 TypeI_reps=12 TypeII_reps=108
+  ALERT_NO_C4_C8_C16 SD_729_100_aut2_c5 N=1458 TypeII T2_10 C4=0 C8=0 C16=0 C32=1
+  ALERT_NO_C4_C8_C16 SD_729_100_aut2_c5 N=1458 TypeII T2_12 C4=0 C8=0 C16=0 C32=1
+  ALERT_NO_C4_C8_C16 SD_729_100_aut2_c5 N=1458 TypeII T2_16 C4=0 C8=0 C16=0 C32=1
+  ALERT_NO_C4_C8_C16 SD_729_100_aut2_c5 N=1458 TypeII T2_18 C4=0 C8=0 C16=0 C32=1
+  ALERT_NO_C4_C8_C16 SD_729_100_aut2_c5 N=1458 TypeII T2_22 C4=0 C8=0 C16=0 C32=1
+  ALERT_NO_C4_C8_C16 SD_729_100_aut2_c5 N=1458 TypeII T2_24 C4=0 C8=0 C16=0 C32=1
+  SUMMARY total=120 C4=0 C8=4 C16=114 C32=120 no_4_8_16=6 no_4_8_16_32=0
+
+Universal Length-32 Engel Word Check (phase5_test_w32.g):
+  Length(W32_c3) = 32
+  SG(486,5) TypeI ord(b)=3 b_in_P=true W32_c3_simple=true
+  SG(486,39) TypeI ord(b)=3 b_in_P=true W32_c3_simple=false
