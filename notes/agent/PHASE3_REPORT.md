@@ -12,7 +12,14 @@
   - Compiled on Lean `4.37.0-rc2` with **`exit code 0`**, **`0` errors**, **`0` warnings**, **`0` `sorry`**, and **no `native_decide`** (pure kernel `decide` + structural `Walk.IsCycle` construction in `SimpleGraph (Fin 42)`).
   - Closes the formal-to-informal gap completely for `F(7, 3) x|_tau C_2`: `F73_twist_C2_every_cubic_cayley_has_C16` constructs an actual `Walk (Cay42 a b ha_sq) v v` satisfying `c.IsCycle ∧ c.length = 16`.
 - **General Algebraic Observation:** For any odd primes $p, q$ with $q \mid p - 1$ and any $m \ge 1$, every automorphism of $F(p, q) = \mathbb{Z}_p \rtimes \mathbb{Z}_q$ in $\operatorname{AGL}(1, p)$ fixes the $\mathbb{Z}_q$-coordinate, so the quotient $\Gamma / \mathbb{Z}_p \cong \mathbb{Z}_q \times C_{2^m}$ is abelian (`frobenius_semidirect_quotient_abelian`), making $\Gamma = F(p, q) \rtimes C_{2^m}$ metabelian (with $\Gamma' \le \mathbb{Z}_p$ abelian).
-- **What Remains Open:** Non-metabelian odd-order complements $O$ (e.g., odd-order $p$-groups of derived length $\ge 3$ or non-metabelian odd-order semidirect products of order $\ge 27$ with non-central involutions) remain open for a general Lean 4 proof.
+- **Infinite Non-Metabelian (Derived Length 3) Theorem (`lean/agent/HeisenbergNonMetabelian.lean`):**
+  - Moving to the next smallest non-abelian odd-order complements $|O| = 27$ ($\operatorname{Heis}_3$ and $\mathbb{Z}_9 \rtimes \mathbb{Z}_3$, order `54`), exhaustive Python classification (`scripts/agent/check_order27_semidirect.py`) verified that all connected cubic Cayley graphs across all `6` tested semidirect products $O \rtimes C_2$ have $C_8$ or $C_{16}$ (`0` misses).
+  - In particular, $\operatorname{Heis}_p \rtimes_{\tau_1} C_2$ (order $2 p^3$, $\tau_1(a, b, c) = (-a, -b, c)$) is **genuinely non-metabelian** (derived length `3`: $\Gamma' = \operatorname{Heis}_p$, $\Gamma'' = Z(\operatorname{Heis}_p) \cong \mathbb{Z}_p \ne 1$, outside Proposition 4(3)).
+  - We discovered a single universal length-16 word:
+    $$W_{16}^{\mathrm{Heis}} = (g_0, g_1, g_2, g_1, g_2, g_0, g_1, g_2, g_0, g_2, g_1, g_2, g_1, g_0, g_2, g_1)$$
+    that closes with **zero prefix collisions for every integer $p \ge 3$** (in particular every odd prime $p \ge 3$, where $\operatorname{GL}_2(\mathbb{F}_p)$ acts transitively on generating pairs of $O / Z(O)$).
+  - `heisenberg_semidirect_has_C16` in `lean/agent/HeisenbergNonMetabelian.lean` proves this infinite theorem directly into `SimpleGraph (Elem p)` + `Walk.IsCycle` + `c.length = 16` for all `p >= 3` on Lean `4.37.0-rc2` (`exit code 0`, `0` `sorry`, `0` `native_decide`, axioms `[propext, Classical.choice, Quot.sound]`).
+- **What Remains Open:** Arbitrary non-metabelian odd-order complements $O$ beyond $\operatorname{Heis}(\mathbb{Z}_p) \rtimes_{\tau_1} C_2$ and $F(p, q) \rtimes C_{2^m}$ remain open.
 
 ---
 
