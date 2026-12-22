@@ -1,0 +1,47 @@
+# Phase 7 Raw Log: 10-Route Hostile Audit (2026-12-22 / 2026-12-23 UTC)
+
+## Route 9: Exact Extremal Edge Density ex_pow2(n)
+Witness from repo (notes/note2-2degenerate-density/scripts/sat_exact_g_table_results.json):
+  B18: n=18, m=27 (= 3n/2), planar, 2-connected, 2-degenerate, zero C4/C8/C16/...
+  Exact simple cycle spectrum of B18: {3: 4, 5: 9, 6: 15, 7: 6, 9: 12, 10: 24, 11: 12, 12: 8, 13: 24, 14: 24, 15: 8}
+  Block-cactus of k copies of B18: n = 17k + 1, m = 27k = (27/17)(n-1) > 3n/2 for all k >= 2 (e.g. n=35, m=54 > 52.5).
+
+## Routes 3 & 5: Binary Cycle Space & Ihara Zeta / Hashimoto B
+Command: python3 -u phase7_routes35_audit.py
+Raw output:
+  === ROUTE 3: Cycle Space C(B18) [n=18, m=27, dim=10] ===
+    weight  4: total_codewords=   0 | simple_cycles=   0 | disconnected_or_eulerian=   0
+    weight  8: total_codewords=  21 | simple_cycles=   0 | disconnected_or_eulerian=  21
+    weight 16: total_codewords= 138 | simple_cycles=   0 | disconnected_or_eulerian= 138
+    all_simple_weights: {3: 4, 5: 9, 6: 15, 7: 6, 9: 12, 10: 24, 11: 12, 12: 8, 13: 24, 14: 24, 15: 8}
+  === ROUTE 5: Hashimoto / Ihara Zeta of B18 [n=18, m=27] ===
+    tr(B^1)=0, tr(B^2)=0
+    k= 4: tr(B^4) =         0 | primitive_oriented_walks=         0
+    k= 8: tr(B^8) =       432 | primitive_oriented_walks=       432
+    k=16: tr(B^16)=    384816 | primitive_oriented_walks=    384384
+  === ROUTE 3: Cycle Space C(Petersen) [n=10, m=15, dim=6] ===
+    weight  4: total_codewords=   0 | simple_cycles=   0 | disconnected_or_eulerian=   0
+    weight  8: total_codewords=  15 | simple_cycles=  15 | disconnected_or_eulerian=   0
+    weight 16: total_codewords=   0 | simple_cycles=   0 | disconnected_or_eulerian=   0
+    all_simple_weights: {5: 12, 6: 10, 8: 15, 9: 20}
+  === ROUTE 5: Hashimoto / Ihara Zeta of Petersen [n=10, m=15] ===
+    tr(B^1)=0, tr(B^2)=0
+    k= 4: tr(B^4) =         0 | primitive_oriented_walks=         0
+    k= 8: tr(B^8) =       240 | primitive_oriented_walks=       240
+    k=16: tr(B^16)=     69840 | primitive_oriented_walks=     69600
+
+## Routes 4 & 6: Spanning Trees & 2-Factors / Perfect Matchings
+Command: python3 -u phase7_routes246_audit.py
+Raw output:
+  ROUTE 6 Petersen GP(5,2) (n=10): total_PMs=6, PMs_with_pow2_2factor=0, 2factor_types={(5, 5): 6}
+  ROUTE 6 GP(7,2) (n=14): total_PMs=15, PMs_with_pow2_2factor=7, 2factor_types={(14,): 7, (6, 8): 7, (7, 7): 1}
+  ROUTE 6 GP(9,2) (n=18): total_PMs=22, PMs_with_pow2_2factor=0, 2factor_types={(5, 13): 9, (7, 11): 9, (18,): 3, (9, 9): 1}
+  ROUTE 4 Petersen BFS spanning tree fundamental cycle lengths: [5, 5, 5, 5, 5, 5] (zero powers of 2!)
+
+## Route 10: 4-Core C Simulated Annealing Counterexample Hunt (N=50,54,58,62, 120s each)
+Command: ./phase7_route10_hunter <N> 120 <seed>
+Raw output:
+  HUNTER_DONE N=58 seed=303 restarts=800 steps=6394817 zero_c4816=0 best_E=10000 (c4=0 c8=1 c16=-1 c32_v=-1)
+  HUNTER_DONE N=54 seed=202 restarts=905 steps=7235329 zero_c4816=0 best_E=10000 (c4=0 c8=1 c16=-1 c32_v=-1)
+  HUNTER_DONE N=50 seed=101 restarts=1023 steps=8178817 zero_c4816=0 best_E=10000 (c4=0 c8=1 c16=-1 c32_v=-1)
+  HUNTER_DONE N=62 seed=404 restarts=708 steps=5663425 zero_c4816=0 best_E=10000 (c4=0 c8=1 c16=-1 c32_v=-1)
