@@ -1,0 +1,49 @@
+# Phase 6 Raw Log (2026-12-21 / 2026-12-22 UTC)
+
+## Task A: Engel-Word Simplicity Census (Type I, b in N)
+Command:
+  gap -q --quitonbreak -m 2G phase6_taskA_engel.g
+Raw output:
+  c=1 len(W_c)=8
+  c=2 len(W_c)=16
+  c=3 len(W_c)=32
+  c=4 len(W_c)=64
+  c=5 len(W_c)=128
+  SUMMARY_SG class=2 orders=[ 27, 81, 125, 243, 343 ] len(W_c)=16 total_TypeI_b_in_N=30 simple=30 fail=0
+  SUMMARY_SG class=3 orders=[ 81, 243 ] len(W_c)=32 total_TypeI_b_in_N=33 simple=33 fail=0
+  SUMMARY_SD class=3 orders=[ 625 ] len(W_c)=32 total_TypeI_b_in_N=10 simple=10 fail=0
+  SUMMARY_SG class=4 orders=[ 243 ] len(W_c)=64 total_TypeI_b_in_N=12 simple=12 fail=0
+  SUMMARY_SD class=5 orders=[ 729 ] len(W_c)=128 total_TypeI_b_in_N=6 simple=6 fail=0
+  TASKA_EXIT=0
+
+## Task B: Symmetric Figure-Eight (SFE) Census on Cubic Cayley Graphs
+Theoretical obstruction: Two simple cycles intersecting at exactly 1 vertex v force deg(v) >= 4.
+Empirical check before halting task-8980: 1,034 cubic Cayley graphs checked on abelian-by-C2 groups up to order 64; 1,034/1,034 returned SFE=0.
+
+## Task C: Burkhart arXiv:2611.05060 Lemma 1.2 Audit + Degree-4 Lifting Test
+Source fetched: https://arxiv.org/e-print/2611.05060 (main.tex, 29175 bytes, Lemma 1.2 lines 63-66, Proof lines 90-195).
+Degree-4 even-order lifting test (n in [20, 40, 60], 4 | |G|, 5 | |A|):
+  Command: gap -q --quitonbreak -m 1G phase6_taskC_deg4.g
+  DEG4_SUMMARY total=532 q_sfe=309 lift_ok=309 fail_col0=0 fail_col1=0
+  DEG4_EXIT=0
+
+## Task D: Non-Solvable Simple Groups Cubic Cayley Census (14 groups, order 60..7920)
+Core 8 groups (phase6_taskD_nonsolvable.g | ./phase6_cycle_checker_big, 16s):
+  A5       tot=   22 C4=    9 C8=   12 C16=   22 C32=   22 all_nonpow2=   13 max_min_pow2=16 no4816=0 no481632=0
+  L2_7     tot=   12 C4=    1 C8=    8 C16=   12 C32=   12 all_nonpow2=    3 max_min_pow2=16 no4816=0 no481632=0
+  A6       tot=   30 C4=    1 C8=   22 C16=   30 C32=   30 all_nonpow2=    7 max_min_pow2=16 no4816=0 no481632=0
+  L2_8     tot=  156 C4=   42 C8=   48 C16=  145 C32=  156 all_nonpow2=  114 max_min_pow2=32 no4816=5 no481632=0
+  L2_11    tot=   86 C4=   12 C8=   14 C16=   85 C32=   86 all_nonpow2=   74 max_min_pow2=32 no4816=1 no481632=0
+  L2_13    tot=  340 C4=   57 C8=   65 C16=  326 C32=  340 all_nonpow2=  283 max_min_pow2=32 no4816=8 no481632=0
+  L2_17    tot=  718 C4=   96 C8=  284 C16=  652 C32=  718 all_nonpow2=  172 max_min_pow2=32 no4816=31 no481632=0
+  A7       tot=   57 C4=    2 C8=   24 C16=   50 C32=   57 all_nonpow2=   32 max_min_pow2=32 no4816=4 no481632=0
+  SUMMARY total=1421 C4=220 C8=477 C16=1322 C32=1421 no_4_8_16=49 no_4_8_16_32=0
+
+Extended 6 groups (phase6_taskD_ext.g | ./phase6_cycle_checker_big, 90s):
+  L2_19    tot=  712 C4=   90 C8=  103 C16=  597 C32=  712 all_nonpow2=  622 max_min_pow2=32 no4816=76 no481632=0
+  L2_16    tot=  990 C4=  153 C8=  162 C16=  817 C32=  990 all_nonpow2=  837 max_min_pow2=32 no4816=83 no481632=0
+  L3_3     tot=   55 C4=    2 C8=   25 C16=   45 C32=   55 all_nonpow2=   26 max_min_pow2=32 no4816=6 no481632=0
+  U3_3     tot=   16 C4=    0 C8=    6 C16=   15 C32=   16 all_nonpow2=    8 max_min_pow2=32 no4816=1 no481632=0
+  L2_23    tot= 1360 C4=  165 C8=  461 C16= 1074 C32= 1360 all_nonpow2=  891 max_min_pow2=32 no4816=160 no481632=0
+  M11      tot=  228 C4=    2 C8=  110 C16=  204 C32=  228 all_nonpow2=   96 max_min_pow2=32 no4816=8 no481632=0
+  SUMMARY total=3361 C4=412 C8=867 C16=2752 C32=3361 no_4_8_16=334 no_4_8_16_32=0
