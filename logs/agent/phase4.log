@@ -1,0 +1,5 @@
+[2026-12-21T20:03:40-05:00] PHASE 4 TASKS A, B, C, D COMPLETE:
+- Task A: lean HeisenbergFidelityAudit.lean exited 0 (0 warnings, 10/10 theorems, standard axioms); Python audit 100% pass for p=3,5,7,11,13.
+- Task B: Type II reduction 100% single isomorphism class (72/72 at p=3, 2000/2000 at p=5, 16464/16464 at p=7, 52488/52488 at p=9, 9139/9139 at p=15); W16 valid on all 6 orderings.
+- Task C: Type I on tau_1 impossible (0 generating sets for p=3,5,7, max subgroup order 2p^2).
+- Task D: tau_2 has 0 Type II generating sets (all involutions b=0) and 100% C16 on Type I via two universal length-16 words (6/6+6/6 at p=3, 40/40+40/40 at p=5, 126/126+126/126 at p=7; verified at p=11,13).
