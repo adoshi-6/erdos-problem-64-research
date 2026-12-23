@@ -1,0 +1,45 @@
+# Phase 9 Raw Log (2026-12-22 / 2026-12-23 UTC)
+
+## Task A: Lean 4 Fidelity & Non-Vacuity Audit + Literature Search
+Commands:
+  lean -o OddCyclePlusOneH1a.olean OddCyclePlusOneH1a.lean
+  LEAN_PATH=/root/phase8_lean /root/lean4checker/.lake/build/bin/lean4checker --fresh OddCyclePlusOneH1a
+  LEAN_PATH=/root/phase8_lean lean -o OddCyclePlusOneH1aAudit.olean OddCyclePlusOneH1aAudit.lean
+  LEAN_PATH=/root/phase8_lean /root/lean4checker/.lake/build/bin/lean4checker --fresh OddCyclePlusOneH1aAudit
+Raw output:
+  'AgentOddCyclePlusOneH1a.cubic_every_edge_on_C5_has_C4_or_C8' depends on axioms: [propext, Classical.choice, Quot.sound]
+  CHECKER_EXIT=0 (OddCyclePlusOneH1a)
+  'AgentOddCyclePlusOneH1aAudit.petersen_is_cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'AgentOddCyclePlusOneH1aAudit.petersen_every_edge_on_C5' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'AgentOddCyclePlusOneH1aAudit.petersen_h1a_applied' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'AgentOddCyclePlusOneH1aAudit.petersen_has_C8' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'AgentOddCyclePlusOneH1aAudit.dodecahedron_is_cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'AgentOddCyclePlusOneH1aAudit.dodecahedron_every_edge_on_C5' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'AgentOddCyclePlusOneH1aAudit.dodecahedron_h1a_applied' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'AgentOddCyclePlusOneH1aAudit.dodecahedron_has_C8' depends on axioms: [propext, Classical.choice, Quot.sound]
+  AUDIT_LEAN_EXIT=0
+  AUDIT_CHECKER_EXIT=0 (OddCyclePlusOneH1aAudit)
+
+Literature fetched:
+  - arXiv:2609.28594 (Ducoffe-Dumitru): main_3.tex (54 KB)
+  - arXiv:2605.22844 (Carr): main__10_.tex (11 KB)
+  - arXiv:2611.05060 (Burkhart): main.tex (29 KB)
+Pentagon / C5-edge-cover theorem hits across all three sources: 0.
+
+## Task B: Exact Lemma 2.1 Quote from arXiv:2609.28594 (main_3.tex lines 205-217)
+  \begin{mylemma}\label{lm:cycle-edge}
+    In a minimal counter-example $G=(V,E)$, every edge is contained in a cycle of length $2^k+1$, for some integer $k \ge 1$.
+  \end{mylemma}
+  (Line 251: "Note that bipartite graphs and cubic graphs are not stable under edge contractions.
+   Therefore, our results above cannot be applied to minimal bipartite counter-examples, nor to minimal cubic counter-examples.")
+
+## Task C: Local-Patch SAT for H1a Control and H1b (phase9_taskC_patch_sat.py)
+  [H1a_CTRL] N=12 vars=1596 init_cls=6419 UNSAT (17 iters, 0.15s)
+  [H1a_CTRL] N=14 vars=2125 init_cls=9827 UNSAT (34 iters, 0.37s)
+  [H1a_CTRL] N=16 vars=2722 init_cls=14470 UNSAT (45 iters, 0.68s)
+  [H1b_r1] N=20 vars=3616 init_cls=30921 SAT (23 iters, 0.73s) |E|=13
+    PATCH_EDGES: [(0, 1), (0, 2), (0, 3), (1, 4), (1, 5), (2, 6), (2, 7), (3, 9), (4, 7), (4, 10), (5, 6), (7, 8), (8, 9)]
+  [H1b_r1] N=30 vars=7181 init_cls=37026 SAT (33 iters, 1.20s) |E|=17
+  [H1b_r1] N=40 vars=11846 init_cls=65866 SAT (43 iters, 2.78s) |E|=17
+  [H1b_r2] N=30 vars=14525 init_cls=88170 TIMEOUT (1281 iters, 179.12s)
+  [H1b_r2] N=40 vars=23350 init_cls=156610 TIMEOUT (865 iters, 179.07s)
