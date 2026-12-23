@@ -1,0 +1,26 @@
+# Phase 8 Raw Log (2026-12-22 / 2026-12-23 UTC)
+
+## Experiment 1: Direction 1 — Odd-Cycle-Plus-One Theorem H1a (Lean 4 + lean4checker --fresh)
+Command:
+  lean -o OddCyclePlusOneH1a.olean OddCyclePlusOneH1a.lean
+  LEAN_PATH=/root/phase8_lean /root/lean4checker/.lake/build/bin/lean4checker --fresh OddCyclePlusOneH1a
+Raw output:
+  'AgentOddCyclePlusOneH1a.cubic_every_edge_on_C5_has_C4_or_C8' depends on axioms: [propext, Classical.choice, Quot.sound]
+  LEAN_EXIT=0
+  Searching for modules matching: [OddCyclePlusOneH1a]
+  Found 1 modules to check
+  CHECKER_EXIT=0
+
+## Experiment 2: Direction 8 — Construction-Directed Search (48,093 cubic graphs)
+Command 1: ./phase8_exp2_constructions
+  FAMILY GP(m,s) [m=25..150, N=50..300]: tested=5229 no48=0 no4816=0 no481632=0
+  FAMILY LCF2 [N=50..200]: tested=2204 no48=1691 no4816=0 no481632=0
+  FAMILY LIFT_K4: tested=6426 no48=3985 no4816=0 no481632=0
+  FAMILY LIFT_K33: tested=4925 no48=208 no4816=0 no481632=0
+  FAMILY LIFT_Petersen: tested=4759 no48=920 no4816=0 no481632=0
+
+Command 2: ./phase8_exp2b_nonabelian
+  FAMILY LCF4_FIXED [N=52..160]: tested=2079 no48=1701 no4816=0 no481632=0
+  FAMILY PERMLIFT_K4 [k=13..30]: tested=8973 no48=0 no4816=0 no481632=0
+  FAMILY PERMLIFT_K33 [k=9..24]: tested=7998 no48=0 no4816=0 no481632=0
+  FAMILY PERMLIFT_Petersen [k=6..16]: tested=5500 no48=0 no4816=0 no481632=0
